@@ -50,3 +50,6 @@ jobs:
 
       - name: Tool layer and rate limiter
         run: python tests/test_tools.py
+
+      - name: Weekly recap comparison
+        run: python tests/test_weekly_recap.py

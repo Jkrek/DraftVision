@@ -89,26 +89,29 @@ def new_top_grades(snaps):
 
 
 def biggest_disagreement(big_boards, snaps):
-    """Largest gap between owner big-board rank and model rank in the latest snapshot."""
+    """Largest gap between an owner rank and a same-class projected pick."""
     if not big_boards or not snaps:
         return None
-    model_rank = {
-        f"{p['name']}|{p.get('team', '')}": p.get("rank")
-        for p in snaps[-1][1]["players"]
-    }
+    model_picks = {}
+    for p in snaps[-1][1]["players"]:
+        pick = p.get("projected_pick")
+        if type(pick) is int and pick > 0:
+            key = f"{p['name']}|{p.get('team', '')}"
+            model_picks[str(p.get("draft_class")), key] = pick
+
     best = None
     for year, entries in sorted(big_boards.items()):
         if not isinstance(entries, list):
             continue
         for i, key in enumerate(entries, 1):
-            mr = model_rank.get(key)
-            if mr is None:
+            pick = model_picks.get((str(year), key))
+            if pick is None:
                 continue
-            gap = mr - i
+            gap = pick - i
             if best is None or abs(gap) > abs(best["gap"]):
                 name, _, team = key.partition("|")
                 best = {"name": name, "team": team, "year": year,
-                        "owner_rank": i, "model_rank": mr, "gap": gap}
+                        "owner_rank": i, "model_pick": pick, "gap": gap}
     return best
 
 
@@ -174,14 +177,19 @@ def build_recap(day, movers, snaps, big_boards):
     lines += ["", "## Big board vs. model — biggest disagreement"]
     dis = biggest_disagreement(big_boards, snaps)
     if dis is None:
-        lines.append("_No overlap between owner big boards and the current model board._")
+        lines.append("_No same-class projected picks matched the owner big boards._")
     else:
-        side = "the board is way higher than the model" if dis["gap"] > 0 \
-            else "the model is way higher than the board"
+        gap = dis["gap"]
+        if gap > 0:
+            side = "the owner board is higher"
+        elif gap < 0:
+            side = "the model projects an earlier pick"
+        else:
+            side = "same position"
         lines += [
             f"- **{dis['name']}** ({dis['team']}, class of {dis['year']}): "
-            f"owner board **#{dis['owner_rank']}** vs model **#{dis['model_rank']}** — "
-            f"a {abs(dis['gap'])}-spot gap ({side}).",
+            f"owner board **#{dis['owner_rank']}** vs model projected pick "
+            f"**#{dis['model_pick']}** — a {abs(gap)}-spot gap ({side}).",
             f"  - Take: {TAKE}",
         ]
 
