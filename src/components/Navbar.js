@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import './Navbar.css';
@@ -76,7 +77,7 @@ function PaletteHint() {
       aria-label="Search players, pages and commands"
       title={mac ? 'Search — ⌘K' : 'Search — Ctrl K'}
     >
-      <i className="fas fa-search" aria-hidden="true" />
+      <Icon name="search" />
       <span className="nav-palette-key">{mac ? '⌘K' : 'Ctrl K'}</span>
     </button>
   );
@@ -94,7 +95,7 @@ function ThemeToggle() {
       aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={dark ? 'Light theme' : 'Dark theme'}
     >
-      <i className={dark ? 'fas fa-sun' : 'fas fa-moon'} aria-hidden="true" />
+      <Icon name={dark ? 'sun' : 'moon'} />
     </button>
   );
 }
@@ -275,7 +276,7 @@ function Navbar() {
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
         >
-          <i className={menuOpen ? 'fas fa-times' : 'fas fa-bars'} />
+          <Icon name={menuOpen ? 'times' : 'bars'} />
         </button>
 
       </div>

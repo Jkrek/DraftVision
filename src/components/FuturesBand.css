@@ -44,7 +44,7 @@
   box-shadow: 0 0 10px #E4574F;
 }
 .fb-eyebrow-text {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #F5AFA9;
@@ -64,10 +64,17 @@
 .fb-heading .fb-num-model  { color: #F5AFA9; }
 
 .fb-lede {
-  margin: 0 0 26px;
+  margin: 0 0 10px;
   font-size: 15px;
   color: #9CA4B0;
   font-variant-numeric: tabular-nums;
+}
+.fb-why {
+  margin: 0 0 26px;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #B4BBC6;
 }
 .fb-lede-name {
   color: #F1F3F6;
@@ -145,13 +152,13 @@
 .fb-cell-name:hover { color: #F5AFA9; }
 .fb-flag {
   margin-left: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: #F5AFA9;
 }
 .fb-cell-meta {
   margin-top: 2px;
-  font-size: 11.5px;
-  color: #7E8794;
+  font-size: 12px;
+  color: #8E96A3;
 }
 
 .fb-cell-bar { grid-area: bar; min-width: 0; }
@@ -174,10 +181,10 @@
   font-variant-numeric: tabular-nums;
 }
 .fb-gap-word {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #7E8794;
+  color: #8E96A3;
   white-space: nowrap;
 }
 
@@ -218,10 +225,10 @@
 }
 .fb-record-label {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #7E8794;
+  color: #8E96A3;
   line-height: 1.4;
 }
 
@@ -253,8 +260,8 @@
 
 .fb-legend {
   margin: 0;
-  font-size: 11px;
-  color: #7E8794;
+  font-size: 12px;
+  color: #8E96A3;
 }
 
 /* ── footer strip ── */
@@ -267,7 +274,7 @@
   padding-top: 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 12px;
-  color: #7E8794;
+  color: #8E96A3;
 }
 .fb-state {
   display: inline-flex;
@@ -276,7 +283,7 @@
   padding: 2px 9px;
   border-radius: 99px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #C0C6CF;
@@ -343,7 +350,7 @@
   .fb-record-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fb-record-cell { padding: 14px 10px 12px; }
   .fb-record-value { font-size: 22px; }
-  .fb-record-label { font-size: 9.5px; letter-spacing: 0.1em; }
+  .fb-record-label { font-size: 11px; letter-spacing: 0.1em; }
   /* ladder rows go two-line: name + gap numeral / full-width bar */
   .futures-band .fb-cell {
     grid-template-columns: 40px minmax(0, 1fr) auto;

@@ -326,6 +326,7 @@ export default function PredictionComponent() {
     <main className="predict-page">
       <div className="predict-shell">
         <div className="eyebrow">Scouting report</div>
+        {!prediction && <h1 className="sr-only">Predict any prospect</h1>}
 
         {/* ── Search row ── */}
         <div className="predict-search-row" ref={acRef}>

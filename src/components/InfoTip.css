@@ -20,7 +20,7 @@
   color: color-mix(in srgb, var(--color-text) 45%, transparent);
   font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   cursor: help;
@@ -44,7 +44,7 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   font-style: normal;
   line-height: 1.6;

@@ -18,7 +18,7 @@ export default function SignUp() {
         {submitted ? (
           <div className="signup-success">
             <div className="signup-success-mark" aria-hidden="true">✓</div>
-            <h2>You're on the list</h2>
+            <h1>You're on the list</h1>
             <p className="signup-sub">
               Welcome, <strong>{form.name}</strong>. We'll send DraftVision updates
               to <strong>{form.email}</strong>.
@@ -27,7 +27,7 @@ export default function SignUp() {
         ) : (
           <>
             <div className="signup-eyebrow">Early access</div>
-            <h2>Join DraftVision</h2>
+            <h1>Join DraftVision</h1>
             <p className="signup-sub">Get early access to new features and prospect insights.</p>
 
             <form onSubmit={handleSubmit} className="signup-form">

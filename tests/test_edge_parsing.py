@@ -1306,7 +1306,10 @@ def test_spotlight_selection_prefers_disagreements_and_excludes_ambiguous():
                 assert set(r) == {"ticker", "player", "team", "slug", "espn_id", "espn_team_id",
                                   "question", "market", "price_source", "model", "gap",
                                   "wide_interval", "ledger_eligible", "match_ambiguous", "url",
-                                  "disagreement", "bid", "ask"}
+                                  "disagreement", "bid", "ask", "model_rank"}
+                # the rank behind the model number travels with the row, so the
+                # home band can say why the two numbers differ
+                assert r["model_rank"] == by_ticker[r["ticker"]]["model_rank"]
             # the headline is the summary's top gap
             assert E.edge_payload(prospects, dry_run=True)["summary"]["top_gap_ticker"] == sp["headline"]["ticker"]
             assert sp["headline"]["player"] == "Julian Sayin" and sp["headline"]["team"] == "Ohio State Buckeyes"

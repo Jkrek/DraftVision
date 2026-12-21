@@ -154,14 +154,17 @@ function Ticker() {
   );
 
   return (
-    <div className="ticker">
-      <div className="ticker-label">
+    /* The ticker repeats what the boards already list, and it never stops
+       moving, so assistive technology gets one short label instead of thirty
+       scrolling rows before every page's content. */
+    <div className="ticker" role="complementary" aria-label={`${mode === 'board' ? 'The board' : mode === 'movers' ? 'Board movers' : 'Top prospects'} ticker. The same players are listed on the Model Board.`}>
+      <div className="ticker-label" aria-hidden="true">
         <span className="ticker-dot" />
         <span className="ticker-label-text">
           {mode === 'board' ? 'The board' : mode === 'movers' ? 'Board movers' : 'Top prospects'}
         </span>
       </div>
-      <div className="ticker-viewport">
+      <div className="ticker-viewport" aria-hidden="true">
         <div
           className="ticker-track"
           style={{ animationDuration: `${loopSeconds}s` }}

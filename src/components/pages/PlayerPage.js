@@ -1,3 +1,4 @@
+import { setDescription } from '../PageMeta';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
@@ -104,6 +105,26 @@ export default function PlayerPage() {
     });
     return () => { cancelled = true; };
   }, [slug]);
+
+  // Tab title and description: the player's own, so a shared link, a history
+  // entry and a search result all name him (the server sends the same text
+  // for the first response — dv_pages.py).
+  useEffect(() => {
+    if (status === 'notfound') {
+      document.title = 'Player not found · DraftVision';
+      return;
+    }
+    if (status !== 'ready' || !player) return;
+    const who = [player.position, player.team].filter(Boolean).join(' · ');
+    document.title = `${player.name} draft projection${who ? ` — ${who}` : ''} · DraftVision`;
+    const facts = [
+      player.grade ? `model grade ${player.grade}` : null,
+      typeof player.success_probability === 'number'
+        ? `${player.success_probability.toFixed(1)}% NFL success probability` : null,
+      player.draft_grade ? `projection: ${player.draft_grade}` : null,
+    ].filter(Boolean);
+    setDescription(`${player.name}${who ? `, ${who}` : ''}${facts.length ? `: ${facts.join(', ')}.` : '.'} Graded weekly by the DraftVision model.`);
+  }, [status, player]);
 
   // "Why this grade" — POST /predict for SHAP factors + historical comps.
   useEffect(() => {
@@ -339,7 +360,7 @@ export default function PlayerPage() {
         </section>
 
         {/* ── The market (renders nothing when this player has no Kalshi row) ── */}
-        <MarketPanel name={player.name} team={player.team} />
+        <MarketPanel name={player.name} team={player.team} draftClass={player.draft_class} />
 
         {/* ── Stat bars ── */}
         <section className="pp-section">

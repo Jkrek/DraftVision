@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import React, {
   useCallback, useEffect, useMemo, useRef, useState,
 } from 'react';
@@ -393,7 +394,7 @@ export default function CommandPalette() {
         onKeyDown={onKeyDown}
       >
         <div className="cmdk-inputrow">
-          <i className="fas fa-search cmdk-search-icon" aria-hidden="true" />
+          <Icon name="search" className="cmdk-search-icon" />
           <input
             ref={inputRef}
             type="text"
@@ -435,7 +436,7 @@ export default function CommandPalette() {
                       {item.kind === 'player' ? <PlayerRow item={item} /> : (
                         <>
                           <span className="cmdk-glyph" aria-hidden="true">
-                            <i className={item.kind === 'page' ? 'fas fa-arrow-right' : 'fas fa-bolt'} />
+                            <Icon name={item.kind === 'page' ? 'arrow-right' : 'bolt'} />
                           </span>
                           <span className="cmdk-row-main">
                             <span className="cmdk-row-name">{item.name}</span>

@@ -170,7 +170,22 @@ function MarketCell({ row, q, delay }) {
   );
 }
 
-export default function MarketPanel({ name, team }) {
+/* When the model files a player in a later class than the market's draft,
+   his headline projection ('Top 5 Pick') is a rank inside that later class,
+   while the market row ranks him against the earlier draft's pool. Shown
+   together without this note they read as a contradiction. */
+function classNote(rows, draftClass) {
+  const cls = Number(draftClass);
+  if (!Number.isFinite(cls)) return null;
+  const hit = rows.find(({ row }) => row && row.draft_year != null
+    && Number(row.draft_year) !== cls && row.model_rank != null);
+  if (!hit) return null;
+  const year = Number(hit.row.draft_year);
+  return `The model files him in the ${cls} class, so the projection above is his rank within ${cls}. `
+    + `These markets are for the ${year} draft, where the model ranks him No. ${hit.row.model_rank} among eligible players.`;
+}
+
+export default function MarketPanel({ name, team, draftClass }) {
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -196,6 +211,7 @@ export default function MarketPanel({ name, team }) {
       <p className="mp-sub">
         {asOf ? `Kalshi public prices as of ${asOf} · read-only` : 'Kalshi public prices · read-only'}
       </p>
+      {classNote(rows, draftClass) && <p className="mp-classnote">{classNote(rows, draftClass)}</p>}
       <div className="pp-grade-card mp-card">
         {rows.map(({ row, q }, i) => (
           <MarketCell key={row.ticker || `${q.kind}-${i}`} row={row} q={q} delay={i * 120} />

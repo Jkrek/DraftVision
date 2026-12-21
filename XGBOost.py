@@ -328,6 +328,7 @@ app = Flask(__name__, static_folder=None)  # catch-all serves build/
 # Per-IP limits on the routes that cost something (owner writes, /predict,
 # the tool layer). Registered first so a limited request does no other work.
 import dv_ratelimit  # noqa: E402
+import dv_pages  # noqa: E402
 dv_ratelimit.install(app)
 
 
@@ -3771,9 +3772,56 @@ def serve_react(path=""):
     # Serve real files (JS chunks, CSS, images, favicon, etc.) directly.
     # Everything else falls through to index.html so React Router handles it.
     target = os.path.join(BUILD_DIR, path)
-    if path and os.path.isfile(target):
-        return send_from_directory(BUILD_DIR, path)
-    return send_from_directory(BUILD_DIR, "index.html")
+    if path and path != "index.html" and os.path.isfile(target):
+        if path == "sitemap.xml":
+            _maybe_reload_prospect_cache()
+            with open(target, encoding="utf-8") as fh:
+                xml = dv_pages.sitemap(fh.read(), _PROSPECT_CACHE)
+            resp = app.response_class(xml, mimetype="application/xml")
+            resp.headers["Cache-Control"] = "public, max-age=3600"
+            return resp
+        resp = send_from_directory(BUILD_DIR, path)
+        # CRA fingerprints everything under /static/, so those never change
+        # under the same name; other files (images, video, brand) keep their
+        # names, so they get a day plus revalidation. Both used to be
+        # no-cache, which made every visit re-ask for every file.
+        if path.startswith("static/"):
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            resp.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800"
+        return resp
+    if path.startswith(("static/", "api/")) or os.path.splitext(path)[1] in _ASSET_EXTS:
+        # a missing file is a missing file, not the app
+        return jsonify({"error": "not found"}), 404
+    html_doc, status = _render_index(path)
+    if html_doc is None:
+        return send_from_directory(BUILD_DIR, "index.html")
+    resp = app.response_class(html_doc, status=status, mimetype="text/html")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+_ASSET_EXTS = {".js", ".css", ".map", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".svg",
+               ".ico", ".mp4", ".webm", ".woff", ".woff2", ".json", ".txt", ".xml"}
+_INDEX_HTML = {"mtime": None, "text": None}
+
+
+def _render_index(path: str):
+    """index.html with this path's title, description and fallback content
+    (dv_pages). Returns (None, 200) if the build is missing or unreadable so
+    the caller falls back to the plain file."""
+    index_path = os.path.join(BUILD_DIR, "index.html")
+    try:
+        mtime = os.path.getmtime(index_path)
+        if _INDEX_HTML["mtime"] != mtime:
+            with open(index_path, encoding="utf-8") as fh:
+                _INDEX_HTML["text"] = fh.read()
+            _INDEX_HTML["mtime"] = mtime
+        _maybe_reload_prospect_cache()
+        return dv_pages.render(_INDEX_HTML["text"], path, _PROSPECT_CACHE)
+    except Exception as exc:  # never let the shell take the site down
+        print(f"[dv_pages] render failed for /{path}: {exc}")
+        return None, 200
 
 
 # ── Combined init endpoint (replaces 3 separate fetches on page load) ─────────
@@ -3910,6 +3958,22 @@ def search_players_filtered(query: str = "", limit: int = 200,
     return rows
 
 
+def _search_rank(ql: str, name: str, team: str) -> int:
+    """0 name starts with the query · 1 a later word of the name does ·
+    2 the name contains it · 3 a word of the team starts with it ·
+    4 the team merely contains it."""
+    n, t = (name or "").lower(), (team or "").lower()
+    if n.startswith(ql):
+        return 0
+    if any(w.startswith(ql) for w in n.split()[1:]):
+        return 1
+    if ql in n:
+        return 2
+    if any(w.startswith(ql) for w in t.split()):
+        return 3
+    return 4
+
+
 @app.get("/search")
 def search_all():
     """Fast autocomplete search across ALL player sources.
@@ -3953,8 +4017,12 @@ def search_all():
             if p.get("espn_id"):
                 row["espn_id"] = p["espn_id"]
             college.append(row)
-    # Prefix name matches first; ties keep the cache's grade ordering.
-    college.sort(key=lambda r: 0 if r["name"].lower().startswith(ql) else 1)
+    # Name matches before team matches, and a match at the start of a word
+    # before one buried inside it — "arch" is Arch Manning and Archie Esh,
+    # then anyone at a school whose name merely contains the letters (Old
+    # Dominion Mon-arch-s used to fill the list). Ties keep the cache's
+    # grade ordering (the sort is stable).
+    college.sort(key=lambda r: _search_rank(ql, r["name"], r["team"]))
     college = college[:14]
 
     # (b) High-school prospects — name/school match.

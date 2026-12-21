@@ -63,13 +63,13 @@
   margin-bottom: 26px;
 }
 .board-cell-rank {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
   font-variant-numeric: tabular-nums;
 }
 .board-cell-grade {
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 8px;
   border: 1px solid var(--color-accent-700);
   border-radius: 99px;
@@ -84,7 +84,7 @@
 }
 .board-cell-meta {
   font-size: 12.5px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   margin-bottom: 22px;
 }
 .board-cell-prob {
@@ -100,10 +100,10 @@
   font-variant-numeric: tabular-nums;
 }
 .board-cell-prob-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
 }
 
 /* Loading cells — same footprint as a real cell, shimmer bars (.pp-shimmer)
@@ -172,7 +172,7 @@
 .ctaband-sub {
   margin: 0;
   font-size: 14px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 .ctaband-ctas {
   display: flex;
@@ -198,4 +198,17 @@
 @keyframes ctaKen {
   0% { transform: scale(1.04) translate3d(0, 0, 0); }
   100% { transform: scale(1.18) translate3d(-2%, -2%, 0); }
+}
+
+/* Top of the board: six cells, so the columns are fixed at 3 / 2 / 1 —
+   auto-fit left two empty cells at four columns. */
+.board-grid-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .board-grid-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .board-grid-top { grid-template-columns: minmax(0, 1fr); } }
+.board-note {
+  max-width: 640px;
+  margin: -6px 0 22px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-neutral-400);
 }

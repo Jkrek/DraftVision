@@ -58,8 +58,8 @@
 .gap-end {
   position: absolute;
   top: 8px;
-  font-size: 10px;
-  color: var(--color-neutral-600);
+  font-size: 11px;
+  color: var(--color-text-faint);
   font-variant-numeric: tabular-nums;
 }
 .gap-end-0   { left: 0; }
@@ -142,7 +142,7 @@
 .gap-lbl {
   position: absolute;
   transform: translateX(-50%);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   line-height: 1;
