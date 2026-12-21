@@ -4413,6 +4413,16 @@ dv_analytics.init_app(
     use_postgres=USE_POSTGRES,
 )
 
+# ── Early-access sign-ups (dv_signups.py): the /sign-up form's backend ────────
+import dv_signups
+
+dv_signups.init_app(
+    app,
+    get_conn=_get_conn,
+    placeholder=_placeholder,
+    use_postgres=USE_POSTGRES,
+)
+
 AUTO_SYNC_COLLEGE_PROSPECTS = os.getenv("AUTO_SYNC_COLLEGE_PROSPECTS", "true").lower() == "true"
 if AUTO_SYNC_COLLEGE_PROSPECTS and player_database_count_by_source("college_prospect") == 0:
     try:

@@ -323,7 +323,7 @@ export default function PredictionComponent() {
 
   // ── render ────────────────────────────────────────────────────
   return (
-    <main className="predict-page">
+    <div className="predict-page">
       <div className="predict-shell">
         <div className="eyebrow">Scouting report</div>
         {!prediction && <h1 className="sr-only">Predict any prospect</h1>}
@@ -700,6 +700,6 @@ export default function PredictionComponent() {
           );
         })()}
       </div>
-    </main>
+    </div>
   );
 }

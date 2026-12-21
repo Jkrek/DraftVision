@@ -86,6 +86,8 @@ export default function PlayerPage() {
   const [why, setWhy] = useState({ loading: true, factors: null, comps: null, error: false });
   const [boardRank, setBoardRank] = useState(null);
   const [marketChip, setMarketChip] = useState(null);
+  // {year, rank} when a market prices him for a draft other than his model class
+  const [otherDraft, setOtherDraft] = useState(null);
 
   // Resolve the player from the slug.
   useEffect(() => {
@@ -94,6 +96,7 @@ export default function PlayerPage() {
     setPlayer(null);
     setBoardRank(null);
     setMarketChip(null);
+    setOtherDraft(null);
     resolveFromSlug(slug || '').then((hit) => {
       if (cancelled) return;
       if (hit) {
@@ -183,6 +186,9 @@ export default function PlayerPage() {
     getPlayerMarkets(player.name, player.team).then((d) => {
       if (cancelled) return;
       const rows = playerRows(d);
+      const cross = rows.find(({ row }) => row && row.draft_year != null && row.model_rank != null
+        && Number(row.draft_year) !== Number(player.draft_class));
+      setOtherDraft(cross ? { year: Number(cross.row.draft_year), rank: Number(cross.row.model_rank) } : null);
       const top5 = rows.find(({ row, q }) => q.kind === 'top_n' && q.n === 5 && isPriced(row));
       const top5Gap = top5 ? gapOf(top5.row) : null;
       const disagrees = top5 && top5Gap != null && (top5.row.disagreement != null
@@ -356,6 +362,17 @@ export default function PlayerPage() {
               <InfoTip text="Projected draft range from the ensemble’s draft-round classifier, trained on the 2000–2023 draft classes." place="top-left" />
             </div>
             <div className="pp-proj">{player.draft_grade || '—'}</div>
+            {/* The projection is a rank inside the player's own draft class.
+                Saying so here stops 'Top 5 Pick' reading as a claim about a
+                different draft that a market happens to price. */}
+            {player.draft_grade && player.draft_class && (
+              <div className="pp-proj-sub">ranked within the {player.draft_class} class</div>
+            )}
+            {otherDraft && (
+              <div className="pp-proj-sub pp-proj-other">
+                {otherDraft.year} draft: No. {otherDraft.rank} among eligible players
+              </div>
+            )}
           </div>
         </section>
 

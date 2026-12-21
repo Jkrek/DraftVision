@@ -2,14 +2,40 @@ import React, { useState } from 'react';
 import './SignUp.css';
 
 export default function SignUp() {
-  const [form, setForm] = useState({ name: '', email: '', role: 'fan' });
+  const [form, setForm] = useState({ name: '', email: '', role: 'fan', website: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
-  const handleSubmit = e => {
+  // The form used to flip to "You're on the list" without sending anything.
+  // It now saves the sign-up (POST /api/signup) and only confirms once the
+  // server has said it was stored.
+  const handleSubmit = async e => {
     e.preventDefault();
-    if (form.name && form.email) setSubmitted(true);
+    if (sending || !form.name.trim() || !form.email.trim()) return;
+    setSending(true);
+    setError('');
+    try {
+      const r = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.ok) {
+        setSubmitted(true);
+      } else if (r.status === 429) {
+        setError('Too many sign-ups from this connection. Try again in an hour.');
+      } else {
+        setError(data.error || 'That did not go through. Check the address and try again.');
+      }
+    } catch {
+      setError('Could not reach DraftVision. Check your connection and try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -20,8 +46,9 @@ export default function SignUp() {
             <div className="signup-success-mark" aria-hidden="true">✓</div>
             <h1>You're on the list</h1>
             <p className="signup-sub">
-              Welcome, <strong>{form.name}</strong>. We'll send DraftVision updates
-              to <strong>{form.email}</strong>.
+              Thanks, <strong>{form.name}</strong>. Look for one short email
+              at <strong>{form.email}</strong> asking what you think. Reply to it
+              any time, including to be taken off the list.
             </p>
           </div>
         ) : (
@@ -39,7 +66,9 @@ export default function SignUp() {
                   name="name"
                   value={form.name}
                   onChange={handleChange}
-                  placeholder="Jared Krekeler"
+                  placeholder="Your name"
+                  autoComplete="name"
+                  maxLength={80}
                   required
                 />
               </div>
@@ -53,6 +82,7 @@ export default function SignUp() {
                   value={form.email}
                   onChange={handleChange}
                   placeholder="you@example.com"
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -72,12 +102,22 @@ export default function SignUp() {
                   <option value="dev">Developer</option>
                 </select>
               </div>
-              <button type="submit" className="btn btn-primary btn-block">
-                Get early access
+              {/* Honeypot — hidden from people and assistive tech; a filled value marks a bot. */}
+              <div className="signup-hp" aria-hidden="true">
+                <label htmlFor="signup-website">Website</label>
+                <input id="signup-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={handleChange} />
+              </div>
+              {error && <p className="signup-error" role="alert">{error}</p>}
+              <button type="submit" className="btn btn-primary btn-block" disabled={sending}>
+                {sending ? 'Saving…' : 'Get early access'}
               </button>
             </form>
 
-            <p className="signup-fineprint">No spam. Unsubscribe anytime.</p>
+            <p className="signup-fineprint">
+              You get one short email asking for feedback, then a note when there is
+              something new to test. Reply &ldquo;remove&rdquo; to any of them and your
+              address is deleted.
+            </p>
           </>
         )}
       </div>

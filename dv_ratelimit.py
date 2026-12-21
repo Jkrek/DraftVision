@@ -21,6 +21,7 @@ LIMITS = {
     "predict": (30, 60),   # resolves a player through ESPN on each call
     "tools": (60, 60),     # read-only tool layer
     "search": (240, 60),   # type-ahead
+    "signup": (5, 3600),   # the sign-up form: each new address sends one email
 }
 # (method, path prefix) -> bucket. First match wins.
 RULES = [
@@ -29,6 +30,9 @@ RULES = [
     ("POST", "/api/big-board", "owner"),
     ("GET", "/api/big-board/export", "owner"),
     ("GET", "/api/analytics", "owner"),
+    ("GET", "/api/signups", "owner"),
+    ("DELETE", "/api/signups", "owner"),
+    ("POST", "/api/signup", "signup"),
     ("POST", "/predict", "predict"),
     ("POST", "/api/tools", "tools"),
     ("GET", "/api/tools", "tools"),

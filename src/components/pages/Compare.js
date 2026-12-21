@@ -451,7 +451,7 @@ export default function Compare() {
 
   // ── render ────────────────────────────────────────────────────
   return (
-    <main className="cmp-page">
+    <div className="cmp-page">
       {/* Cinematic photo header — house hero pattern */}
       <header className="cmp-hero">
         <div className="cmp-hero-media" aria-hidden="true">
@@ -560,6 +560,6 @@ export default function Compare() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

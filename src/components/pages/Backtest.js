@@ -293,7 +293,7 @@ export default function Backtest() {
         </div>
       </header>
 
-      <main className="bt-main">
+      <div className="bt-main">
         {/* ── Headline: model vs the consensus big board ── */}
         <section aria-label="Model vs the consensus big board">
           <div className="bt-divider">Model vs the consensus big board &mdash; same {c ? c.n_auc : m.holdout_rows} holdout players</div>
@@ -674,7 +674,7 @@ export default function Backtest() {
           career value. Regenerate with scripts/generate_backtest.py; every number on this page
           can be recomputed from the CSV plus training_data/combine_outcomes.csv.
         </p>
-      </main>
+      </div>
     </div>
   );
 }

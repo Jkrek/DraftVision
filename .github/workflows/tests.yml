@@ -62,6 +62,9 @@ jobs:
       - name: Page shell — titles, fallback content, 404s, sitemap
         run: python tests/test_pages.py
 
+      - name: Sign-ups — storage, owner endpoints, welcome email
+        run: python tests/test_signups.py
+
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
