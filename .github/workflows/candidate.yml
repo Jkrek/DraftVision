@@ -1,0 +1,66 @@
+name: Retrain candidate
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'training_data/combine_outcomes.csv'
+      - 'scripts/train_models.py'
+      - 'scripts/check_candidate.py'
+      - 'dv_features.py'
+      - 'dv_heuristics.py'
+      - '.github/workflows/candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fit all heads in a disposable checkout
+        run: |
+          cp models/metadata.json released.json
+          rm models/metadata.json
+          python scripts/train_models.py
+      - name: Compare to saved metrics
+        shell: bash
+        run: |
+          python scripts/check_candidate.py released.json models/metadata.json > comparison.json || code=$?
+          echo '### Candidate review (no deployment)' >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/    /' comparison.json >> "$GITHUB_STEP_SUMMARY"
+          cat comparison.json
+          exit "${code:-0}"
+      - name: Preserve comparison even on regression
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-evidence
+          path: |
+            released.json
+            comparison.json
+            models/metadata.json
+          retention-days: 14
+      - name: Keep passing candidate for offline inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-models
+          path: |
+            models/metadata.json
+            models/feature_stats.json
+            success_xgboost_model.json
+            draft_grade_model.json
+            draft_pick_model.json
+            career_av_model.json
+            catboost_*_model.cbm
+            *_calibrated_model.pkl
+          retention-days: 14

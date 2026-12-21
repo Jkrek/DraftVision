@@ -110,6 +110,18 @@ jobs:
         # prints the current grade-cutoff percentiles for drift monitoring.
         run: python scripts/postprocess_board.py
 
+      - name: Compare with the board checked out at the start of this run
+        run: |
+          git show HEAD:training_data/prospect_cache.json > "$RUNNER_TEMP/previous.json"
+          python scripts/monitor_board.py "$RUNNER_TEMP/previous.json" training_data/prospect_cache.json --out board-quality.json
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('board-quality.json') != ''
+        with:
+          name: board-quality
+          path: board-quality.json
+          retention-days: 30
+
       - name: Generate weekly YouTube recap
         run: python scripts/generate_weekly_recap.py
 

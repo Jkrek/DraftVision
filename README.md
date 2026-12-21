@@ -46,6 +46,8 @@ Measured on the 2019–2020 draft classes, which were held out of training entir
 
 The honest version: on the few hundred players the consensus big board ranks, the model roughly ties the scouts (0.82 vs 0.81 AUC). Its value is covering 15,000 players instead of 300, with calibrated probabilities and ranges — not out-scouting the scouts on the names everyone already knows. Every number above is served live at [`/api/model-info`](https://draft.jkrek.com/api/model-info) and shown on the [backtest page](https://draft.jkrek.com/backtest).
 
+[How releases are checked](docs/RELIABILITY.md) · Explore weekly data checks, candidate retraining and 48 presentations of the same 12 historical scouting groups.
+
 ## How it works
 
 ```mermaid
