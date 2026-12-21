@@ -22,8 +22,7 @@ function Dossier({room, available}) {
   const panel = local || analysis.panel;
   const [weight,setWeight] = useState(0);
   const order = roomScore(players,weight);
-  const selected = order[0].index;
-  const lead = players[selected];
+  const lead = order[0];
   const baseline = players[room.baseline];
   const alternative = order[1];
   const run = async () => {
