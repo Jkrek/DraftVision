@@ -369,7 +369,7 @@ export default function Insights() {
                     Delete
                   </button>
                 </span>
-                <span className="ins-c-vis">{u.role || '—'}</span>
+                <span className="ins-c-vis">{u.role || '—'}{u.source === 'signin' ? ' · sign-in' : ''}</span>
                 <span className="ins-c-when">{shortStamp(u.created_at)}</span>
                 <span className="ins-c-when" title={u.welcome_error || ''}>
                   {u.welcome_sent_at ? shortStamp(u.welcome_sent_at) : u.welcome_error ? 'failed' : 'not sent'}

@@ -37,6 +37,7 @@ from flask import jsonify, request
 RESEND_URL = "https://api.resend.com/emails"
 SITE_URL = "https://draft.jkrek.com"
 ROLES = {"fan", "analyst", "coach", "media", "dev"}
+SOURCES = {"form", "signin"}   # the /sign-up form, or a first sign-in (AuthButton.js)
 MAX_NAME, MAX_EMAIL = 80, 254
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
 
@@ -69,13 +70,22 @@ def _init_schema() -> None:
             """
         )
         conn.commit()
+        # Additive column (2026-12): how the person joined — 'form' or 'signin'.
+        try:
+            if _use_postgres:
+                cur.execute("ALTER TABLE signups ADD COLUMN IF NOT EXISTS source TEXT")
+            else:
+                cur.execute("ALTER TABLE signups ADD COLUMN source TEXT")
+            conn.commit()
+        except Exception:
+            conn.rollback()  # SQLite: column already exists
     finally:
         conn.close()
 
 
 # ── Validation ────────────────────────────────────────────────────────────────
 def clean(payload) -> tuple:
-    """-> ((name, email, role), None) or (None, message)."""
+    """-> ((name, email, role, source), None) or (None, message)."""
     if not isinstance(payload, dict):
         return None, "Send a name and an email address."
     name = " ".join(str(payload.get("name") or "").split())[:MAX_NAME]
@@ -87,11 +97,14 @@ def clean(payload) -> tuple:
         return None, "Enter a valid email address."
     if role not in ROLES:
         role = "fan"
-    return (name, email, role), None
+    source = str(payload.get("source") or "form").strip().lower()
+    if source not in SOURCES:
+        source = "form"
+    return (name, email, role, source), None
 
 
 # ── Storage ───────────────────────────────────────────────────────────────────
-def add(name: str, email: str, role: str) -> bool:
+def add(name: str, email: str, role: str, source: str = "form") -> bool:
     """Insert one sign-up. True if the address is new, False if it was
     already on the list (nothing is changed in that case)."""
     ph = _placeholder()
@@ -103,8 +116,9 @@ def add(name: str, email: str, role: str) -> bool:
             return False
         try:
             cur.execute(
-                f"INSERT INTO signups (email, name, role, created_at) VALUES ({ph}, {ph}, {ph}, {ph})",
-                (email, name, role, _now_iso()),
+                f"INSERT INTO signups (email, name, role, source, created_at) "
+                f"VALUES ({ph}, {ph}, {ph}, {ph}, {ph})",
+                (email, name, role, source, _now_iso()),
             )
             conn.commit()
         except Exception:
@@ -141,9 +155,9 @@ def listing(limit: int = 500) -> dict:
         cur.execute("SELECT COUNT(*) FROM signups WHERE welcome_sent_at IS NOT NULL")
         emailed = int(cur.fetchone()[0])
         cur.execute(
-            "SELECT email, name, role, created_at, welcome_sent_at, welcome_error "
+            "SELECT email, name, role, source, created_at, welcome_sent_at, welcome_error "
             f"FROM signups ORDER BY created_at DESC, id DESC LIMIT {ph}", (int(limit),))
-        cols = ("email", "name", "role", "created_at", "welcome_sent_at", "welcome_error")
+        cols = ("email", "name", "role", "source", "created_at", "welcome_sent_at", "welcome_error")
         rows = [dict(zip(cols, r)) for r in cur.fetchall()]
     finally:
         conn.close()
@@ -208,7 +222,7 @@ def _post_email(to: str, subject: str, text: str, idempotency_key: str):
     return f"HTTP {resp.status_code}: {resp.text[:200]}"
 
 
-def send_welcome(name: str, email: str, role: str, post=None) -> None:
+def send_welcome(name: str, email: str, role: str, post=None, source: str = "form") -> None:
     """Welcome the new address, then tell the owner. Runs off the request
     thread; every failure is recorded on the row, never raised."""
     post = post or _post_email
@@ -222,7 +236,8 @@ def send_welcome(name: str, email: str, role: str, post=None) -> None:
         print(f"[dv_signups] could not record welcome state: {exc}")
     owner = os.getenv("SIGNUP_NOTIFY_EMAIL", "").strip()
     if owner:
-        note = (f"{name} <{email}> ({role}) just signed up for DraftVision.\n"
+        how = "signed in for the first time on" if source == "signin" else "signed up for"
+        note = (f"{name} <{email}> ({role}) just {how} DraftVision.\n"
                 f"Welcome email: {'failed: ' + error if error else 'sent'}.\n\n"
                 f"Full list: {SITE_URL}/insights\n")
         post(owner, f"DraftVision sign-up: {name}", note, f"dv-notify-{email}")
@@ -244,14 +259,15 @@ def _signup():
     cleaned, error = clean(payload)
     if error:
         return jsonify({"ok": False, "error": error}), 400
-    name, email, role = cleaned
+    name, email, role, source = cleaned
     try:
-        is_new = add(name, email, role)
+        is_new = add(name, email, role, source)
     except Exception as exc:
         print(f"[dv_signups] store failed: {exc}")
         return jsonify({"ok": False, "error": "Could not save your sign-up. Try again in a minute."}), 503
     if is_new:
         threading.Thread(target=send_welcome, args=(name, email, role),
+                         kwargs={"source": source},
                          name="dv-signup-welcome", daemon=True).start()
     # Same answer whether or not the address was already listed, so the form
     # cannot be used to test who has signed up.
