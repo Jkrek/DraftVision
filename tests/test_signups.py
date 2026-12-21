@@ -26,8 +26,10 @@ def _app():
 
 def test_clean_accepts_a_normal_signup_and_normalises_it():
     ok, err = su.clean({"name": "  Ada   Quick ", "email": " Ada@Example.COM ", "role": "coach"})
-    assert err is None and ok == ("Ada Quick", "ada@example.com", "coach")
+    assert err is None and ok == ("Ada Quick", "ada@example.com", "coach", "form")
     assert su.clean({"name": "A", "email": "a@b.co", "role": "wizard"})[0][2] == "fan"
+    assert su.clean({"name": "A", "email": "a@b.co", "source": "signin"})[0][3] == "signin"
+    assert su.clean({"name": "A", "email": "a@b.co", "source": "other"})[0][3] == "form"
 
 
 def test_clean_rejects_missing_name_and_bad_addresses():
@@ -46,6 +48,15 @@ def test_signup_is_stored_once_and_answers_the_same_both_times():
     data = su.listing()
     assert data["total"] == 1 and data["emailed"] == 0 and data["email_configured"] is False
     assert data["signups"][0]["name"] == "Ada Quick" and data["signups"][0]["role"] == "analyst"
+
+
+def test_first_sign_in_joins_the_same_list_and_a_later_form_signup_is_a_repeat():
+    c = _app()
+    assert c.post("/api/signup", json={"name": "Ada Quick", "email": "ada@example.com",
+                                       "source": "signin"}).get_json() == {"ok": True}
+    assert c.post("/api/signup", json={"name": "Ada", "email": "ada@example.com"}).get_json() == {"ok": True}
+    data = su.listing()
+    assert data["total"] == 1 and data["signups"][0]["source"] == "signin"
 
 
 def test_bad_input_is_a_400_with_a_message_and_stores_nothing():

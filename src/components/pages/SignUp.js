@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
+import { isAuth0Enabled } from '../../auth/config';
 import './SignUp.css';
 
 export default function SignUp() {
   const [form, setForm] = useState({ name: '', email: '', role: 'fan', website: '' });
+  // Safe without an Auth0Provider: the default context reports signed-out.
+  const { isAuthenticated, user, loginWithRedirect } = useAuth0();
+  const signedIn = isAuth0Enabled && isAuthenticated && user && user.email;
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -41,7 +46,16 @@ export default function SignUp() {
   return (
     <div className="signup-page">
       <div className="signup-panel">
-        {submitted ? (
+        {signedIn && !submitted ? (
+          <div className="signup-success">
+            <div className="signup-success-mark" aria-hidden="true">✓</div>
+            <h1>You're on the list</h1>
+            <p className="signup-sub">
+              You're signed in as <strong>{user.email}</strong>, which puts you on the
+              early-access list. Look for one short email asking what you think.
+            </p>
+          </div>
+        ) : submitted ? (
           <div className="signup-success">
             <div className="signup-success-mark" aria-hidden="true">✓</div>
             <h1>You're on the list</h1>
@@ -113,8 +127,17 @@ export default function SignUp() {
               </button>
             </form>
 
+            {isAuth0Enabled && (
+              <button
+                type="button"
+                className="btn btn-block signup-alt"
+                onClick={() => loginWithRedirect({ appState: { returnTo: '/sign-up' } })}
+              >
+                Or sign in instead
+              </button>
+            )}
             <p className="signup-fineprint">
-              You get one short email asking for feedback, then a note when there is
+              Either way you get one short email asking for feedback, then a note when there is
               something new to test. Reply &ldquo;remove&rdquo; to any of them and your
               address is deleted.
             </p>
