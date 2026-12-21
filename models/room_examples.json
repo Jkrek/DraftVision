@@ -337,7 +337,19 @@
         "ms": 20479.6
       }
     },
-    "case_id": "96b7dd695875"
+    "case_id": "96b7dd695875",
+    "order_check": {
+      "single": {
+        "Ellis Robinson IV": 2,
+        "A.J. Holmes Jr.": 1,
+        "Cam Coleman": 1
+      },
+      "panel": {
+        "Ellis Robinson IV": 2,
+        "A.J. Holmes Jr.": 1,
+        "Cam Coleman": 1
+      }
+    }
   },
   "CIN:12": {
     "team": "CIN",
@@ -674,6 +686,20 @@
         "ms": 20239.79
       }
     },
-    "case_id": "2dd40d6cf966"
+    "case_id": "2dd40d6cf966",
+    "order_check": {
+      "single": {
+        "KJ Bolden": 1,
+        "CJ Carr": 1,
+        "Bray Hubbard": 1,
+        "Ryan Coleman-Williams": 1
+      },
+      "panel": {
+        "KJ Bolden": 1,
+        "CJ Carr": 1,
+        "Bray Hubbard": 1,
+        "Ryan Coleman-Williams": 1
+      }
+    }
   }
 }

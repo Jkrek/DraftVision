@@ -32,6 +32,7 @@ RULES = [
     ("POST", "/predict", "predict"),
     ("POST", "/api/tools", "tools"),
     ("GET", "/api/tools", "tools"),
+    ("GET", "/api/draft-room", "tools"),
     ("GET", "/search", "search"),
 ]
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}

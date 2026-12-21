@@ -30,6 +30,7 @@ const NAV = [
   {
     label: 'Draft',
     items: [
+      { to: '/draft-room', label: 'AI Draft Room', hint: 'Compare the board with a scouting panel' },
       { to: '/team-needs', label: 'Team Needs', hint: 'Depth charts, contracts and draft slots' },
       { to: '/mock-draft', label: 'Mock Draft', hint: 'Play out draft night' },
     ],

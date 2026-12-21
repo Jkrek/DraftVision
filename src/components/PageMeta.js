@@ -19,6 +19,7 @@ const META = {
     'The model’s full board: 15,000 college players graded and ranked, refreshed every Tuesday.'],
   '/big-board': ['2027 NFL Draft Big Board',
     'Class-by-class draft boards: the model’s ranking, a curated board, and one you build yourself.'],
+  '/draft-room': ['AI Draft Room', 'Run a first-round what-if and compare scout votes with the model board.'],
   '/mock-draft': ['2027 NFL Mock Draft simulator',
     'Play out draft night pick by pick against the model’s projections.'],
   '/hs-prospects': ['High-school recruiting classes',

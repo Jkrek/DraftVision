@@ -13,6 +13,12 @@
 
 </div>
 
+## [Try the AI Draft Room](https://draft.jkrek.com/draft-room)
+
+Put the Saints on the clock at seven. Compare the model leader with individual scout votes, see which records each scout opened, and adjust the weight of expiring contracts. The saved examples include a challenge from a skeptic and the final pick.
+
+**Why the model board still leads** · In 12 anonymous historical groups the single selector and the panel both picked the first displayed prospect every time. [See the experiment and order checks](docs/DRAFT_ROOM.md).
+
 ## What it does
 
 Type any FBS player and the model tells you the odds he becomes an NFL starter, where he'd go in the draft, what his career might be worth, and *why* — the features that moved the number and the real NFL players he most resembles.

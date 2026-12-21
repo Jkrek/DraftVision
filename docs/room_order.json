@@ -1,0 +1,710 @@
+{
+  "NO:7": [
+    {
+      "order": [
+        "Cam Coleman",
+        "Ellis Robinson IV",
+        "A.J. Holmes Jr.",
+        "KJ Bolden"
+      ],
+      "single": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 385,
+        "calls": 1,
+        "ms": 2460.79,
+        "player": "Ellis Robinson IV"
+      },
+      "panel": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Athletics"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 1
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 2894,
+        "calls": 10,
+        "ms": 17517.86,
+        "player": "Ellis Robinson IV"
+      }
+    },
+    {
+      "order": [
+        "Ellis Robinson IV",
+        "A.J. Holmes Jr.",
+        "KJ Bolden",
+        "Cam Coleman"
+      ],
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 385,
+        "calls": 1,
+        "ms": 1908.39,
+        "player": "Ellis Robinson IV"
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Athletics"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Athletics"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 2851,
+        "calls": 10,
+        "ms": 17485.39,
+        "player": "Ellis Robinson IV"
+      }
+    },
+    {
+      "order": [
+        "A.J. Holmes Jr.",
+        "KJ Bolden",
+        "Cam Coleman",
+        "Ellis Robinson IV"
+      ],
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 385,
+        "calls": 1,
+        "ms": 1894.81,
+        "player": "A.J. Holmes Jr."
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Athletics"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Athletics"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 2869,
+        "calls": 10,
+        "ms": 17362.35,
+        "player": "A.J. Holmes Jr."
+      }
+    },
+    {
+      "order": [
+        "KJ Bolden",
+        "Cam Coleman",
+        "Ellis Robinson IV",
+        "A.J. Holmes Jr."
+      ],
+      "single": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 386,
+        "calls": 1,
+        "ms": 1915.92,
+        "player": "Cam Coleman"
+      },
+      "panel": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Production"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 2946,
+        "calls": 10,
+        "ms": 18006.09,
+        "player": "Cam Coleman"
+      }
+    }
+  ],
+  "CIN:12": [
+    {
+      "order": [
+        "Ryan Coleman-Williams",
+        "KJ Bolden",
+        "CJ Carr",
+        "Bray Hubbard"
+      ],
+      "single": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 380,
+        "calls": 1,
+        "ms": 2158.77,
+        "player": "KJ Bolden"
+      },
+      "panel": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Athletics"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 2866,
+        "calls": 10,
+        "ms": 17291.94,
+        "player": "KJ Bolden"
+      }
+    },
+    {
+      "order": [
+        "KJ Bolden",
+        "CJ Carr",
+        "Bray Hubbard",
+        "Ryan Coleman-Williams"
+      ],
+      "single": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 380,
+        "calls": 1,
+        "ms": 1843.83,
+        "player": "CJ Carr"
+      },
+      "panel": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Athletics"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 1
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 2852,
+        "calls": 10,
+        "ms": 17048.73,
+        "player": "CJ Carr"
+      }
+    },
+    {
+      "order": [
+        "CJ Carr",
+        "Bray Hubbard",
+        "Ryan Coleman-Williams",
+        "KJ Bolden"
+      ],
+      "single": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 380,
+        "calls": 1,
+        "ms": 1842.06,
+        "player": "Bray Hubbard"
+      },
+      "panel": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Athletics"
+            ],
+            "vote": 2
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Contracts"
+            ],
+            "vote": 2
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 2
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 1
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 2860,
+        "calls": 10,
+        "ms": 17345.18,
+        "player": "Bray Hubbard"
+      }
+    },
+    {
+      "order": [
+        "Bray Hubbard",
+        "Ryan Coleman-Williams",
+        "KJ Bolden",
+        "CJ Carr"
+      ],
+      "single": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 380,
+        "calls": 1,
+        "ms": 1912.15,
+        "player": "Ryan Coleman-Williams"
+      },
+      "panel": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Production"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 2907,
+        "calls": 10,
+        "ms": 17632.09,
+        "player": "Ryan Coleman-Williams"
+      }
+    }
+  ]
+}

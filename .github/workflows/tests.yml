@@ -50,3 +50,16 @@ jobs:
 
       - name: Tool layer and rate limiter
         run: python tests/test_tools.py
+
+      - name: Draft Room routes, scoping and recorded decisions
+        run: python tests/test_room.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: npm
+      - name: On-device panel contract and React build
+        run: |
+          npm ci --no-audit --no-fund
+          CI=true npm test -- --watchAll=false --runInBand
+          CI=false GENERATE_SOURCEMAP=false npm run build

@@ -24,6 +24,7 @@ import PlayerPage from './components/pages/PlayerPage';
 import Compare from './components/pages/Compare';
 import Backtest from './components/pages/Backtest';
 import Edge from './components/pages/Edge';
+import DraftRoom from './components/pages/DraftRoom';
 import TeamNeeds from './components/pages/TeamNeeds';
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
           <Route path="/predict" element={<PredictionComponent />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/big-board" element={<BigBoard />} />
+          <Route path="/draft-room" element={<DraftRoom />} />
           <Route path="/mock-draft" element={<MockDraft />} />
           <Route path="/hs-prospects" element={<HSProspects />} />
           <Route path="/player/:slug" element={<PlayerPage />} />

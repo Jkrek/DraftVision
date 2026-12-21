@@ -3691,6 +3691,9 @@ def _tools_board():
 
 dv_tools.configure(board=_tools_board)
 
+import dv_room
+dv_room.install(app)
+
 
 @app.get("/api/tools")
 def api_tools_list():
