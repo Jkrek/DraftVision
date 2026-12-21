@@ -88,3 +88,12 @@
   letter-spacing: -0.03em;
 }
 .signup-success .signup-sub { margin-bottom: 0; }
+
+.signup-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.signup-error {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--color-accent-200);
+}
+[data-theme="dark"] .signup-error { color: var(--color-accent-400); }

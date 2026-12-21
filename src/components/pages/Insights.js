@@ -36,6 +36,21 @@ export default function Insights() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Early-access list (the /sign-up form) — same key, separate endpoint.
+  const [list, setList] = useState(null);
+  const loadList = useCallback((key) => {
+    fetch(`/api/signups?key=${encodeURIComponent(key)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setList(d))
+      .catch(() => setList(null));
+  }, []);
+  const removeSignup = useCallback((email, key) => {
+    if (!window.confirm(`Delete ${email} from the list? This cannot be undone.`)) return;
+    fetch(`/api/signups?key=${encodeURIComponent(key)}&email=${encodeURIComponent(email)}`, { method: 'DELETE' })
+      .then(() => loadList(key))
+      .catch(() => {});
+  }, [loadList]);
+
   const load = useCallback((key) => {
     setLoading(true);
     setError(null);
@@ -47,6 +62,7 @@ export default function Insights() {
       })
       .then((d) => {
         sessionStorage.setItem(KEY_STORE, key);
+        loadList(key);
         // This browser is the owner's: keep its visits out of the numbers.
         try { localStorage.setItem('dv_owner', '1'); } catch (e) { /* ignore */ }
         setStoredKey(key);
@@ -63,7 +79,7 @@ export default function Insights() {
         }
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [loadList]);
 
   // A key remembered from earlier in the session unlocks without re-prompting.
   useEffect(() => {
@@ -157,7 +173,7 @@ export default function Insights() {
         </div>
       </header>
 
-      <main className="ins-main">
+      <div className="ins-main">
         {error && <p className="ins-error">{error}</p>}
 
         {/* Stat cells */}
@@ -325,12 +341,50 @@ export default function Insights() {
           )}
         </section>
 
+        {/* Early-access list */}
+        <section className="ins-block ins-block-flush" aria-label="Early-access sign-ups">
+          <div className="ins-block-head ins-block-head-pad">
+            <span className="ins-block-title">Early-access list</span>
+            <span className="ins-block-meta">
+              {list
+                ? `${fmt(list.total)} signed up · ${fmt(list.emailed)} emailed · welcome email ${list.email_configured ? 'on' : 'off (not configured)'}`
+                : 'from the sign-up form'}
+            </span>
+          </div>
+          <div className="ins-thead ins-thead-users">
+            <span className="ins-c-route">Who</span>
+            <span className="ins-c-vis">Role</span>
+            <span className="ins-c-when">Signed up</span>
+            <span className="ins-c-when">Welcome email</span>
+          </div>
+          {!list || !Array.isArray(list.signups) || list.signups.length === 0 ? (
+            <p className="ins-empty ins-empty-pad">Nobody has signed up yet.</p>
+          ) : (
+            list.signups.map((u) => (
+              <div key={u.email} className="ins-row ins-row-users">
+                <span className="ins-c-route ins-route">
+                  {u.name ? `${u.name} · ` : ''}<a href={`mailto:${u.email}`}>{u.email}</a>
+                  {' '}
+                  <button type="button" className="ins-btn ins-btn-quiet ins-btn-inline" onClick={() => removeSignup(u.email, storedKey)}>
+                    Delete
+                  </button>
+                </span>
+                <span className="ins-c-vis">{u.role || '—'}</span>
+                <span className="ins-c-when">{shortStamp(u.created_at)}</span>
+                <span className="ins-c-when" title={u.welcome_error || ''}>
+                  {u.welcome_sent_at ? shortStamp(u.welcome_sent_at) : u.welcome_error ? 'failed' : 'not sent'}
+                </span>
+              </div>
+            ))
+          )}
+        </section>
+
         <p className="ins-foot-note">
           Server logs (deploys, errors, stack traces) live in{' '}
           <code>fly logs -a draftvision</code> — this feed is the product-side
           view: who's here and what they're hitting.
         </p>
-      </main>
+      </div>
     </div>
   );
 }

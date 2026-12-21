@@ -345,7 +345,7 @@ export default function TeamNeeds() {
         </div>
       </header>
 
-      <main className="tn-main">
+      <div className="tn-main">
         {failed && !index && (
           <p className="tn-error">Team data could not be loaded. Try again in a minute.</p>
         )}
@@ -447,7 +447,7 @@ export default function TeamNeeds() {
             </p>
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

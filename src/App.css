@@ -232,7 +232,7 @@ body {
   transform: translateY(-200%);
 }
 .skip-link:focus { transform: none; outline: 2px solid var(--color-accent); outline-offset: 2px; }
-main#main:focus { outline: none; }
+#main:focus { outline: none; }
 /* Space held while a page's code loads, so the footer does not jump up. */
 .page-loading { min-height: 70vh; }
 .dv-icon { display: inline-block; vertical-align: -0.125em; flex: none; }

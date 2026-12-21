@@ -112,7 +112,7 @@ export default function DraftRoom() {
     anonFetch('/api/draft-room/teams').then(r=>r.json()).then(d=>{if(d.teams)setTeams(d.teams);}).catch(()=>{});
     return ()=>pending.current?.abort();
   },[]);
-  return <main className="dr-room">
+  return <div className="dr-room">
     <div className="dr-kicker">DRAFTVISION / SCOUTING LAB</div>
     <h1>AI Draft Room</h1>
     <p>Put a team on the clock. Compare the model board with a scouting panel and see where the votes split.</p>
@@ -123,5 +123,5 @@ export default function DraftRoom() {
     </form>
     <div className="dr-examples">Panel replays <button onClick={()=>load('NO',7,true)}>Saints #7</button> <button onClick={()=>load('CIN',12,true)}>Bengals #12</button></div>
     {room ? <Dossier room={room} available={available}/> : <p role="status">{error || 'Reading board…'}</p>}
-  </main>;
+  </div>;
 }

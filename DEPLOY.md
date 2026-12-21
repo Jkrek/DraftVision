@@ -52,6 +52,32 @@ Set with `fly secrets set KEY=value -a draftvision`. `fly.toml` already sets
 | `ANALYTICS_KEY` | unlocks `/api/analytics/summary` and the `/insights` page (404 until set) |
 | `AUTH0_DOMAIN` + `AUTH0_AUDIENCE` | optional sign-in; valid bearer tokens upsert `users` rows. Must match the frontend's `REACT_APP_AUTH0_*` |
 
+### Sign-ups and the welcome email
+
+The `/sign-up` form posts to `/api/signup` (`dv_signups.py`). Every sign-up is
+stored in the `signups` table (name, address, role, timestamps; no IP) and
+listed on `/insights` under "Early-access list", which needs `ANALYTICS_KEY`.
+Delete an address there when someone replies "remove".
+
+The welcome email is off until these are set:
+
+| Variable | Purpose |
+|---|---|
+| `RESEND_API_KEY` | API key from resend.com (sending access is enough) |
+| `SIGNUP_FROM_EMAIL` | sender, e.g. `Jared at DraftVision <jared@mail.jkrek.com>`; the domain must be verified in Resend (three DNS records in Cloudflare) |
+| `SIGNUP_REPLY_TO` | where replies land, e.g. your own inbox |
+| `SIGNUP_NOTIFY_EMAIL` | optional: gets a one-line note for each new sign-up |
+
+```bash
+fly secrets set -a draftvision RESEND_API_KEY=re_... \
+  SIGNUP_FROM_EMAIL='Jared at DraftVision <jared@mail.jkrek.com>' \
+  SIGNUP_REPLY_TO=you@example.com SIGNUP_NOTIFY_EMAIL=you@example.com
+```
+
+Each address gets one welcome, sent once. A failed send is recorded on the
+row and shown on `/insights`; it is not retried automatically. The text lives
+in `dv_signups.welcome_message`.
+
 GitHub Actions secrets: `FLY_API_TOKEN` (deploy + weekly refresh) and
 `CFBD_API_KEY` (weekly enrichment).
 
