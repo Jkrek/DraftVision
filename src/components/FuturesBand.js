@@ -67,6 +67,26 @@ function Headshot({ espnId, teamId }) {
   );
 }
 
+/* One plain sentence on why the two numbers differ. A gap this size looks
+   like a bug unless the page says what the model is actually claiming: it
+   ranks him N-th among that year's eligible players, and the number is how
+   often a player ranked there went that high. */
+function whyLine(row, year) {
+  const rank = row && row.model_rank != null ? Number(row.model_rank) : null;
+  if (!Number.isFinite(rank) || rank < 1) return null;
+  const n = row.question && row.question.kind === 'top_n' ? Number(row.question.n) : null;
+  const pool = year ? `${year}-eligible players` : 'eligible players';
+  const lower = Number(row.model) < Number(row.market);
+  const cents = `${Math.round(Number(row.market))}¢`;
+  if (Number.isFinite(n) && lower && rank > n) {
+    return `Not a glitch: the model ranks him No. ${rank} among ${pool}, and players it ranked there have rarely gone top ${n}. The market prices it at ${cents}. Draft night settles it.`;
+  }
+  if (Number.isFinite(n) && !lower) {
+    return `The model ranks him No. ${rank} among ${pool}, where players have usually gone top ${n}. The market prices it at ${cents}. Draft night settles it.`;
+  }
+  return `The model ranks him No. ${rank} among ${pool}. Draft night settles it.`;
+}
+
 function questionLabel(q, year) {
   const label = (q && q.label) || 'Market';
   return year ? `${label} · ${year}` : label;
@@ -237,6 +257,7 @@ export default function FuturesBand() {
             {' · gap '}<span className="fb-lede-gap">{fmtGap(headGap)}</span>
             {' · '}{gapWord(headGap)}
           </p>
+          {whyLine(head, year) && <p className="fb-why">{whyLine(head, year)}</p>}
           <div className="board-grid fb-grid" data-reveal="2">
             {rows.map((row, i) => (
               <LadderRow key={row.ticker || `${row.player}-${i}`} row={row} year={year} delay={200 + i * 140} />

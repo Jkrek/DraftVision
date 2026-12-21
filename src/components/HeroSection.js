@@ -80,6 +80,20 @@ function spotlightTopFive(spot, name, team) {
     && normKey(r.player) === normKey(name) && normKey(r.team) === normKey(team)) || null;
 }
 
+/* '2019–20' from holdout.years — the two classes the model never trained on.
+   (This line used to pair the held-out AUC with the count of rolling-CV
+   folds, 'across 6 drafts': two different tests in one phrase.) */
+function heldOutYears(info) {
+  const ys = (info && info.holdout && Array.isArray(info.holdout.years) ? info.holdout.years : [])
+    .map(Number).filter(Number.isFinite).sort((x, y) => x - y);
+  if (!ys.length) return '2019–20';
+  if (ys.length === 1) return String(ys[0]);
+  const first = ys[0];
+  const last = ys[ys.length - 1];
+  return Math.floor(first / 100) === Math.floor(last / 100)
+    ? `${first}–${String(last).slice(2)}` : `${first}–${last}`;
+}
+
 /* Gates for the background-video enhancement: big screens, motion OK,
    and no data-saver / slow connection. The Ken-Burns photo is always the
    base layer, so failing any gate simply means "photo only". */
@@ -253,6 +267,8 @@ function HeroSection() {
         <img
           src={process.env.PUBLIC_URL + '/images/CFB Content/action-1.jpg'}
           alt=""
+          fetchpriority="high"
+          decoding="async"
         />
         {showVideo && (
           <video
@@ -289,7 +305,7 @@ function HeroSection() {
           </p>
           <p className="hero-meta">
             {info && info.ok
-              ? `${(info.board_rows || 0).toLocaleString()} college prospects · ${(info.heads || []).length} model heads · held-out AUC ${Number(info.holdout?.success_auc || 0).toFixed(2)} across ${(info.rolling_cv?.folds || []).length || 6} drafts · refreshed ${info.board_generated_at ? new Date(info.board_generated_at).toLocaleDateString() : 'weekly'}`
+              ? `${(info.board_rows || 0).toLocaleString()} college prospects · ${(info.heads || []).length} model heads · AUC ${Number(info.holdout?.success_auc || 0).toFixed(2)} on the held-out ${heldOutYears(info)} drafts · refreshed ${info.board_generated_at ? new Date(info.board_generated_at).toLocaleDateString() : 'weekly'}`
               : 'College prospects · high-school recruits · live ESPN and CFBD data'}
           </p>
           <div className="hero-ctas">

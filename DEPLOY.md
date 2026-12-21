@@ -21,6 +21,23 @@ The Docker build compiles the React app (`npm ci && npm run build`) and starts
 `gunicorn -w 2 -b 0.0.0.0:$PORT --timeout 120 XGBOost:app`. Models, the weekly
 board, and all JSON caches are baked into the image.
 
+## Idle machines and first-visit speed
+
+`fly.toml` sets `auto_stop_machines = 'suspend'` with `min_machines_running = 0`.
+An idle machine is snapshotted instead of shut down, so the first visit after
+a quiet spell resumes in a few hundred milliseconds. With `'stop'` that visit
+waited for the machine to boot, Python to import and every model to load
+(4 s of imports on a fast laptop, 10 s or more on a shared CPU). Fly falls
+back to a cold start when a snapshot is unavailable (a deploy, a host move),
+so a slow first load can still happen, just rarely. To remove it entirely set
+`min_machines_running = 1`, which keeps one machine billed around the clock.
+
+Static files are cached by the browser: everything under `/static/` (CRA
+fingerprints those names) for a year, images, video and brand files for a
+day, `index.html` never. The page shell (`dv_pages.py`) fills each URL's
+title, description and a readable fallback into `index.html` per request, and
+answers unknown addresses and unknown players with a 404.
+
 ## Secrets and environment
 
 Set with `fly secrets set KEY=value -a draftvision`. `fly.toml` already sets

@@ -16,7 +16,7 @@
    (dominant pixel cluster #A80B10–#AE0B11, average #AE1015, hue ≈ 358°).
    The light accent IS the sampled logo red; the dark accent is the same
    hue lifted for the dark ground. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* Inter is loaded once, from public/index.html (weights 300–700). */
 
 :root {
   color-scheme: light;
@@ -46,6 +46,12 @@
   --color-neutral-700: #BCC0C6;
   --color-neutral-800: #DDDBD6;
   --color-neutral-900: #EFEEEA;
+
+  /* Text-only muted tones. The neutral ramp's 500–700 steps are also used
+     for rules and fills, where they are fine; as text on the page ground
+     they measured 3.8:1, 2.5:1 and lower. These two hold 4.5:1 or better. */
+  --color-text-muted: #666E79;  /* 4.9:1 on #FAFAF7 */
+  --color-text-faint: #646C77;  /* 5.1:1 on #FAFAF7, 4.6:1 on the #EFEEEA surface */
 
   /* JK-red ramp, hue 358. Step 300 is the logo red itself. */
   --color-accent-100: #66090C;
@@ -107,7 +113,7 @@
   --color-bg: #232A36;
   --color-surface: #2B3341;
   --color-text: #E8EBEF;
-  --color-accent: #E4574F;   /* JK red lifted for the dark ground */
+  --color-accent: #EB6C64;   /* JK red lifted for the dark ground — 4.7:1 as text (was #E4574F, 4.0:1) */
   --color-accent-2: #D97B72;
   --color-divider: #3B4250;
 
@@ -128,6 +134,9 @@
   --color-neutral-700: #4C5462;
   --color-neutral-800: #3A414E;
   --color-neutral-900: #2C333F;
+
+  --color-text-muted: #9BA3AF;  /* 5.7:1 on #232A36 */
+  --color-text-faint: #99A1AD;  /* 5.5:1 on #232A36, 4.9:1 on the #2B3341 surface */
 
   --color-accent-100: #FDEEEC;
   --color-accent-200: #FAD5D1;
@@ -202,7 +211,7 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
 img { display: block; max-width: 100%; }
 figure { margin: 0; }
 figcaption {
-  font-size: 11px; margin-top: var(--space-1);
+  font-size: 12px; margin-top: var(--space-1);
   color: color-mix(in srgb, var(--color-text) 55%, transparent);
 }
 .text-muted { color: color-mix(in srgb, var(--color-text) 55%, transparent); }
@@ -293,14 +302,14 @@ textarea.input { min-height: 90px; resize: vertical; }
   display: flex; flex-direction: column; gap: var(--space-2);
   padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface);
 }
-.card-kicker { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
+.card-kicker { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
 .card-title {
   font-family: var(--font-heading); font-weight: var(--font-heading-weight);
   font-size: 17px; line-height: 1.2;
 }
 .card-body { margin: 0; font-size: 13px; opacity: 0.8; flex: 1; }
 .card-meta {
-  display: flex; align-items: center; gap: 6px; font-size: 11px;
+  display: flex; align-items: center; gap: 6px; font-size: 12px;
   color: color-mix(in srgb, var(--color-text) 50%, transparent);
 }
 .elev-sm { box-shadow: var(--shadow-sm); }
@@ -309,7 +318,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 
 /* — tags — */
 .tag {
-  display: inline-flex; align-items: center; font-size: 11px;
+  display: inline-flex; align-items: center; font-size: 12px;
   letter-spacing: 0.02em; padding: 3px 10px;
   border-radius: calc(var(--radius-md) * 0.75);
 }
@@ -334,7 +343,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 /* — tables — */
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th {
-  text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
   color: color-mix(in srgb, var(--color-text) 60%, transparent);
   padding: var(--space-2); border-bottom: 1px solid transparent; /* keeps layout; the row paints the fading rule */
 }

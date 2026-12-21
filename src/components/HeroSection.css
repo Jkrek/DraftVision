@@ -178,7 +178,9 @@
   margin: 0 auto;
   padding: 0 32px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  /* min(360px, 100%): on a phone the column may be narrower than 360px —
+     a bare 360px minimum pushed the copy and buttons past the right edge. */
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 0 clamp(28px, 4vw, 64px);
   align-items: end;
 }
@@ -202,7 +204,7 @@
   box-shadow: 0 0 10px var(--color-accent);
 }
 .hero-eyebrow-text {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-accent-300);
@@ -245,7 +247,7 @@
   max-width: 520px;
   font-size: 13.5px;
   line-height: 1.6;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 .hero-ctas {
   display: flex;
@@ -327,13 +329,13 @@
   margin-bottom: 18px;
 }
 .hero-card-kicker {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 .hero-card-version {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--color-accent-300);
 }
 .hero-card-name {
@@ -344,7 +346,7 @@
 }
 .hero-card-meta {
   font-size: 12.5px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   margin-bottom: 20px;
 }
 .hero-card-prob {
@@ -363,7 +365,7 @@
 }
 .hero-card-prob-label {
   font-size: 14px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   padding-bottom: 6px;
 }
 .hero-card-track {
@@ -415,10 +417,10 @@
   font-variant-numeric: tabular-nums;
 }
 .hero-stat-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   margin-top: 6px;
 }
 
@@ -469,5 +471,49 @@
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+  }
+}
+
+/* ── Legibility pass ─────────────────────────────────────────────────────────
+   The copy, the live-output card and the stat band all sat on the photo or
+   the video with a scrim too thin to read against a busy frame. The media
+   still shows through on the right; the left column and the two panels now
+   stand on a ground that holds the text in either theme, with or without
+   the video. */
+.hero .hero-scrim-h,
+.hero.has-video .hero-scrim-h,
+[data-theme="dark"] .hero.has-video .hero-scrim-h {
+  background: linear-gradient(
+    96deg,
+    color-mix(in srgb, var(--color-bg) 97%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 93%, transparent) 36%,
+    color-mix(in srgb, var(--color-bg) 62%, transparent) 54%,
+    color-mix(in srgb, var(--color-bg) 14%, transparent) 76%,
+    transparent 90%
+  );
+}
+.hero .hero-scrim-v,
+.hero.has-video .hero-scrim-v {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-bg) 34%, transparent) 0%,
+    transparent 26%,
+    color-mix(in srgb, var(--color-bg) 72%, transparent) 70%,
+    var(--color-bg) 92%
+  );
+}
+.hero .hero-meta { color: var(--color-neutral-400); }
+.hero .hero-card {
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(0.9);
+  backdrop-filter: blur(18px) saturate(0.9);
+}
+.hero .hero-stat-label { color: var(--color-neutral-400); }
+@media (max-width: 899px) {
+  /* one column: the copy spans the photo, so the wash covers the width */
+  .hero .hero-scrim-h,
+  .hero.has-video .hero-scrim-h,
+  [data-theme="dark"] .hero.has-video .hero-scrim-h {
+    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
   }
 }

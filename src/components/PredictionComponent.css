@@ -63,7 +63,7 @@
   caret-color: var(--color-accent);
   outline: none;
 }
-.predict-input::placeholder { color: var(--color-neutral-600); }
+.predict-input::placeholder { color: var(--color-text-faint); }
 .predict-input:hover { border-color: var(--color-neutral-700); }
 .predict-input:focus,
 .predict-input:focus-visible {
@@ -145,7 +145,7 @@
   display: block;
   margin-top: 2px;
   font-size: 12px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 /* Model grade chip on college rows — outlined, never solid-filled */
@@ -154,7 +154,7 @@
   padding: 2px 9px;
   border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-accent-300);
   font-variant-numeric: tabular-nums;
@@ -163,10 +163,10 @@
 /* "High school" group header — thin fading divider above the section */
 .predict-ac-group {
   padding: 9px 14px 5px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   border-top: 1px solid transparent;
   border-image: linear-gradient(90deg,
     color-mix(in srgb, var(--color-text) 18%, transparent),
@@ -201,7 +201,7 @@
 }
 .predict-try-label {
   font-size: 12.5px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 .predict-try-chip {
   appearance: none;
@@ -226,7 +226,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.6;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -277,7 +277,7 @@
   border: none;
   font-family: var(--font-body);
   font-size: 12px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   cursor: pointer;
 }
 .predict-clear-btn:hover { color: var(--color-accent-300); }
@@ -403,10 +403,10 @@
 }
 
 .report-metric-label {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   margin-bottom: 10px;
 }
 
@@ -425,7 +425,7 @@
 }
 .report-prob-unit {
   font-size: 20px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   padding-bottom: 6px;
 }
 
@@ -441,7 +441,7 @@
 .report-metric-sub {
   margin-top: 5px;
   font-size: 12px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -477,7 +477,7 @@
 }
 .report-grade-b { color: var(--color-accent-300); }
 .report-grade-c { color: var(--color-neutral-300); }
-.report-grade-d { color: var(--color-neutral-500); }
+.report-grade-d { color: var(--color-text-muted); }
 
 /* ── 1px-gapped panel section ───────────────────────────────── */
 .report-panels {
@@ -499,10 +499,10 @@
 .report-comps { flex: 1 1 300px; }
 
 .report-panel-label {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   margin-bottom: 24px;
 }
 
@@ -519,7 +519,7 @@
   margin-bottom: 8px;
 }
 .factor-value {
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -552,7 +552,7 @@
 }
 .comp-note {
   font-size: 12px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   margin-top: 2px;
 }
 .comp-sim {
@@ -566,7 +566,7 @@
   margin: 20px 0;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
 }
 
 /* Inset photo strip — blended, no hard photo edge */
@@ -604,10 +604,10 @@
   margin-top: 26px;
 }
 .report-next-label {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   margin-right: 4px;
 }
 .report-next-btn {
@@ -643,7 +643,7 @@
   gap: 8px 20px;
   margin-top: 18px;
   font-size: 12px;
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
 }
 .report-meta .predict-clear-btn { margin-left: auto; }
 

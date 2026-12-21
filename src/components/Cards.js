@@ -77,7 +77,12 @@ function Cards() {
               The full board →
             </Link>
           </div>
-          <div className="board-grid" data-reveal="2" aria-busy={cells ? undefined : true}>
+          <p className="board-note" data-reveal="">
+            The percentage is the model&rsquo;s probability of NFL success. The letter is a
+            board percentile: A+ marks the top 2% of every graded player, so it can sit
+            beside a probability near 50%.
+          </p>
+          <div className="board-grid board-grid-top" data-reveal="2" aria-busy={cells ? undefined : true}>
             {cells
               ? cells.map((c) => <CardItem key={c.rank + c.name} {...c} />)
               : SKELETON_CELLS.map((i) => <SkeletonCell key={i} />)}

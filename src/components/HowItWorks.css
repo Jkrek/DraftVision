@@ -200,7 +200,7 @@
   max-width: 560px;
 }
 .uth-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-accent-300);
@@ -232,7 +232,7 @@
   margin-bottom: 7px;
 }
 .uth-bar-pct {
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 .uth-bar-track {

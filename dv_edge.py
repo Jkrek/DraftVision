@@ -2224,6 +2224,10 @@ def _spotlight_row(r: dict) -> dict:
         "ask": r.get("ask_cents"),
         "match_ambiguous": bool(r.get("match_ambiguous")),
         "url": r["url"],
+        # where the model ranks him in the market's draft pool — the reason
+        # behind the number, so a large gap reads as a stated position and
+        # not as a data error
+        "model_rank": r.get("model_rank"),
     }
 
 

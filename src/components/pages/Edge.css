@@ -20,7 +20,7 @@
   box-sizing: border-box;
 }
 
-.fut-muted { color: var(--color-neutral-600); }
+.fut-muted { color: var(--color-text-faint); }
 .fut-empty { margin: 18px 2px; font-size: 13.5px; }
 .fut-ledger-err { color: var(--color-accent-2-500); }
 
@@ -123,7 +123,7 @@
   max-width: 560px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 /* the headline gap card (hero-card grammar) */
@@ -136,10 +136,10 @@
   min-width: 0;
 }
 .fut-hero-card-eyebrow {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   margin-bottom: 14px;
 }
 .fut-hero-card-note {
@@ -164,10 +164,10 @@
   min-width: 0;
 }
 .fut-head-kicker {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 .fut-head-figure {
@@ -195,14 +195,14 @@
 .fut-head-meta {
   margin: 4px 0 14px;
   font-size: 12.5px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 .fut-head-basis {
   margin-top: 12px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 .fut-head-foot {
@@ -252,19 +252,19 @@
 .fut-scoreboard-inset .fut-stat-value { font-size: 24px; }
 .fut-stat-label {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   line-height: 1.4;
 }
 .fut-stat-sub {
   margin-top: 4px;
-  font-size: 11px;
-  color: var(--color-neutral-600);
+  font-size: 12px;
+  color: var(--color-text-faint);
   font-variant-numeric: tabular-nums;
 }
-.fut-brier-sep { color: var(--color-neutral-700); margin: 0 2px; }
+.fut-brier-sep { color: var(--color-text-faint); margin: 0 2px; }
 .fut-stats-foot {
   display: flex;
   flex-wrap: wrap;
@@ -273,7 +273,7 @@
   padding: 10px 22px;
   border-top: 1px solid var(--color-divider);
   font-size: 12px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 .fut-stats-meta {
@@ -291,7 +291,7 @@
   padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid var(--color-neutral-700);
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-neutral-400);
@@ -349,7 +349,7 @@
   gap: 8px 18px;
 }
 .fut-ink-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #F5AFA9;
@@ -397,7 +397,7 @@
 }
 .fut-seg { background: var(--color-surface); }
 .fut-seg .seg-opt { white-space: nowrap; }
-.fut-seg-count { color: var(--color-neutral-500); font-size: 12px; font-variant-numeric: tabular-nums; }
+.fut-seg-count { color: var(--color-text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .fut-toggle { font-size: 13px; color: var(--color-neutral-300); white-space: nowrap; }
 .fut-search {
   width: 220px;
@@ -414,10 +414,10 @@
   gap: 0 14px;
   align-items: end;
   padding: 0 16px 8px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 /* the shared 0–100 axis above the bar column: five ticks in one row */
 .fut-axis {
@@ -428,7 +428,7 @@
   min-width: 0;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
 }
 
 .fut-board {
@@ -459,8 +459,8 @@
 .fut-row-dim .fut-num-gap { opacity: 0.55; }
 
 .fut-rank {
-  font-size: 11px;
-  color: var(--color-neutral-600);
+  font-size: 12px;
+  color: var(--color-text-faint);
   font-variant-numeric: tabular-nums;
 }
 .fut-cell-shot { display: flex; align-items: center; justify-content: center; }
@@ -477,7 +477,7 @@
 .fut-who-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .fut-who-title {
   font-size: 12px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   line-height: 1.4;
 }
 .fut-player {
@@ -501,8 +501,8 @@
   border: 1px solid var(--color-neutral-700);
   background: none;
   font: inherit;
-  font-size: 10px;
-  color: var(--color-neutral-500);
+  font-size: 11px;
+  color: var(--color-text-muted);
   cursor: help;
   margin-left: 4px;
   vertical-align: middle;
@@ -515,10 +515,10 @@
   padding: 2px 8px;
   border-radius: 999px;
   border: 1px solid var(--color-neutral-700);
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   white-space: nowrap;
   line-height: 1.4;
 }
@@ -530,8 +530,8 @@
 .fut-cell-rail { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .fut-rail-caption {
   font-family: var(--fut-mono);
-  font-size: 11px;
-  color: var(--color-neutral-600);
+  font-size: 12px;
+  color: var(--color-text-faint);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -549,8 +549,8 @@
   line-height: 1.2;
 }
 .fut-src-tag {
-  font-size: 10.5px;
-  color: var(--color-neutral-600);
+  font-size: 11.5px;
+  color: var(--color-text-faint);
   cursor: help;
 }
 .fut-num-model .fut-model { color: var(--color-accent-300); }
@@ -559,8 +559,8 @@
   cursor: help;
 }
 .fut-not-priced {
-  font-size: 11px;
-  color: var(--color-neutral-600);
+  font-size: 12px;
+  color: var(--color-text-faint);
   cursor: help;
 }
 .fut-num-gap { color: var(--color-text); }
@@ -572,10 +572,10 @@
 }
 .fut-gap-word {
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   min-height: 12px;
 }
 .fut-cell-tip { display: flex; justify-content: center; }
@@ -598,8 +598,8 @@
 
 /* source links: 11px muted text, never a button */
 .fut-source {
-  font-size: 11px;
-  color: var(--color-neutral-500);
+  font-size: 12px;
+  color: var(--color-text-muted);
   text-decoration: none;
   white-space: nowrap;
   justify-self: end;
@@ -630,10 +630,10 @@
   letter-spacing: -0.02em;
 }
 .fut-unpriced-tag {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   border: 1px solid var(--color-neutral-700);
   border-radius: 999px;
   padding: 2px 8px;
@@ -649,9 +649,9 @@
   cursor: default;
 }
 .fut-ucell:hover { transform: none; box-shadow: none; }
-.fut-urank { font-size: 11px; color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
+.fut-urank { font-size: 12px; color: var(--color-text-faint); font-variant-numeric: tabular-nums; }
 .fut-uwho { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.fut-umeta { font-size: 11px; color: var(--color-neutral-600); line-height: 1.35; }
+.fut-umeta { font-size: 12px; color: var(--color-text-faint); line-height: 1.35; }
 .fut-uprice {
   font-size: 28px;
   font-weight: 300;
@@ -666,7 +666,7 @@
   background: none;
   font: inherit;
   font-size: 12px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   cursor: pointer;
 }
 .fut-quiet-btn:hover { color: var(--color-accent-300); }
@@ -682,10 +682,10 @@
   margin-bottom: 10px;
 }
 .fut-day-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -697,10 +697,10 @@
   padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid var(--color-neutral-700);
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 .fut-status-model  { background: var(--color-up-soft);   border-color: transparent; color: var(--color-text); }
@@ -711,7 +711,7 @@
   margin: 22px 2px 0;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -746,8 +746,8 @@
 }
 .fut-legend {
   margin: 8px 2px 0;
-  font-size: 11px;
-  color: var(--color-neutral-500);
+  font-size: 12px;
+  color: var(--color-text-muted);
 }
 
 /* ── (6) table fallback ── */
@@ -756,7 +756,7 @@
 .fut-table-details > summary {
   cursor: pointer;
   font-size: 12.5px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   list-style: none;
 }
 .fut-table-details > summary::before { content: '▸ '; }
@@ -774,11 +774,11 @@
 .fut-table th {
   text-align: left;
   padding: 12px 16px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   border-bottom: 1px solid var(--color-neutral-800);
   white-space: nowrap;
 }

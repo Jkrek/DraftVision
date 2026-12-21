@@ -10,7 +10,7 @@
 .mp-sub {
   margin: 0 0 16px;
   font-size: 12px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 .mp-card {
@@ -48,11 +48,11 @@
   font-variant-numeric: tabular-nums;
 }
 .mp-num-model .mp-num-value { color: var(--color-accent-300); }
-.mp-num-none { color: var(--color-neutral-600); }
+.mp-num-none { color: var(--color-text-faint); }
 .mp-num-unit {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 .mp-gap {
@@ -71,17 +71,17 @@
   font-variant-numeric: tabular-nums;
 }
 .mp-gap-word {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
 .mp-caption {
   margin-top: 8px;
-  font-size: 11px;
-  color: var(--color-neutral-600);
+  font-size: 12px;
+  color: var(--color-text-faint);
   font-variant-numeric: tabular-nums;
 }
 .mp-sentence {
@@ -92,16 +92,16 @@
   font-variant-numeric: tabular-nums;
 }
 .mp-sentence-model { color: var(--color-accent-300); }
-.mp-sentence-muted { color: var(--color-neutral-500); }
+.mp-sentence-muted { color: var(--color-text-muted); }
 
 /* source — 11px muted text, never a button */
 .mp-source {
   margin-top: 10px;
   text-align: right;
-  font-size: 11px;
+  font-size: 12px;
 }
 .mp-source a {
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   text-decoration: none;
 }
 .mp-source a:hover {
@@ -123,4 +123,14 @@
 @media (max-width: 560px) {
   .mp-num-value { font-size: 32px; }
   .mp-numerals { gap: 16px; }
+}
+
+.mp-classnote {
+  margin: 0 0 16px;
+  max-width: 720px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-neutral-400);
+  padding-left: 12px;
+  border-left: 2px solid var(--color-accent);
 }

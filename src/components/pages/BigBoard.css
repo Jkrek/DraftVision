@@ -70,7 +70,7 @@
 }
 
 .bb-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-accent-300);
@@ -88,7 +88,7 @@
 
 .bb-count {
   font-size: 13px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   padding-bottom: 6px;
   margin-left: auto;
   text-align: right;
@@ -134,7 +134,7 @@
   font-family: var(--font-body);
   font-size: 12.5px;
   cursor: pointer;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
   transition: color 0.15s, background 0.15s;
 }
@@ -155,7 +155,7 @@
   margin-left: auto;
   font-family: var(--font-body);
   font-size: 12px;
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -182,10 +182,10 @@
 }
 
 .bb-compare-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 .bb-compare-chip {
@@ -228,7 +228,7 @@
 .bb-note {
   margin: 0 0 18px;
   font-size: 12.5px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 .bb-error {
@@ -250,10 +250,10 @@
 }
 
 .bb-gate-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 .bb-key-input {
@@ -339,7 +339,7 @@
 
 .bb-sec-meta {
   font-size: 12px;
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
   font-variant-numeric: tabular-nums;
 }
 
@@ -349,10 +349,10 @@
   align-items: center;
   gap: 16px;
   margin: 40px 0 16px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 .bb-divider::before,
@@ -452,7 +452,7 @@
   letter-spacing: -0.03em;
   font-weight: 300;
   font-size: 15px;
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
 }
 .bb-curated .bb-rank {
   font-size: 22px;
@@ -481,12 +481,12 @@
 
 .bb-est {
   flex: 0 0 auto;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   padding: 2px 5px;
   border-radius: 3px;
   border: 1px solid var(--color-neutral-700);
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 .bb-pos {
@@ -496,14 +496,14 @@
 }
 
 .bb-school {
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .bb-grade > span {
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 7px;
   border: 1px solid var(--color-accent-700);
   border-radius: 99px;
@@ -518,7 +518,7 @@
 }
 .bb-grade > .bb-grade-b { border-color: var(--color-accent-600); color: var(--color-accent-300); }
 .bb-grade > .bb-grade-c { border-color: var(--color-accent-800); color: var(--color-neutral-400); }
-.bb-grade > .bb-grade-d { border-color: var(--color-neutral-800); color: var(--color-neutral-600); }
+.bb-grade > .bb-grade-d { border-color: var(--color-neutral-800); color: var(--color-text-faint); }
 
 .bb-prob {
   font-size: 17px;
@@ -547,7 +547,7 @@
 .bb-empty-sub {
   margin: 0 0 16px;
   font-size: 12.5px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 .bb-empty .bb-btn {
   margin-top: 2px;
@@ -646,7 +646,7 @@
   outline: none;
 }
 .bb-search::placeholder {
-  color: var(--color-neutral-600);
+  color: var(--color-text-faint);
 }
 .bb-search:focus,
 .bb-search:focus-visible {
@@ -693,7 +693,7 @@
 .bb-state {
   padding: 36px 22px;
   font-size: 13.5px;
-  color: var(--color-neutral-500);
+  color: var(--color-text-muted);
 }
 
 .bb-more {
