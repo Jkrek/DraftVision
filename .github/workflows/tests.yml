@@ -42,6 +42,11 @@ jobs:
           DV_EDGE_NO_WARMUP: "1"
         run: python tests/test_edge_parsing.py
 
+      - name: Board, candidate and offline inference checks
+        run: |
+          python tests/test_reliability.py
+          python tests/test_rotation_audit.py
+
       - name: Draft-slot simulation
         run: python tests/test_draft_order.py
 
