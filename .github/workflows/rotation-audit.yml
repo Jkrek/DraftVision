@@ -1,0 +1,63 @@
+name: Historical rotation audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/rotation_audit.py'
+      - '.github/workflows/rotation-audit.yml'
+      - 'dv_council.py'
+      - 'scripts/run_room.py'
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      max-parallel: 3
+      matrix:
+        year: [2015, 2016, 2017, 2018, 2019, 2020]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU inference engine
+        run: |
+          pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.38
+      - name: Verify pinned Qwen model
+        run: |
+          curl --fail --location --retry 3 --silent --show-error -o "$RUNNER_TEMP/model.gguf" https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf
+          echo "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  $RUNNER_TEMP/model.gguf" | sha256sum -c -
+      - name: Run both policies on all four rotations
+        run: python scripts/rotation_audit.py trials --model "$RUNNER_TEMP/model.gguf" --year ${{ matrix.year }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cohort-${{ matrix.year }}
+          path: trials/*.json
+          if-no-files-found: error
+          retention-days: 14
+  report:
+    runs-on: ubuntu-latest
+    needs: evaluate
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cohort-*
+          path: trials
+          merge-multiple: true
+      - name: Validate all groups and summarize
+        shell: bash
+        run: |
+          python3 scripts/rotation_audit.py trials | tee summary.json
+          echo '### Four rotations per group, with repeated outcomes' >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/    /' summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-summary
+          path: summary.json

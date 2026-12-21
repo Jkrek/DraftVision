@@ -15,6 +15,17 @@ def run(case, model):
     return {mode: deliberate(case, model, mode == "panel") for mode in ("single", "panel")}
 
 
+def anonymous_case(sample):
+    def feature(field):
+        return " ".join(f"{i+1}={r[field] or 'NA'}" for i, r in enumerate(sample))
+    return dict(chair="General manager", goal="select the most likely NFL starter. Lower consensus rank is better.",
+                brief="Anonymous prospects. Position " + feature("position"),
+                roles={"Board scout": "Rank", "Athletic scout": "Speed", "Production scout": "Production"},
+                records={"Rank": feature("consensus_rank"), "Speed": feature("combine_speed_score"),
+                         "Production": feature("production_score")},
+                options=[f"Prospect {i+1}" for i in range(4)])
+
+
 def historical():
     # Two disjoint groups per year. No names, post-draft statistics or outcomes in the prompt.
     with (ROOT / "training_data/combine_outcomes.csv").open() as f:
@@ -29,14 +40,7 @@ def historical():
             if len(sample) != 4:
                 raise ValueError("Incomplete draft sample")
             rng.shuffle(sample)
-            def feature(field):
-                return " ".join(f"{i+1}={r[field] or 'NA'}" for i, r in enumerate(sample))
-            case = dict(chair="General manager", goal="select the most likely NFL starter. Lower consensus rank is better.",
-                        brief="Anonymous prospects. Position " + feature("position"),
-                        roles={"Board scout": "Rank", "Athletic scout": "Speed", "Production scout": "Production"},
-                        records={"Rank": feature("consensus_rank"), "Speed": feature("combine_speed_score"),
-                                 "Production": feature("production_score")},
-                        options=[f"Prospect {i+1}" for i in range(4)])
+            case = anonymous_case(sample)
             yield year, offset, case, sample
 
 
