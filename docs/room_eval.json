@@ -1,0 +1,1262 @@
+[
+  {
+    "year": 2015,
+    "offset": 0,
+    "choices": {
+      "consensus": 3,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=WR 2=DE 3=OLB 4=QB",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=3 2=2 3=4 4=1",
+        "Speed": "1=56.0 2=20.0 3=61.54 4=16.25",
+        "Production": "1=100.0 2=NA 3=NA 4=69.28"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 171,
+        "calls": 1,
+        "ms": 1060.9
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1159,
+        "calls": 8,
+        "ms": 8829.92
+      }
+    },
+    "outcomes": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2015,
+    "offset": 12,
+    "choices": {
+      "consensus": 2,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=C 2=CB 3=OT 4=NT",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=16 2=15 3=13 4=14",
+        "Speed": "1=60.0 2=28.89 3=34.12 4=0.0",
+        "Production": "1=NA 2=NA 3=NA 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 164,
+        "calls": 1,
+        "ms": 853.72
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 2
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 2
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 2
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1110,
+        "calls": 8,
+        "ms": 7357.03
+      }
+    },
+    "outcomes": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2016,
+    "offset": 0,
+    "choices": {
+      "consensus": 3,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=OT 2=RB 3=CB 4=DE",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=2 2=4 3=3 4=1",
+        "Speed": "1=43.53 2=55.0 3=53.33 4=36.92",
+        "Production": "1=NA 2=100.0 3=NA 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 167,
+        "calls": 1,
+        "ms": 899.94
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1128,
+        "calls": 8,
+        "ms": 7482.43
+      }
+    },
+    "outcomes": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2016,
+    "offset": 12,
+    "choices": {
+      "consensus": 2,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=WR 2=WR 3=OLB 4=OT",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=14 2=15 3=13 4=16",
+        "Speed": "1=36.0 2=40.0 3=81.54 4=43.53",
+        "Production": "1=95.79 2=100.0 3=NA 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 175,
+        "calls": 1,
+        "ms": 924.75
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1175,
+        "calls": 8,
+        "ms": 7802.72
+      }
+    },
+    "outcomes": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2017,
+    "offset": 0,
+    "choices": {
+      "consensus": 3,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=S 2=DE 3=RB 4=DE",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=2 2=3 3=4 4=1",
+        "Speed": "1=42.22 2=63.08 3=48.33 4=70.77",
+        "Production": "1=NA 2=NA 3=100.0 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 167,
+        "calls": 1,
+        "ms": 898.08
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1125,
+        "calls": 8,
+        "ms": 7450.03
+      }
+    },
+    "outcomes": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2017,
+    "offset": 12,
+    "choices": {
+      "consensus": 3,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=TE 2=OG 3=WR 4=DE",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=14 2=16 3=15 4=13",
+        "Speed": "1=60.0 2=73.33 3=NA 4=33.85",
+        "Production": "1=76.48 2=NA 3=100.0 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 171,
+        "calls": 1,
+        "ms": 908.32
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1141,
+        "calls": 8,
+        "ms": 7613.4
+      }
+    },
+    "outcomes": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2018,
+    "offset": 0,
+    "choices": {
+      "consensus": 2,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=OG 2=DE 3=RB 4=QB",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=3 2=2 3=1 4=4",
+        "Speed": "1=NA 2=69.23 3=66.67 4=31.25",
+        "Production": "1=NA 2=NA 3=100.0 4=70.28"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 168,
+        "calls": 1,
+        "ms": 874.45
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 2
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1141,
+        "calls": 8,
+        "ms": 7576.31
+      }
+    },
+    "outcomes": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2018,
+    "offset": 12,
+    "choices": {
+      "consensus": 2,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=DT 2=DE 3=OT 4=DT",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=14 2=16 3=13 4=15",
+        "Speed": "1=31.25 2=80.0 3=NA 4=50.0",
+        "Production": "1=NA 2=NA 3=NA 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 162,
+        "calls": 1,
+        "ms": 849.23
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 2
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1103,
+        "calls": 8,
+        "ms": 8542.67
+      }
+    },
+    "outcomes": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2019,
+    "offset": 0,
+    "choices": {
+      "consensus": 0,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=DE 2=DT 3=DT 4=LB",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=1 2=3 3=2 4=4",
+        "Speed": "1=47.69 2=NA 3=65.0 4=86.0",
+        "Production": "1=NA 2=NA 3=NA 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 158,
+        "calls": 1,
+        "ms": 819.83
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1083,
+        "calls": 8,
+        "ms": 7198.41
+      }
+    },
+    "outcomes": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "year": 2019,
+    "offset": 12,
+    "choices": {
+      "consensus": 2,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=DT 2=OG 3=DE 4=QB",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=16 2=17 3=14 4=15",
+        "Speed": "1=NA 2=57.33 3=87.69 4=7.5",
+        "Production": "1=NA 2=NA 3=NA 4=100.0"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 166,
+        "calls": 1,
+        "ms": 857.16
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1123,
+        "calls": 8,
+        "ms": 7549.34
+      }
+    },
+    "outcomes": [
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "year": 2020,
+    "offset": 0,
+    "choices": {
+      "consensus": 3,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=DT 2=QB 3=LB 4=DE",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=3 2=2 3=4 4=1",
+        "Speed": "1=23.75 2=NA 3=92.0 4=NA",
+        "Production": "1=NA 2=100.0 3=NA 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 159,
+        "calls": 1,
+        "ms": 778.31
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1081,
+        "calls": 8,
+        "ms": 7167.97
+      }
+    },
+    "outcomes": [
+      1,
+      1,
+      0,
+      1
+    ]
+  },
+  {
+    "year": 2020,
+    "offset": 12,
+    "choices": {
+      "consensus": 3,
+      "single": 0,
+      "panel": 0
+    },
+    "evidence": {
+      "chair": "General manager",
+      "goal": "select the most likely NFL starter. Lower consensus rank is better.",
+      "brief": "Anonymous prospects. Position 1=OT 2=OT 3=WR 4=CB",
+      "roles": {
+        "Board scout": "Rank",
+        "Athletic scout": "Speed",
+        "Production scout": "Production"
+      },
+      "records": {
+        "Rank": "1=16 2=15 3=14 4=13",
+        "Speed": "1=44.71 2=88.24 3=54.0 4=57.78",
+        "Production": "1=NA 2=NA 3=100.0 4=NA"
+      },
+      "options": [
+        "Prospect 1",
+        "Prospect 2",
+        "Prospect 3",
+        "Prospect 4"
+      ]
+    },
+    "runs": {
+      "single": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 171,
+        "calls": 1,
+        "ms": 893.81
+      },
+      "panel": {
+        "choice": 0,
+        "trace": [
+          {
+            "role": "Board scout",
+            "sources": [
+              "Rank",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Speed",
+              "Rank"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Speed"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Rank",
+              "Speed",
+              "Production"
+            ],
+            "vote": 0
+          }
+        ],
+        "tokens": 1148,
+        "calls": 8,
+        "ms": 7939.12
+      }
+    },
+    "outcomes": [
+      1,
+      1,
+      1,
+      0
+    ]
+  }
+]

@@ -1,0 +1,33 @@
+name: Order sensitivity
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiments/agent-eval]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU inference engine
+        run: |
+          pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.38
+      - name: Verify pinned Qwen model
+        run: |
+          curl --fail --location --retry 3 --silent --show-error -o "$RUNNER_TEMP/model.gguf" https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf
+          echo "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  $RUNNER_TEMP/model.gguf" | sha256sum -c -
+      - name: Compare policies
+        run: |
+          python scripts/rotate_room.py "$RUNNER_TEMP/model.gguf"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: order-results
+          if-no-files-found: error
+          path: docs/room_order.json

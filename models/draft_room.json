@@ -1,0 +1,162 @@
+{
+  "96b7dd695875aef97ce90238e366c618f563e4a3a58b6c1d6b7a44dee6df6f77": {
+    "single": {
+      "choice": 1,
+      "trace": [
+        {
+          "role": "General manager",
+          "sources": [
+            "Production",
+            "Contracts",
+            "History",
+            "Athletics"
+          ],
+          "vote": 1
+        }
+      ],
+      "tokens": 385,
+      "calls": 1,
+      "ms": 2820.0
+    },
+    "panel": {
+      "choice": 1,
+      "trace": [
+        {
+          "role": "Production scout",
+          "sources": [
+            "Production",
+            "Contracts"
+          ],
+          "vote": 1
+        },
+        {
+          "role": "Team scout",
+          "sources": [
+            "Contracts",
+            "Production"
+          ],
+          "vote": 0
+        },
+        {
+          "role": "Historical scout",
+          "sources": [
+            "History",
+            "Athletics"
+          ],
+          "vote": 0
+        },
+        {
+          "role": "Athletic scout",
+          "sources": [
+            "Athletics",
+            "Contracts"
+          ],
+          "vote": 0
+        },
+        {
+          "role": "Skeptic",
+          "sources": [
+            "Production",
+            "Contracts",
+            "History",
+            "Athletics"
+          ],
+          "challenge": 1
+        },
+        {
+          "role": "General manager",
+          "sources": [
+            "Production",
+            "Contracts",
+            "History",
+            "Athletics"
+          ],
+          "vote": 1
+        }
+      ],
+      "tokens": 2894,
+      "calls": 10,
+      "ms": 20479.6
+    }
+  },
+  "2dd40d6cf9661bf122dc213742b6b7a049a701e3e255874b4c0698fd7a7aa52d": {
+    "single": {
+      "choice": 1,
+      "trace": [
+        {
+          "role": "General manager",
+          "sources": [
+            "Production",
+            "Contracts",
+            "History",
+            "Athletics"
+          ],
+          "vote": 1
+        }
+      ],
+      "tokens": 380,
+      "calls": 1,
+      "ms": 2586.21
+    },
+    "panel": {
+      "choice": 1,
+      "trace": [
+        {
+          "role": "Production scout",
+          "sources": [
+            "Production",
+            "Contracts"
+          ],
+          "vote": 1
+        },
+        {
+          "role": "Team scout",
+          "sources": [
+            "Contracts",
+            "Athletics"
+          ],
+          "vote": 1
+        },
+        {
+          "role": "Historical scout",
+          "sources": [
+            "History",
+            "Contracts"
+          ],
+          "vote": 1
+        },
+        {
+          "role": "Athletic scout",
+          "sources": [
+            "Athletics",
+            "Contracts"
+          ],
+          "vote": 0
+        },
+        {
+          "role": "Skeptic",
+          "sources": [
+            "Production",
+            "Contracts",
+            "History",
+            "Athletics"
+          ],
+          "challenge": 0
+        },
+        {
+          "role": "General manager",
+          "sources": [
+            "Production",
+            "Contracts",
+            "History",
+            "Athletics"
+          ],
+          "vote": 1
+        }
+      ],
+      "tokens": 2866,
+      "calls": 10,
+      "ms": 20239.79
+    }
+  }
+}

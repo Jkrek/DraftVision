@@ -1,0 +1,679 @@
+{
+  "NO:7": {
+    "team": "NO",
+    "name": "New Orleans Saints",
+    "pick": 7,
+    "year": 2027,
+    "players": [
+      {
+        "player_id": "cam-coleman-texas-longhorns",
+        "name": "Cam Coleman",
+        "position": "WR",
+        "college": "Texas Longhorns",
+        "draft_class": 2027,
+        "class_year": "JR",
+        "grade": "A+",
+        "success_probability": 84.1,
+        "draft_grade": "Top 10 Pick",
+        "projected_pick": 8,
+        "data_source": "espn_live",
+        "pick_range": {
+          "lo": 1,
+          "hi": 28,
+          "measured_coverage": 0.7231,
+          "target_coverage": 0.8
+        },
+        "projected_career_av": 25.9,
+        "production_score": 91.7,
+        "games_played": 8,
+        "conference_tier": 2,
+        "is_all_american": false,
+        "is_award_winner": false,
+        "data_source_note": "graded on verified live ESPN stats",
+        "ranks": {
+          "class_rank": 8,
+          "position_rank": 2,
+          "class_size": 7169
+        },
+        "page": "/player/cam-coleman-texas-longhorns",
+        "fit": {
+          "group": "WR",
+          "label": "Wide receiver",
+          "starters": 3,
+          "contract_ends_this_season": 0,
+          "contract_ends_next_season": 1,
+          "players_ending_this_season": []
+        },
+        "pressure": 0.167,
+        "cohort": {
+          "n": 31,
+          "successes": 23
+        }
+      },
+      {
+        "player_id": "ellis-robinson-iv-georgia-bulldogs",
+        "name": "Ellis Robinson IV",
+        "position": "DB",
+        "college": "Georgia Bulldogs",
+        "draft_class": 2027,
+        "class_year": "JR",
+        "grade": "A+",
+        "success_probability": 73.8,
+        "draft_grade": "Top 10 Pick",
+        "projected_pick": 9,
+        "data_source": "espn_live",
+        "pick_range": {
+          "lo": 1,
+          "hi": 31,
+          "measured_coverage": 0.7231,
+          "target_coverage": 0.8
+        },
+        "projected_career_av": 18.8,
+        "production_score": 76.0,
+        "games_played": 7,
+        "conference_tier": 1,
+        "is_all_american": false,
+        "is_award_winner": false,
+        "data_source_note": "graded on verified live ESPN stats",
+        "ranks": {
+          "class_rank": 9,
+          "position_rank": 1,
+          "class_size": 7169
+        },
+        "page": "/player/ellis-robinson-iv-georgia-bulldogs",
+        "fit": {
+          "group": "S",
+          "label": "Safety",
+          "starters": 2,
+          "contract_ends_this_season": 2,
+          "contract_ends_next_season": 0,
+          "players_ending_this_season": [
+            "Jordan Howden",
+            "Julian Blackmon"
+          ]
+        },
+        "pressure": 1.0,
+        "cohort": {
+          "n": 21,
+          "successes": 16
+        }
+      },
+      {
+        "player_id": "aj-holmes-jr-texas-tech-red-raiders",
+        "name": "A.J. Holmes Jr.",
+        "position": "DL",
+        "college": "Texas Tech Red Raiders",
+        "draft_class": 2027,
+        "class_year": "SR",
+        "grade": "A+",
+        "success_probability": 67.5,
+        "draft_grade": "Top 10 Pick",
+        "projected_pick": 10,
+        "data_source": "espn_live",
+        "pick_range": {
+          "lo": 2,
+          "hi": 52,
+          "measured_coverage": 0.7231,
+          "target_coverage": 0.8
+        },
+        "projected_career_av": 21.5,
+        "production_score": 82.1,
+        "games_played": 15,
+        "conference_tier": 4,
+        "is_all_american": false,
+        "is_award_winner": false,
+        "data_source_note": "graded on verified live ESPN stats",
+        "ranks": {
+          "class_rank": 10,
+          "position_rank": 1,
+          "class_size": 7169
+        },
+        "page": "/player/aj-holmes-jr-texas-tech-red-raiders",
+        "fit": {
+          "group": "DT",
+          "label": "Defensive tackle",
+          "starters": 3,
+          "contract_ends_this_season": 2,
+          "contract_ends_next_season": 0,
+          "players_ending_this_season": [
+            "Colby Wooden",
+            "Nathan Shepherd"
+          ]
+        },
+        "pressure": 0.667,
+        "cohort": {
+          "n": 0,
+          "successes": null
+        }
+      },
+      {
+        "player_id": "kj-bolden-georgia-bulldogs",
+        "name": "KJ Bolden",
+        "position": "DB",
+        "college": "Georgia Bulldogs",
+        "draft_class": 2027,
+        "class_year": "JR",
+        "grade": "A+",
+        "success_probability": 71.5,
+        "draft_grade": "Top 20 Pick",
+        "projected_pick": 15,
+        "data_source": "espn_live",
+        "pick_range": {
+          "lo": 2,
+          "hi": 35,
+          "measured_coverage": 0.7231,
+          "target_coverage": 0.8
+        },
+        "projected_career_av": 26.6,
+        "production_score": 11.9,
+        "games_played": 14,
+        "conference_tier": 1,
+        "is_all_american": false,
+        "is_award_winner": false,
+        "data_source_note": "graded on verified live ESPN stats",
+        "ranks": {
+          "class_rank": 15,
+          "position_rank": 2,
+          "class_size": 7169
+        },
+        "page": "/player/kj-bolden-georgia-bulldogs",
+        "fit": {
+          "group": "S",
+          "label": "Safety",
+          "starters": 2,
+          "contract_ends_this_season": 2,
+          "contract_ends_next_season": 0,
+          "players_ending_this_season": [
+            "Jordan Howden",
+            "Julian Blackmon"
+          ]
+        },
+        "pressure": 1.0,
+        "cohort": {
+          "n": 25,
+          "successes": 19
+        }
+      }
+    ],
+    "baseline": 0,
+    "sources": [
+      {
+        "tool": "get_team_needs",
+        "date": "2026-12-16T04:40:15.186147+00:00",
+        "args": {
+          "team": "NO"
+        }
+      },
+      {
+        "tool": "query_board",
+        "date": "2026-12-16T04:40:15.186147+00:00",
+        "args": {
+          "draft_class": 2027,
+          "limit": 50,
+          "verified_only": true
+        }
+      },
+      {
+        "tool": "compare_players",
+        "date": "2026-12-16T04:40:15.186147+00:00",
+        "args": {
+          "players": [
+            "cam-coleman-texas-longhorns",
+            "ellis-robinson-iv-georgia-bulldogs",
+            "aj-holmes-jr-texas-tech-red-raiders",
+            "kj-bolden-georgia-bulldogs"
+          ]
+        }
+      },
+      {
+        "tool": "get_model_card",
+        "date": "2026-12-16T04:40:15.186147+00:00",
+        "args": {}
+      }
+    ],
+    "board_date": "2026-12-16T04:40:15.186147+00:00",
+    "coverage": 0.6754,
+    "model": "v5",
+    "case": {
+      "options": [
+        "Cam Coleman",
+        "Ellis Robinson IV",
+        "A.J. Holmes Jr.",
+        "KJ Bolden"
+      ],
+      "chair": "General manager",
+      "roles": {
+        "Production scout": "Production",
+        "Team scout": "Contracts",
+        "Historical scout": "History",
+        "Athletic scout": "Athletics"
+      },
+      "goal": "choose the most likely NFL starter. Use contract pressure to break close ties.",
+      "brief": "New Orleans Saints, 2027, pick 7, board 2026-12-16T04:40:15.186147+00:00. Cam Coleman WR projected 8, starter 84.1% | Ellis Robinson IV DB projected 9, starter 73.8% | A.J. Holmes Jr. DL projected 10, starter 67.5% | KJ Bolden DB projected 15, starter 71.5%",
+      "records": {
+        "Production": "Cam Coleman score 91.7, games 8 | Ellis Robinson IV score 76.0, games 7 | A.J. Holmes Jr. score 82.1, games 15 | KJ Bolden score 11.9, games 14",
+        "Contracts": "Cam Coleman pressure 0.17/1 | Ellis Robinson IV pressure 1.00/1 | A.J. Holmes Jr. pressure 0.67/1 | KJ Bolden pressure 1.00/1",
+        "History": "2010\u201320 same position, consensus rank within 15 of projection. Cam Coleman 23/31 successes | Ellis Robinson IV 16/21 successes | A.J. Holmes Jr. small sample | KJ Bolden 19/25 successes",
+        "Athletics": "Comparable verified combine measurements unavailable. Do not infer speed."
+      }
+    },
+    "analysis": {
+      "single": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 385,
+        "calls": 1,
+        "ms": 2820.0
+      },
+      "panel": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Production"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Athletics"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 1
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 2894,
+        "calls": 10,
+        "ms": 20479.6
+      }
+    },
+    "case_id": "96b7dd695875"
+  },
+  "CIN:12": {
+    "team": "CIN",
+    "name": "Cincinnati Bengals",
+    "pick": 12,
+    "year": 2027,
+    "players": [
+      {
+        "player_id": "ryan-coleman-williams-alabama-crimson-tide",
+        "name": "Ryan Coleman-Williams",
+        "position": "WR",
+        "college": "Alabama Crimson Tide",
+        "draft_class": 2027,
+        "class_year": "JR",
+        "grade": "A+",
+        "success_probability": 56.2,
+        "draft_grade": "Top 20 Pick",
+        "projected_pick": 13,
+        "data_source": "espn_live",
+        "pick_range": {
+          "lo": 3,
+          "hi": 65,
+          "measured_coverage": 0.7231,
+          "target_coverage": 0.8
+        },
+        "projected_career_av": 15.7,
+        "production_score": 73.0,
+        "games_played": 10,
+        "conference_tier": 1,
+        "is_all_american": false,
+        "is_award_winner": false,
+        "data_source_note": "graded on verified live ESPN stats",
+        "ranks": {
+          "class_rank": 13,
+          "position_rank": 3,
+          "class_size": 7169
+        },
+        "page": "/player/ryan-coleman-williams-alabama-crimson-tide",
+        "fit": {
+          "group": "WR",
+          "label": "Wide receiver",
+          "starters": 3,
+          "contract_ends_this_season": 0,
+          "contract_ends_next_season": 0,
+          "players_ending_this_season": []
+        },
+        "pressure": 0.0,
+        "cohort": {
+          "n": 37,
+          "successes": 24
+        }
+      },
+      {
+        "player_id": "kj-bolden-georgia-bulldogs",
+        "name": "KJ Bolden",
+        "position": "DB",
+        "college": "Georgia Bulldogs",
+        "draft_class": 2027,
+        "class_year": "JR",
+        "grade": "A+",
+        "success_probability": 71.5,
+        "draft_grade": "Top 20 Pick",
+        "projected_pick": 15,
+        "data_source": "espn_live",
+        "pick_range": {
+          "lo": 2,
+          "hi": 35,
+          "measured_coverage": 0.7231,
+          "target_coverage": 0.8
+        },
+        "projected_career_av": 26.6,
+        "production_score": 11.9,
+        "games_played": 14,
+        "conference_tier": 1,
+        "is_all_american": false,
+        "is_award_winner": false,
+        "data_source_note": "graded on verified live ESPN stats",
+        "ranks": {
+          "class_rank": 15,
+          "position_rank": 2,
+          "class_size": 7169
+        },
+        "page": "/player/kj-bolden-georgia-bulldogs",
+        "fit": {
+          "group": "CB",
+          "label": "Cornerback",
+          "starters": 2,
+          "contract_ends_this_season": 2,
+          "contract_ends_next_season": 0,
+          "players_ending_this_season": [
+            "Dax Hill",
+            "DJ Turner II"
+          ]
+        },
+        "pressure": 1.0,
+        "cohort": {
+          "n": 25,
+          "successes": 19
+        }
+      },
+      {
+        "player_id": "cj-carr-notre-dame-fighting-irish",
+        "name": "CJ Carr",
+        "position": "QB",
+        "college": "Notre Dame Fighting Irish",
+        "draft_class": 2027,
+        "class_year": "JR",
+        "grade": "A+",
+        "success_probability": 54.1,
+        "draft_grade": "Top 20 Pick",
+        "projected_pick": 16,
+        "data_source": "espn_live",
+        "pick_range": {
+          "lo": 2,
+          "hi": 118,
+          "measured_coverage": 0.7231,
+          "target_coverage": 0.8
+        },
+        "projected_career_av": 14.8,
+        "production_score": 99.8,
+        "games_played": 14,
+        "conference_tier": 2,
+        "is_all_american": false,
+        "is_award_winner": false,
+        "data_source_note": "graded on verified live ESPN stats",
+        "ranks": {
+          "class_rank": 16,
+          "position_rank": 4,
+          "class_size": 7169
+        },
+        "page": "/player/cj-carr-notre-dame-fighting-irish",
+        "fit": {
+          "group": "QB",
+          "label": "Quarterback",
+          "starters": 1,
+          "contract_ends_this_season": 0,
+          "contract_ends_next_season": 0,
+          "players_ending_this_season": []
+        },
+        "pressure": 0.0,
+        "cohort": {
+          "n": 30,
+          "successes": 23
+        }
+      },
+      {
+        "player_id": "bray-hubbard-alabama-crimson-tide",
+        "name": "Bray Hubbard",
+        "position": "DB",
+        "college": "Alabama Crimson Tide",
+        "draft_class": 2027,
+        "class_year": "SR",
+        "grade": "A+",
+        "success_probability": 54.4,
+        "draft_grade": "2nd Round",
+        "projected_pick": 40,
+        "data_source": "espn_live",
+        "pick_range": {
+          "lo": 13,
+          "hi": 204,
+          "measured_coverage": 0.7231,
+          "target_coverage": 0.8
+        },
+        "projected_career_av": 14.9,
+        "production_score": 6.3,
+        "games_played": 17,
+        "conference_tier": 1,
+        "is_all_american": false,
+        "is_award_winner": false,
+        "data_source_note": "graded on verified live ESPN stats",
+        "ranks": {
+          "class_rank": 40,
+          "position_rank": 5,
+          "class_size": 7169
+        },
+        "page": "/player/bray-hubbard-alabama-crimson-tide",
+        "fit": {
+          "group": "CB",
+          "label": "Cornerback",
+          "starters": 2,
+          "contract_ends_this_season": 2,
+          "contract_ends_next_season": 0,
+          "players_ending_this_season": [
+            "Dax Hill",
+            "DJ Turner II"
+          ]
+        },
+        "pressure": 1.0,
+        "cohort": {
+          "n": 24,
+          "successes": 15
+        }
+      }
+    ],
+    "baseline": 1,
+    "sources": [
+      {
+        "tool": "get_team_needs",
+        "date": "2026-12-16T04:40:15.186147+00:00",
+        "args": {
+          "team": "CIN"
+        }
+      },
+      {
+        "tool": "query_board",
+        "date": "2026-12-16T04:40:15.186147+00:00",
+        "args": {
+          "draft_class": 2027,
+          "limit": 50,
+          "verified_only": true
+        }
+      },
+      {
+        "tool": "compare_players",
+        "date": "2026-12-16T04:40:15.186147+00:00",
+        "args": {
+          "players": [
+            "ryan-coleman-williams-alabama-crimson-tide",
+            "kj-bolden-georgia-bulldogs",
+            "cj-carr-notre-dame-fighting-irish",
+            "bray-hubbard-alabama-crimson-tide"
+          ]
+        }
+      },
+      {
+        "tool": "get_model_card",
+        "date": "2026-12-16T04:40:15.186147+00:00",
+        "args": {}
+      }
+    ],
+    "board_date": "2026-12-16T04:40:15.186147+00:00",
+    "coverage": 0.6754,
+    "model": "v5",
+    "case": {
+      "options": [
+        "Ryan Coleman-Williams",
+        "KJ Bolden",
+        "CJ Carr",
+        "Bray Hubbard"
+      ],
+      "chair": "General manager",
+      "roles": {
+        "Production scout": "Production",
+        "Team scout": "Contracts",
+        "Historical scout": "History",
+        "Athletic scout": "Athletics"
+      },
+      "goal": "choose the most likely NFL starter. Use contract pressure to break close ties.",
+      "brief": "Cincinnati Bengals, 2027, pick 12, board 2026-12-16T04:40:15.186147+00:00. Ryan Coleman-Williams WR projected 13, starter 56.2% | KJ Bolden DB projected 15, starter 71.5% | CJ Carr QB projected 16, starter 54.1% | Bray Hubbard DB projected 40, starter 54.4%",
+      "records": {
+        "Production": "Ryan Coleman-Williams score 73.0, games 10 | KJ Bolden score 11.9, games 14 | CJ Carr score 99.8, games 14 | Bray Hubbard score 6.3, games 17",
+        "Contracts": "Ryan Coleman-Williams pressure 0.00/1 | KJ Bolden pressure 1.00/1 | CJ Carr pressure 0.00/1 | Bray Hubbard pressure 1.00/1",
+        "History": "2010\u201320 same position, consensus rank within 15 of projection. Ryan Coleman-Williams 24/37 successes | KJ Bolden 19/25 successes | CJ Carr 23/30 successes | Bray Hubbard 15/24 successes",
+        "Athletics": "Comparable verified combine measurements unavailable. Do not infer speed."
+      }
+    },
+    "analysis": {
+      "single": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 380,
+        "calls": 1,
+        "ms": 2586.21
+      },
+      "panel": {
+        "choice": 1,
+        "trace": [
+          {
+            "role": "Production scout",
+            "sources": [
+              "Production",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Team scout",
+            "sources": [
+              "Contracts",
+              "Athletics"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Historical scout",
+            "sources": [
+              "History",
+              "Contracts"
+            ],
+            "vote": 1
+          },
+          {
+            "role": "Athletic scout",
+            "sources": [
+              "Athletics",
+              "Contracts"
+            ],
+            "vote": 0
+          },
+          {
+            "role": "Skeptic",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "challenge": 0
+          },
+          {
+            "role": "General manager",
+            "sources": [
+              "Production",
+              "Contracts",
+              "History",
+              "Athletics"
+            ],
+            "vote": 1
+          }
+        ],
+        "tokens": 2866,
+        "calls": 10,
+        "ms": 20239.79
+      }
+    },
+    "case_id": "2dd40d6cf966"
+  }
+}
