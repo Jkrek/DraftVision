@@ -41,7 +41,7 @@ GRADE_RANK = {g: i for i, g in enumerate(GRADES)}
 # generic labels (OL next to OT, DL next to EDGE), so a group pulls in both.
 POSITION_GROUPS = {
     "QB": {"QB"}, "RB": {"RB", "FB"}, "WR": {"WR"}, "TE": {"TE"},
-    "OL": {"OL", "OT", "G", "C"}, "OT": {"OT", "OL"}, "IOL": {"G", "C", "OL"},
+    "OL": {"OL", "OT", "G", "C", "IOL"}, "OT": {"OT", "OL"}, "IOL": {"G", "C", "OL", "IOL"},
     "DL": {"DL", "DE", "DT", "NT", "EDGE"}, "EDGE": {"EDGE", "DE", "DL"}, "DT": {"DT", "NT", "DL"},
     "LB": {"LB"}, "DB": {"DB", "CB", "S"}, "CB": {"CB", "DB"}, "S": {"S", "DB"}, "K": {"PK"},
 }

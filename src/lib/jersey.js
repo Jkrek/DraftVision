@@ -27,20 +27,26 @@ export function onTurf(color) {
   return c;
 }
 
-/* Everything a page needs to dress a player: hex without '#'. */
-export function teamLook(teamId, teamName) {
-  const t = TEAMS[teamId] || [];
-  const main = t[1] || DEFAULT[0];
-  const second = t[2] || (t[1] ? 'ffffff' : DEFAULT[1]);
+/* A jersey's colors from a team's two: hex without '#'. */
+export function lookOf(main, alt) {
+  const second = alt || 'ffffff';
   const number = contrast(main, 'ffffff') >= 2.6 ? 'ffffff' : (contrast(main, second) >= 3 ? second : '111111');
   const trim = contrast(main, second) >= 1.5 ? second : number;
   return {
-    school: t[0] || schoolName(teamName),
     main,
     number,
     trim,
     outline: trim === number ? mix(main, '000000', 0.35) : trim,
     text: contrast(main, 'ffffff') >= 3.4 ? 'ffffff' : '111111',
+  };
+}
+
+/* Everything a page needs to dress a college player. */
+export function teamLook(teamId, teamName) {
+  const t = TEAMS[teamId] || [];
+  return {
+    school: t[0] || schoolName(teamName),
+    ...lookOf(t[1] || DEFAULT[0], t[2] || (t[1] ? null : DEFAULT[1])),
   };
 }
 

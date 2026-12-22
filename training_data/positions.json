@@ -1,0 +1,46 @@
+{
+ "note": "ESPN lists many players only as OL, DL or DB. This gives the exact spot for top prospects where outside boards agree. Shown on the site and used to place a pick on a depth chart; the models still use ESPN's label.",
+ "source": "At least two of: draftcountdown.com, drafttek.com, draftballr.com, nfldraftmock.com, thebigboard.gg, Yahoo, read 2026-12-22",
+ "positions": {
+  "4819239": {
+   "name": "Carter Smith",
+   "position": "OT"
+  },
+  "4918430": {
+   "name": "Trevor Goosby",
+   "position": "OT"
+  },
+  "5079698": {
+   "name": "Ellis Robinson IV",
+   "position": "CB"
+  },
+  "4870727": {
+   "name": "Cayden Green",
+   "position": "OT"
+  },
+  "5079334": {
+   "name": "KJ Bolden",
+   "position": "S"
+  },
+  "4920139": {
+   "name": "Trevor Lauck",
+   "position": "OT"
+  },
+  "5112633": {
+   "name": "Kade Pieper",
+   "position": "IOL"
+  },
+  "5079344": {
+   "name": "Zabien Brown",
+   "position": "CB"
+  },
+  "4911915": {
+   "name": "Jacarrius Peak",
+   "position": "OT"
+  },
+  "4870845": {
+   "name": "Iapani Laloulu",
+   "position": "IOL"
+  }
+ }
+}

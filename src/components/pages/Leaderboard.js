@@ -14,7 +14,7 @@ const POS_GROUP_MAP = {
   DB: new Set(['CB', 'S', 'DB', 'FS', 'SS']),
   LB: new Set(['LB', 'ILB', 'OLB', 'MLB']),
   DL: new Set(['DL', 'DE', 'DT', 'EDGE', 'NT']),
-  OL: new Set(['OL', 'OT', 'OG', 'C', 'LS']),
+  OL: new Set(['OL', 'OT', 'OG', 'G', 'C', 'IOL', 'LS']),
 };
 
 const GROUP_ORDER = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB'];

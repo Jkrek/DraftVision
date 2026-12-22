@@ -337,6 +337,25 @@ def needs_payload():
             "teams": teams}
 
 
+def charts():
+    """{season, teams: {full name: [spot]}}: every depth chart cut down to
+    what the mock draft shows after a pick. Each spot carries its position
+    group for that team's front. Special teams are left out."""
+    d = _load()
+    if not d:
+        return None
+    teams = {}
+    for t in d["teams"].values():
+        group_of = GROUP_OF_34 if t["front"] == "3-4" else GROUP_OF
+        teams[t["name"]] = [
+            {"pos": s["pos"], "group": group_of[s["pos"]],
+             "players": [{"name": p["name"], "id": p.get("espn_id"),
+                          "ends": p["contract"].get("ends"), "apy": p["contract"].get("apy")}
+                         for p in s["players"]]}
+            for s in t["spots"] if s["pos"] in group_of and s["players"]]
+    return {"season": d["season"], "teams": teams}
+
+
 _ORDER_CACHE = {"mtime": None, "data": None}
 
 

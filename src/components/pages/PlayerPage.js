@@ -164,7 +164,7 @@ export default function PlayerPage() {
     const cls = Number(player.draft_class);
     if (!Number.isFinite(cls) || !cls) return;
     let cancelled = false;
-    anonFetch(`/api/big-board?class=${cls}`)
+    anonFetch(`/api/big-board?class=${cls}&rest=0`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('no board'))))
       .then((d) => {
         if (cancelled) return;

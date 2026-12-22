@@ -268,7 +268,7 @@ def _raw_production_composite(p: str, stats: dict) -> float:
         t_rate = (tackles / games) / (45 / 13)
         s_rate = (sacks / games) / (10 / 13)
         score = (t_rate * 0.35 + s_rate * 0.65) * 100
-    elif p in {"OL", "OT", "OG", "G", "C", "LS"}:
+    elif p in {"OL", "OT", "OG", "G", "C", "IOL", "LS"}:
         # OL: no counting stats — games played is the only durability proxy.
         # The raw cap at 60 is fine: percentile mapping ranks OL against OL.
         score = min(games / 13.0, 1.0) * 60.0
@@ -852,7 +852,7 @@ def generate_estimated_profile(name: str, position: str, team: str, jersey: int 
         tackles = scaled(20, 80, 5)
         sacks = round(scaled(0, 16, 11) * 0.5, 1)
         pass_deflections = scaled(0, 6, 17)
-    elif p in {"OL", "OT", "OG", "G", "C", "LS"}:
+    elif p in {"OL", "OT", "OG", "G", "C", "IOL", "LS"}:
         passing_touchdowns = 0; passing_yards = 0
         rushing_touchdowns = 0; rushing_yards = 0
     else:
@@ -2326,7 +2326,7 @@ _POS_GROUPS = {
     "DB": {"CB", "S", "DB", "FS", "SS"},
     "LB": {"LB", "ILB", "OLB", "MLB"},
     "DL": {"DL", "DE", "DT", "EDGE", "NT"},
-    "OL": {"OL", "OT", "OG", "C", "LS"},
+    "OL": {"OL", "OT", "OG", "G", "C", "IOL", "LS"},
 }
 _GRADE_ORDER = {"A+": 0, "A": 1, "A-": 2, "B+": 3, "B": 4, "B-": 5, "C+": 6, "C": 7, "C-": 8, "D": 9}
 
@@ -2401,7 +2401,7 @@ def _prospect_sources_mtime() -> float:
     """One number that changes when the board, declarations or jersey file
     does. Raises OSError when there is no board file."""
     mtime = os.path.getmtime(PROSPECT_CACHE_PATH)
-    for extra in (dv_board.STATUS_PATH, dv_field.FIELD_PATH):
+    for extra in (dv_board.STATUS_PATH, dv_board.POSITIONS_PATH, dv_field.FIELD_PATH):
         try:
             mtime += os.path.getmtime(extra)
         except OSError:
@@ -2423,7 +2423,9 @@ def load_prospect_cache() -> None:
         _PROSPECT_CACHE = dv_board.apply_draft_status(
             data.get("prospects", []), dv_board.load_status())
         _FIELD_DATA = dv_field.load()
+        positions = dv_board.load_positions()
         for p in _PROSPECT_CACHE:
+            p["position"] = dv_board.exact_position(p, positions)
             p["jersey"] = p.get("jersey") or _FIELD_DATA["jersey"].get(str(p.get("espn_id")), "")
         _PROSPECT_CACHE_META = {
             "generated_at": data.get("generated_at"),
@@ -2948,7 +2950,7 @@ def api_hs_prospects():
         "DB": {"CB", "S", "DB", "FS", "SS"},
         "LB": {"LB", "ILB", "OLB", "MLB"},
         "DL": {"DL", "DE", "DT", "EDGE", "NT"},
-        "OL": {"OL", "OT", "OG", "C"},
+        "OL": {"OL", "OT", "OG", "G", "C", "IOL"},
     }
 
     if pos_filter and pos_filter != "ALL":
@@ -3120,6 +3122,10 @@ def api_big_board():
             and _prospect_key(p).lower() not in on_board]
     rest.sort(key=lambda p: (_GRADE_ORDER.get(p.get("grade"), 9),
                              -(p.get("success_probability") or 0)))
+    # The mock draft needs a few hundred players, not all 7,000 of the class.
+    limit = _safe_int(request.args.get("rest"))
+    if limit is not None:
+        rest = rest[:max(0, limit)]
 
     return jsonify({
         "class":      cls,
@@ -3388,7 +3394,7 @@ _POS_GROUP = {
     "CB": "DB", "S": "DB", "DB": "DB", "FS": "DB", "SS": "DB",
     "LB": "LB", "ILB": "LB", "OLB": "LB", "MLB": "LB",
     "DL": "DL", "DE": "DL", "DT": "DL", "EDGE": "DL",
-    "OL": "OL", "OT": "OL", "OG": "OL", "G": "OL", "C": "OL",
+    "OL": "OL", "OT": "OL", "OG": "OL", "G": "OL", "C": "OL", "IOL": "OL",
 }
 
 NAMED_HISTORICAL_COMPS = [
@@ -3765,6 +3771,7 @@ def api_edge_history():
 
 
 # ── Team Needs: depth charts + contract end years (read-only JSON) ───────────
+import dv_nfl
 import dv_team_needs
 
 
@@ -3823,6 +3830,18 @@ def api_draft_needs():
     payload = dv_team_needs.needs_payload()
     if payload is None:
         return jsonify({"error": "team needs not built yet"}), 503
+    resp = jsonify(payload)
+    resp.headers["Cache-Control"] = "public, max-age=600"
+    return resp
+
+
+@app.get("/api/mock-teams")
+def api_mock_teams():
+    """NFL colors, numbers in use and depth charts: what the mock draft needs
+    to put a pick in his new jersey and place him on the chart."""
+    payload = dv_nfl.mock_payload()
+    if payload is None:
+        return jsonify({"error": "NFL rosters not built yet"}), 503
     resp = jsonify(payload)
     resp.headers["Cache-Control"] = "public, max-age=600"
     return resp

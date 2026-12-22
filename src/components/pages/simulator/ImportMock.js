@@ -119,7 +119,7 @@ export default function ImportMock() {
       <summary className="mock-import-summary">
         <span className="mock-import-chev">›</span>
         Import a mock from an image
-        <span className="mock-import-hint">PNG → Claude vision parses the picks</span>
+        <span className="mock-import-hint">Upload a PNG and Claude reads the picks</span>
       </summary>
 
       <div className="mock-import-body">
@@ -161,7 +161,7 @@ export default function ImportMock() {
             onChange={(e) => handleFile(e.target.files[0])}
           />
           {uploading ? (
-            <p className="mock-status"><span className="mock-dot" />Claude vision is parsing the picks</p>
+            <p className="mock-status"><span className="mock-dot" />Claude is reading the picks</p>
           ) : (
             <>
               <p className="mock-drop-label">

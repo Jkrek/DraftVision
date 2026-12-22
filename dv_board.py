@@ -30,6 +30,8 @@ import os
 import re
 from datetime import date, datetime, timezone
 
+POSITIONS_PATH = "training_data/positions.json"
+VAGUE_POSITIONS = {"OL", "DL", "DB"}
 STATUS_PATH = "training_data/draft_status.json"
 DECLARED, RETURNING, UNDECIDED = "declared", "returning", "undecided"
 STATUSES = (DECLARED, RETURNING, UNDECIDED)
@@ -170,6 +172,21 @@ def find_status(idx, row):
     if e and e.get("espn_id") and row.get("espn_id") and str(e["espn_id"]) != str(row["espn_id"]):
         return None
     return e
+
+
+def load_positions(path=POSITIONS_PATH):
+    """{espn_id: exact position} for players ESPN only calls OL, DL or DB."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return {k: v["position"] for k, v in json.load(fh)["positions"].items()}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def exact_position(row, positions):
+    """The row's position, made exact when ESPN's label is one of the vague ones."""
+    pos = row.get("position")
+    return positions.get(str(row.get("espn_id")), pos) if pos in VAGUE_POSITIONS else pos
 
 
 def apply_draft_status(rows, status):

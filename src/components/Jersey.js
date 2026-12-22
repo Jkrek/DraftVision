@@ -6,12 +6,13 @@ const SHAPE = 'M74 14Q100 24 126 14L150 21Q176 27 186 48Q195 70 198 98L164 110L1
 
 /* His jersey: school colors, name and number. Every player has one, so this
    is a player's picture everywhere; photos are for banners. A player with no
-   number on file gets his position instead. */
-export default function Jersey({ name, number, position, teamId, team, className }) {
+   number on file gets his position instead. `look` dresses him in another
+   team's colors (the mock draft's NFL jerseys). */
+export default function Jersey({ name, number, position, teamId, team, look: given, className }) {
   const clip = useId();
-  const look = teamLook(teamId, team);
+  const look = given || teamLook(teamId, team);
   const plate = splitName(name)[1].toUpperCase();
-  const back = String(number || position || '');
+  const back = String(number === 0 ? 0 : number || position || '');
   const long = back.length > 1;
   return (
     <svg className={className} viewBox="0 0 200 228" aria-hidden="true" focusable="false">

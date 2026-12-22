@@ -122,14 +122,14 @@ async function main() {
   assert.equal(E.teamNeeds(afterQb, 'T1').QB, 0, 'one quarterback settles a one-starter need');
   assert.equal(E.teamNeeds(E.commitPick(nsim, olIdx), 'T1').IOL, 0, 'one of two starters: one pick settles it');
   // the suggestion is deterministic and is the CPU's choice without jitter
-  const sug = E.suggestPick(nsim);
-  assert.deepEqual(sug, E.suggestPick(nsim));
+  const sug = E.topPicks(nsim)[0];
+  assert.deepEqual(sug, E.topPicks(nsim)[0]);
   assert.equal(sug.player, nsim.pool[sug.index]);
   // need moves the choice: with a QB need the suggestion is a QB; without needs it need not be
   const flat = pool.map((p, i) => Object.assign({}, p, { success_probability: 60 - i * 0.2, grade: 'A' }));
   const flatSim = (n) => E.createDraft({ order: TEAMS, rounds: 1, userTeam: 'T1', pool: flat, seed: 1, needs: n });
   const qbNeed = { ...needs, teams: { T1: { abbr: 'T1', groups: { WR: { need: 1, expiring: 1, next: 0, starters: 1, names: [] } } } } };
-  assert.equal(E.suggestPick(flatSim(qbNeed)).player.position, 'WR', 'a top need wins among near-equal players');
+  assert.equal(E.topPicks(flatSim(qbNeed))[0].player.position, 'WR', 'a top need wins among near-equal players');
   assert.deepEqual(E.upcomingPicks(nsim, 'T1'), [1, TEAMS.length + 1]);
 
   /* ── Pick grade: value + fit ── */
@@ -143,8 +143,8 @@ async function main() {
 
   /* ── Dials: need 0 ignores needs; chaos 0 follows the score exactly ── */
   const dial = (settings) => E.createDraft({ order: TEAMS, rounds: 1, userTeam: 'T1', pool: flat, seed: 1, needs: qbNeed, settings });
-  assert.equal(E.suggestPick(dial({ need: 0 })).index, 0, 'need 0 is best available');
-  assert.equal(E.suggestPick(dial({ need: 10 })).player.position, 'WR');
+  assert.equal(E.topPicks(dial({ need: 0 }))[0].index, 0, 'need 0 is best available');
+  assert.equal(E.topPicks(dial({ need: 10 }))[0].player.position, 'WR');
   const calm = (seed) => E.simulateToEnd(E.createDraft({ order: TEAMS, rounds: 2, userTeam: 'T9', pool, seed, settings: { chaos: 0 } }));
   assert.deepEqual(calm(1).picks.map((p) => p.player.name), calm(99).picks.map((p) => p.player.name),
     'with no randomness the seed does not matter');

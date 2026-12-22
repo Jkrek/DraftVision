@@ -148,6 +148,7 @@ jobs:
           pip install "pyarrow==17.0.0"
           python dv_draft_order.py
           python dv_team_needs.py
+          python dv_nfl.py
 
       - name: Stop prediction server
         if: always()
@@ -173,6 +174,7 @@ jobs:
                   training_data/draft_order.json \
                   training_data/pick_trades.json \
                   training_data/team_needs.json \
+                  training_data/nfl_teams.json \
                   content/recaps
           if git diff --cached --quiet; then
             echo "Board unchanged — nothing to commit."

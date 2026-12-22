@@ -133,6 +133,7 @@ other training_data caches; the workflow commits the file.
 
 import argparse
 import bisect
+import functools
 import json
 import math
 import os
@@ -922,6 +923,7 @@ def sync_history_from(base_url: str, timeout: float = 60.0, tickers: list = None
 _NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
 
 
+@functools.lru_cache(maxsize=50_000)  # the whole board is normalized on every market match
 def _norm_name(name: str) -> str:
     """Accent-fold, lowercase, strip punctuation and Jr/III-style suffixes."""
     if not name:

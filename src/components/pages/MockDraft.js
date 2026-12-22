@@ -1,19 +1,27 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { anonFetch } from '../../lib/api';
-import '../../App.css';
 import PageHero from '../PageHero';
-import PlayerPhoto from '../PlayerPhoto';
-import { actionFor, idForSlug } from '../../lib/media';
+import Headshot from '../Headshot';
+import Jersey from '../Jersey';
+import SchoolLogo from '../SchoolLogo';
+import { actionFor } from '../../lib/media';
+import { positionName, schoolName } from '../../lib/board';
 import './MockDraft.css';
 import { nflLogoUrl } from '../nflTeams';
 import MockRow from './simulator/MockRow';
 import ImportMock from './simulator/ImportMock';
+import PickWall from './simulator/PickWall';
+import Reveal, { DepthChart } from './simulator/Reveal';
+import Shortlist from './simulator/Shortlist';
+import { nick, paint, teamLookup } from './simulator/nfl';
+import { dressPicks, landedText, rookieChart } from './simulator/rookie';
 import {
   DRAFT_ORDER_2027,
   tradedSlots,
   teamNeeds,
   playerFit,
-  suggestPick,
+  topPicks,
+  skipToUser,
   upcomingPicks,
   NEED_HIGH,
   NEED_SOME,
@@ -32,6 +40,7 @@ import {
   isUserOnClock,
   currentTeam,
   currentPickNumber,
+  pickTeam,
   tradeDownOffers,
   tradeUpOffers,
   executeTrade,
@@ -46,9 +55,6 @@ const SCHEMA_V = 3;
    (2027 = current seniors + juniors, 2028 = sophomores, 2029 = freshmen). */
 const DRAFT_YEARS = [2027, 2028, 2029];
 
-
-/* "San Francisco 49ers" → "49ers" — compact chip label. */
-const nick = (t) => (t || '').split(' ').pop();
 
 const fmtProb = (v) => {
   const n = Number(v);
@@ -92,6 +98,8 @@ function slimPicks(picks) {
       grade: pk.player.grade,
       success_probability: pk.player.success_probability,
       espn_team_id: pk.player.espn_team_id,
+      espn_id: pk.player.espn_id,
+      jersey: pk.player.jersey,
     },
   }));
 }
@@ -151,8 +159,8 @@ function persistResult(result) {
 
 /* ─────────────────────────────────────────────────────────────────────── */
 
-const playerId = (p) => p.espn_id || idForSlug(
-  `${p.name}-${p.team}`.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+/* Players sent beyond the ranked board: three rounds never reach this far. */
+const DEEP = 500;
 
 export default function MockDraft() {
   // phase: 'prompt' (saved sim found) | 'setup' | 'live' | 'done'
@@ -207,6 +215,16 @@ export default function MockDraft() {
       .catch(() => {});
     return () => { alive = false; };
   }, []);
+  // NFL colors, numbers in use and depth charts, for the jerseys.
+  const [nfl, setNfl] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    anonFetch('/api/mock-teams')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive && d && d.teams) setNfl(d); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
   // Needs describe this season's rosters: apply them only to the next draft.
   const needs = needsData && needsData.draft_year === draftYear ? needsData : null;
 
@@ -218,6 +236,8 @@ export default function MockDraft() {
   const [simming, setSimming] = useState(null); // null | 'user' | 'end'
   const [search, setSearch]   = useState('');
   const [posFilter, setPosFilter] = useState('ALL');
+  const [history, setHistory] = useState([]);  // sims before each pick you made
+  const [reveal, setReveal]   = useState(null); // number of your pick being shown
 
   // completed result being displayed (from a finished sim or localStorage)
   const [view, setView] = useState(null);
@@ -231,7 +251,7 @@ export default function MockDraft() {
     setBoardPowered(false);
     (async () => {
       try {
-        const r = await anonFetch(`/api/big-board?class=${draftYear}`);
+        const r = await anonFetch(`/api/big-board?class=${draftYear}&rest=${DEEP}`);
         if (r.ok) {
           const data = await r.json();
           if (data && Array.isArray(data.board) && data.board.length) {
@@ -249,7 +269,7 @@ export default function MockDraft() {
         /* 404 / network — fall back to the model board */
       }
       try {
-        const r = await anonFetch(`/api/prospects?draft_class=${draftYear}&limit=2000`);
+        const r = await anonFetch(`/api/prospects?draft_class=${draftYear}&limit=${DEEP}`);
         const data = await r.json();
         if (alive) setPoolRows(buildPool(data.prospects, draftYear));
       } catch {
@@ -276,9 +296,12 @@ export default function MockDraft() {
     });
     setSim(s);
     setView(null);
+    setHistory([]);
+    setReveal(null);
     setSearch('');
     setPosFilter('ALL');
     setPhase('live');
+    window.scrollTo(0, 0);
     // CPU teams run until the user is on the clock; in control-every-pick
     // mode the user is on the clock immediately.
     setSimming(team === CONTROL_ALL ? null : 'user');
@@ -294,14 +317,14 @@ export default function MockDraft() {
     const reduced =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = reduced ? 10 : simming === 'end' ? 45 : 90;
+    const delay = reduced ? 10 : simming === 'end' ? 60 : 170;
     const t = setTimeout(() => setSim((s) => (s ? advanceCpu(s) : s)), delay);
     return () => clearTimeout(t);
   }, [simming, sim]);
 
   /* ── Completion: freeze the result + persist ── */
   useEffect(() => {
-    if (phase !== 'live' || !sim || !isDone(sim)) return;
+    if (phase !== 'live' || !sim || !isDone(sim) || reveal) return;
     const result = {
       v: SCHEMA_V,
       year: draftYear,
@@ -315,18 +338,27 @@ export default function MockDraft() {
     persistResult(result);
     setSimming(null);
     setPhase('done');
-  }, [sim, phase, draftYear]);
+    window.scrollTo(0, 0);
+  }, [sim, phase, draftYear, reveal]);
 
   /* ── User pick ── */
   const draftPlayer = useCallback((poolIdx) => {
-    if (!sim || !isUserOnClock(sim)) return;
+    if (!sim || reveal || !isUserOnClock(sim)) return;
+    setHistory((h) => h.concat(sim));
     setSim(commitPick(sim, poolIdx));
     setSearch('');
     setPosFilter('ALL');
-    // CPU resumes toward the next user pick; in control-every-pick mode
-    // the user stays on the clock for every selection.
-    if (sim.userTeam !== CONTROL_ALL) setSimming('user');
-  }, [sim]);
+    // One team: stop and show him in his new jersey. All 32: straight on.
+    if (sim.userTeam !== CONTROL_ALL) setReveal(currentPickNumber(sim));
+  }, [sim, reveal]);
+
+  const undo = useCallback(() => {
+    if (!history.length) return;
+    setSim(history[history.length - 1]);
+    setHistory(history.slice(0, -1));
+    setReveal(null);
+    setSimming(null);
+  }, [history]);
 
   /* ── Team context for whoever is on the clock ── */
   const ctxTeam = sim && !isDone(sim) ? currentTeam(sim) : null;
@@ -381,14 +413,23 @@ export default function MockDraft() {
   );
   const boardUserTeam = sim ? sim.userTeam : view ? view.userTeam : null;
 
-  const roundGroups = useMemo(() => {
-    const map = new Map();
-    for (const pk of boardPicks) {
-      if (!map.has(pk.round)) map.set(pk.round, []);
-      map.get(pk.round).push(pk);
+  const rounds32 = sim ? sim.order.length : (view && view.orderLen) || 32;
+  // One list of slots per round: every slot while drafting, picks when done.
+  const walls = useMemo(() => {
+    const out = [];
+    const put = (pick, team, pk) => {
+      const r = Math.ceil(pick / rounds32);
+      if (!out[r - 1]) out[r - 1] = { round: r, slots: [] };
+      out[r - 1].slots.push({ pick, team, pk });
+    };
+    if (sim && phase === 'live') {
+      for (let n = 1; n <= sim.totalPicks; n++) put(n, pickTeam(sim, n), sim.picks[n - 1]);
+    } else {
+      boardPicks.forEach((pk) => put(pk.pick, pk.team, pk));
     }
-    return [...map.entries()];
-  }, [boardPicks]);
+    return out.filter(Boolean);
+  }, [sim, phase, boardPicks, rounds32]);
+  const dressed = useMemo(() => dressPicks(boardPicks, nfl && nfl.teams), [boardPicks, nfl]);
 
   const haul = useMemo(() => {
     if (!boardUserTeam || boardUserTeam === CONTROL_ALL) return [];
@@ -400,15 +441,31 @@ export default function MockDraft() {
     [haul]
   );
 
-  const onClock = sim && phase === 'live' && !simming && isUserOnClock(sim);
+  // Your team's depth chart next season with your picks on it. The charts are
+  // this season's, so only the next draft can use them.
+  const season = nfl && nfl.season;
+  const chartYear = phase === 'done' && view ? view.year || 2027 : draftYear;
+  const chart = useMemo(() => {
+    const team = nfl && haul.length && chartYear === season + 1 && nfl.teams[haul[0].team];
+    return team && team.spots.length ? rookieChart(team, haul, season) : null;
+  }, [nfl, haul, chartYear, season]);
+
+  const onClock = sim && phase === 'live' && !simming && !reveal && isUserOnClock(sim);
   const clockTeam = sim && !isDone(sim) ? currentTeam(sim) : null;
   const pickNo = sim ? currentPickNumber(sim) : 0;
 
-  /* The model's own pick for the user's team: shown, never made for them. */
-  const suggestion = useMemo(
-    () => (onClock && sim.needs ? suggestPick(sim) : null),
-    [onClock, sim]
-  );
+  const short = useMemo(() => (onClock ? topPicks(sim, 5) : []), [onClock, sim]);
+  const keys = useRef(null);
+  keys.current = onClock ? short : null;
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!keys.current || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      const hit = keys.current[Number(e.key) - 1];
+      if (hit) draftPlayer(hit.index);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [draftPlayer]);
   const laterPicks = useMemo(
     () => (onClock ? upcomingPicks(sim, clockTeam).slice(1, 5) : []),
     [onClock, sim, clockTeam]
@@ -418,9 +475,8 @@ export default function MockDraft() {
     const n = c.base.expiring || c.base.next;
     const yr = c.base.expiring ? sim.needs.season : sim.needs.season + 1;
     return `${needLabel(c.group)}: ${n} of ${c.base.starters} starter${c.base.starters > 1 ? 's' : ''} signed only through ${yr}`
-      + (c.left < c.base.need ? ' — addressed by a pick you made' : '');
+      + (c.left < c.base.need ? '. You already drafted one' : '');
   };
-  const needLevel = (v) => (v >= NEED_HIGH ? 3 : v >= NEED_SOME ? 2 : v > 0 ? 1 : 0);
 
   /* ── Trades ── */
   const downOffers = useMemo(
@@ -441,16 +497,6 @@ export default function MockDraft() {
     if (offer.dir === 'down') setSimming('user');
   }, []);
 
-  /* ── Net value of the user's haul (sum of pick deltas) ── */
-  const haulValue = useMemo(
-    () =>
-      haul.reduce(
-        (s, pk) => s + (Number.isFinite(pk.delta) ? pk.delta : 0),
-        0
-      ),
-    [haul]
-  );
-
   /* ── Overall haul grade — the end-of-draft reveal (mean pick score) ── */
   const haulGrade = useMemo(() => {
     const scores = haul.map((pk) => pickGrade(pk)).filter(Boolean).map((g) => g.score);
@@ -458,19 +504,19 @@ export default function MockDraft() {
     return gradeLetter(scores.reduce((s, d) => s + d, 0) / scores.length);
   }, [haul]);
 
-  /* ── Live-draft furniture: latest picks, and the user's last pick graded ── */
-  const recentPicks = useMemo(
-    () => (sim && phase === 'live' ? sim.picks.slice(-4).reverse() : []),
-    [sim, phase]
-  );
-  const lastMine = useMemo(() => {
-    if (!sim || phase !== 'live' || sim.userTeam === CONTROL_ALL) return null;
-    for (let i = sim.picks.length - 1; i >= 0; i--) {
-      if (sim.picks[i].team === sim.userTeam) return sim.picks[i];
-    }
-    return null;
-  }, [sim, phase]);
-  const valueWords = (d) => (d > 0 ? `lasted ${d} past his board rank` : d < 0 ? `taken ${-d} ahead of his board rank` : 'right at his board rank');
+  const revealed = reveal && sim ? sim.picks[reveal - 1] : null;
+  const closeReveal = () => {
+    setReveal(null);
+    if (sim && !isDone(sim)) setSimming('user');
+  };
+  /* All 32: the pick that lasted longest past his rank, and the earliest. */
+  const extremes = useMemo(() => {
+    if (boardUserTeam !== CONTROL_ALL) return null;
+    const ranked = boardPicks.filter((pk) => Number.isFinite(pk.delta)).sort((a, b) => b.delta - a.delta);
+    if (!ranked.length) return null;
+    const [best, early] = [ranked[0], ranked[ranked.length - 1]];
+    return { best: best.delta > 0 ? best : null, early: early.delta < 0 ? early : null };
+  }, [boardPicks, boardUserTeam]);
 
   /* ── Setup preview: what the chosen team brings to the draft ── */
   const preview = useMemo(() => {
@@ -524,650 +570,436 @@ export default function MockDraft() {
 
   const canStart = poolRows && poolRows.length > 0 && (controlAll || userTeam);
 
-  const fmtSlots = (nums) => nums.map((n) => `#${n}`).join(' + ');
+  const fmtSlots = (nums) => nums.map((n) => `pick ${n}`).join(' and ');
 
   const renderOffer = (offer) => (
-    <div className="sim-trade-row" key={`${offer.dir}-${offer.team}-${offer.userGets[0]}`}>
-      <img
-        className="sim-trade-logo"
-        src={nflLogoUrl(offer.team, 500)}
-        alt=""
-        loading="lazy"
-      />
-      <span className="sim-trade-team">{nick(offer.team)}</span>
-      <span className="sim-trade-detail">
-        send {fmtSlots(offer.userGives)} · get {fmtSlots(offer.userGets)}
-      </span>
-      <span className="sim-trade-val">
-        {offer.give.toLocaleString()} → {offer.get.toLocaleString()} pts
-      </span>
-      <button
-        className="sim-btn sim-btn-accent sim-trade-accept"
-        disabled={!offer.fair}
-        title={offer.fair ? undefined : 'Not close enough to chart value'}
-        onClick={() => acceptOffer(offer)}
-      >
-        {offer.fair ? 'Accept' : 'Declined'}
+    <div className="mock-trade" key={`${offer.dir}-${offer.team}-${offer.userGets[0]}`}>
+      <img src={nflLogoUrl(offer.team, 500)} alt="" loading="lazy" />
+      <p>
+        <b>{nick(offer.team)}</b>
+        <span>You send {fmtSlots(offer.userGives)}. You get {fmtSlots(offer.userGets)}.</span>
+      </p>
+      <span className="mock-trade-value">{offer.give.toLocaleString()} points for {offer.get.toLocaleString()}</span>
+      <button type="button" className="mock-btn" disabled={!offer.fair} onClick={() => acceptOffer(offer)}>
+        {offer.fair ? 'Accept' : 'They say no'}
       </button>
     </div>
   );
 
-  /* ─────────────────────────────────────────────────────────────────── */
+  const live = phase === 'live' && sim;
+  const every = boardUserTeam === CONTROL_ALL;
+  const mine = live && !every ? sim.userTeam : null;
+  const bandTeam = live ? mine || clockTeam || sim.picks[sim.picks.length - 1].team : null;
+  const round = live ? Math.ceil(Math.min(pickNo, sim.totalPicks) / rounds32) : 0;
+  const wait = mine && !onClock ? (upcomingPicks(sim, mine)[0] || 0) - pickNo : 0;
+  const headline = !live ? ''
+    : onClock && mine ? `${nick(mine)}, you’re on the clock`
+      : every ? `${nick(clockTeam)} on the clock`
+        : wait > 0 ? `${wait} ${wait === 1 ? 'pick' : 'picks'} until the ${nick(mine)}` : `The ${nick(mine)} are done picking`;
+  const restart = () => startDraft({ order: sim.order, rounds: sim.rounds, userTeam: sim.userTeam, settings: sim.settings });
+
+  const wallOf = ({ round: r, slots }) => (
+    <section key={r} className="wall-round" aria-label={`Round ${r}`}>
+      <h2>Round {r}</h2>
+      <PickWall
+        slots={slots}
+        dressed={dressed}
+        teams={nfl && nfl.teams}
+        userTeam={every ? null : boardUserTeam}
+        now={live && !isDone(sim) ? pickNo : null}
+      />
+    </section>
+  );
 
   return (
     <div className="mock-page">
 
-      <PageHero
-        title="Mock draft"
-        lede={`Run the ${draftYear} draft yourself. Every other team picks for its own needs.${
-          draftYear >= 2028 ? ' Players who stay in school move to a later class.' : ''}`}
-        photo={{ ...actionFor('5159175'), alt: 'Malachi Toney of Miami shouts to the crowd' }}
-      >
-        {boardPowered && (
-          <p className="ph-note">
-            Using Jared’s {draftYear} board
-          </p>
-        )}
-        {phase === 'live' && sim && (
-          <p className="mock-meta">
-            Pick {Math.min(pickNo, sim.totalPicks)} of {sim.totalPicks}
-            {' · '}Round {Math.ceil(Math.min(pickNo, sim.totalPicks) / sim.order.length)}
-          </p>
-        )}
-        {phase === 'done' && view && (
-          <p className="mock-meta">
-            {view.rounds || 1}-round draft complete · {view.picks.length} picks
-            {view.completedAt && ` · ${new Date(view.completedAt).toLocaleDateString()}`}
-          </p>
-        )}
-      </PageHero>
+      {!live && phase !== 'done' && (
+        <PageHero
+          title="Mock draft"
+          lede={`Run the ${draftYear} draft. Take one team and build its class, or make all 32 picks yourself.`}
+          photo={{ ...actionFor('5159175'), alt: 'Malachi Toney of Miami shouts to the crowd' }}
+        >
+          {boardPowered && <p className="ph-note">Players are ranked on Jared’s {draftYear} board.</p>}
+        </PageHero>
+      )}
 
-      <div className="mock-inner">
-
-        {/* ── Saved-sim prompt ── */}
-        {phase === 'prompt' && saved && (
-          <div className="sim-resume">
-            <p className="sim-resume-text">
-              You finished a {saved.rounds}-round {saved.year || 2027} mock
-              {saved.userTeam && saved.userTeam !== CONTROL_ALL && ` as the ${saved.userTeam}`}
-              {saved.completedAt && ` on ${new Date(saved.completedAt).toLocaleDateString()}`}.
-            </p>
-            <div className="sim-btn-row">
-              <button
-                className="sim-btn sim-btn-accent"
-                onClick={() => { setView(saved); setPhase('done'); }}
-              >
-                View last mock
-              </button>
-              <button className="sim-btn" onClick={() => setPhase('setup')}>
-                Start a new draft
-              </button>
-            </div>
+      {/* ── A finished mock is waiting ── */}
+      {phase === 'prompt' && saved && (
+        <div className="mock-inner mock-resume">
+          <h2>Your last mock is saved</h2>
+          <p>
+            {saved.rounds} {saved.rounds === 1 ? 'round' : 'rounds'} of the {saved.year || 2027} draft
+            {saved.userTeam && saved.userTeam !== CONTROL_ALL ? ` as the ${nick(saved.userTeam)}` : ', every pick yours'}
+            {saved.completedAt && `, finished ${new Date(saved.completedAt).toLocaleDateString()}`}.
+          </p>
+          <div className="mock-actions">
+            <button type="button" className="mock-btn is-main" onClick={() => setPhase('setup')}>Start a new draft</button>
+            <button type="button" className="mock-btn" onClick={() => { setView(saved); setPhase('done'); }}>Open the last one</button>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* ── Setup panel ── */}
-        {phase === 'setup' && (
-          <div className="sim-setup">
-            <div className="sim-setup-row">
-              <span className="sim-label">Class</span>
-              <div className="sim-seg">
-                {DRAFT_YEARS.map((y) => (
-                  <button
-                    key={y}
-                    className={`sim-seg-btn${draftYear === y ? ' active' : ''}`}
-                    onClick={() => setDraftYear(y)}
-                  >
-                    ’{String(y).slice(2)}
-                  </button>
-                ))}
-              </div>
-              {poolRows === null && (
-                <span className="sim-hint">loading class pool…</span>
-              )}
-              {poolRows && (
-                <span className="sim-hint">
-                  {poolRows.length.toLocaleString()} eligible players
-                </span>
-              )}
-            </div>
-            <div className="sim-setup-row">
-              <span className="sim-label">Rounds</span>
-              <div className="sim-seg">
-                {[1, 2, 3].map((r) => (
-                  <button
-                    key={r}
-                    className={`sim-seg-btn${rounds === r ? ' active' : ''}`}
-                    onClick={() => setRounds(r)}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            </div>
+      {/* ── Setup ── */}
+      {phase === 'setup' && (
+        <div className="mock-inner mock-setup">
+          <div className="mock-modes" role="group" aria-label="How do you want to draft?">
+            <button type="button" aria-pressed={!controlAll} onClick={() => setControlAll(false)}>
+              <b>Draft for one team</b>
+              <span>The other 31 pick for their own needs. See each of your picks in his new jersey and on your depth chart.</span>
+            </button>
+            <button type="button" aria-pressed={controlAll} onClick={() => setControlAll(true)}>
+              <b>Make every pick</b>
+              <span>Five names per team, one tap each. Fill the wall with 32 jerseys.</span>
+            </button>
+          </div>
 
-            <div className="sim-setup-row">
-              <span className="sim-label">Your team</span>
-              <button
-                className={`sim-chip${controlAll ? ' active' : ''}`}
-                onClick={() => setControlAll((v) => !v)}
-              >
-                Control every pick
-              </button>
-            </div>
+          <div className="mock-options">
+            <fieldset>
+              <legend>Draft</legend>
+              {DRAFT_YEARS.map((y) => (
+                <button key={y} type="button" aria-pressed={draftYear === y} onClick={() => setDraftYear(y)}>{y}</button>
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend>Rounds</legend>
+              {[1, 2, 3].map((r) => (
+                <button key={r} type="button" aria-pressed={rounds === r} onClick={() => setRounds(r)}>{r}</button>
+              ))}
+            </fieldset>
+          </div>
 
-            {!controlAll && (
-              <div className="sim-teams">
-                {order.slice().sort((a, b) => a.localeCompare(b)).map((t) => (
+          {!controlAll && (
+            <>
+              <h2>Pick your team</h2>
+              <div className="mock-teams">
+                {order.slice().sort((a, b) => nick(a).localeCompare(nick(b))).map((t) => (
                   <button
                     key={t}
-                    className={`sim-team${userTeam === t ? ' active' : ''}`}
-                    onClick={() => setUserTeam((prev) => (prev === t ? null : t))}
-                    title={t}
+                    type="button"
+                    style={paint(teamLookup(nfl && nfl.teams, t))}
+                    aria-pressed={userTeam === t}
+                    aria-label={t}
+                    onClick={() => setUserTeam(t)}
                   >
                     <img src={nflLogoUrl(t, 500)} alt="" loading="lazy" />
                     <span>{nick(t)}</span>
                   </button>
                 ))}
               </div>
-            )}
+            </>
+          )}
 
-            {preview && (
-              <div key={userTeam} className="sim-preview">
+          <details className="mock-tune">
+            <summary>How the other teams draft: {needWord}, {chaosWord}</summary>
+            <div className="mock-dials">
+              <label>
+                Draft for need
+                <input type="range" min="0" max="10" step="1" value={cpuNeed} onChange={(e) => setCpuNeed(Number(e.target.value))} aria-valuetext={needWord} />
+                <span><span>Best available</span><span>Need first</span></span>
+              </label>
+              <label>
+                Surprises
+                <input type="range" min="0" max="10" step="1" value={cpuChaos} onChange={(e) => setCpuChaos(Number(e.target.value))} aria-valuetext={chaosWord} />
+                <span><span>By the board</span><span>Chaos</span></span>
+              </label>
+            </div>
+          </details>
+          <details className="mock-tune">
+            <summary>
+              Draft order: {projected ? `simulated from the season so far${projected.week ? `, through week ${projected.week}` : ''}` : 'projected'}
+            </summary>
+            <ol className="mock-order">
+              {order.map((t, i) => (
+                <li key={t}>
+                  <b>{i + 1}</b>
+                  <img src={nflLogoUrl(t, 500)} alt="" loading="lazy" />
+                  <span>
+                    {t}
+                    {holders && holders[t] && <small>Pick held by the {nick(holders[t])}</small>}
+                  </span>
+                  <button type="button" aria-label={`Move ${t} up`} disabled={i === 0} onClick={() => moveTeam(i, -1)}>↑</button>
+                  <button type="button" aria-label={`Move ${t} down`} disabled={i === order.length - 1} onClick={() => moveTeam(i, 1)}>↓</button>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              className="mock-btn"
+              onClick={() => {
+                orderTouched.current = false;
+                setOrder((projected ? projected.order : DRAFT_ORDER_2027).slice());
+              }}
+            >
+              Reset order
+            </button>
+          </details>
+
+          <div className="mock-start" style={userTeam && !controlAll ? paint(teamLookup(nfl && nfl.teams, userTeam)) : undefined}>
+            {preview ? (
+              <div className="mock-start-team">
                 <img src={nflLogoUrl(userTeam, 500)} alt="" />
-                <div className="sim-preview-body">
-                  <div className="sim-preview-name">{userTeam}</div>
-                  <div className="sim-preview-picks">
-                    {preview.first.length
-                      ? `Round 1: ${preview.first.map((n) => `#${n}`).join(' · ')}`
-                      : 'No first-round pick'}
-                    {preview.later.length > 0 && ` · then ${preview.later.map((n) => `#${n}`).join(' · ')}`}
-                  </div>
+                <div>
+                  <b>{userTeam}</b>
+                  <span>
+                    {preview.first.length ? `Picks ${preview.first.concat(preview.later).join(', ')}` : `No first-round pick. ${preview.later.length ? `Picks ${preview.later.join(', ')}` : 'Add a round to draft for them'}`}
+                    {preview.chips.length > 0 && `. Needs: ${preview.chips.slice(0, 4).map((c) => c.group).join(', ')}`}
+                  </span>
                 </div>
-                {preview.chips.length > 0 && (
-                  <div className="sim-preview-needs" aria-label="Biggest needs">
-                    {preview.chips.map((c) => (
-                      <span key={c.group} className={`sim-need is-static is-l${c.need >= NEED_HIGH ? 3 : 2}`}>
-                        {c.group}
-                        <span className="sim-need-meter" aria-hidden="true"><i /><i /><i /></span>
-                      </span>
-                    ))}
+              </div>
+            ) : (
+              <p>{controlAll ? `You make all ${rounds * 32} picks. Undo any time.` : 'Pick a team to start.'}</p>
+            )}
+            <button
+              type="button"
+              className="mock-btn on-team"
+              disabled={!canStart}
+              onClick={() => startDraft({ order, rounds, userTeam: controlAll ? CONTROL_ALL : userTeam })}
+            >
+              {poolRows === null ? 'Loading players' : 'Start the draft'}
+            </button>
+          </div>
+          {poolRows && poolRows.length === 0 && <p className="mock-error" role="alert">The player list did not load. Refresh to try again.</p>}
+        </div>
+      )}
+
+      {/* ── Your pick, in his new jersey ── */}
+      {live && revealed && (
+        <Reveal
+          key={revealed.pick}
+          pk={revealed}
+          worn={dressed[revealed.pick]}
+          look={teamLookup(nfl && nfl.teams, revealed.team)}
+          chart={chart}
+          season={season}
+          label={revealed.needGroup && needLabel(revealed.needGroup)}
+          onNext={closeReveal}
+          nextLabel={isDone(sim) ? 'See your class' : 'Back to the draft'}
+        />
+      )}
+
+      {/* ── On the clock ── */}
+      {live && !revealed && (
+        <>
+          <section className="clock" style={paint(teamLookup(nfl && nfl.teams, bandTeam))}>
+            <div className="clock-in">
+              <img key={bandTeam} src={nflLogoUrl(bandTeam, 500)} alt="" />
+              <div className="clock-words">
+                <h1 aria-live="polite">{headline}</h1>
+                <p>
+                  Round {round}, pick {Math.min(pickNo, sim.totalPicks)} of {sim.totalPicks}
+                  {mine && laterPicks.length > 0 && `. You also have ${laterPicks.join(', ')}`}
+                </p>
+                {onClock && needChips.length > 0 && (
+                  <div className="clock-needs">
+                    <span>Needs</span>
+                    {needChips.map((c) => {
+                      const key = `need:${c.group}`;
+                      return (
+                        <button
+                          key={c.group}
+                          type="button"
+                          className={c.left < NEED_SOME ? 'is-met' : c.left >= NEED_HIGH ? 'is-top' : undefined}
+                          aria-pressed={posFilter === key}
+                          title={needWhy(c)}
+                          aria-label={`${needWhy(c)}. Show ${needLabel(c.group).toLowerCase()} prospects.`}
+                          onClick={() => setPosFilter((f) => (f === key ? 'ALL' : key))}
+                        >
+                          {c.group}
+                        </button>
+                      );
+                    })}
+                    {mine && sim.needs.teams[clockTeam] && (
+                      <a href={`/team-needs/${sim.needs.teams[clockTeam].abbr}`} target="_blank" rel="noreferrer">Full depth chart</a>
+                    )}
                   </div>
                 )}
               </div>
-            )}
-
-            <details className="sim-order">
-              <summary className="sim-order-summary">
-                <span className="mock-import-chev">›</span>
-                CPU teams — {needWord}, {chaosWord}
-              </summary>
-              <div className="sim-dials">
-                <label className="sim-dial">
-                  <span className="sim-dial-name">Draft for need</span>
-                  <input
-                    type="range" min="0" max="10" step="1" value={cpuNeed}
-                    onChange={(e) => setCpuNeed(Number(e.target.value))}
-                    aria-valuetext={needWord}
-                  />
-                  <span className="sim-dial-ends"><span>Best available</span><span>Need first</span></span>
-                </label>
-                <label className="sim-dial">
-                  <span className="sim-dial-name">Surprises</span>
-                  <input
-                    type="range" min="0" max="10" step="1" value={cpuChaos}
-                    onChange={(e) => setCpuChaos(Number(e.target.value))}
-                    aria-valuetext={chaosWord}
-                  />
-                  <span className="sim-dial-ends"><span>By the board</span><span>Chaos</span></span>
-                </label>
+              <div className="clock-actions">
+                {mine && !onClock && !isDone(sim) && (
+                  <button type="button" className="is-main" onClick={() => { setSimming(null); setSim(skipToUser(sim)); }}>Skip to my pick</button>
+                )}
+                {simming
+                  ? <button type="button" onClick={() => setSimming(null)}>Pause</button>
+                  : mine && !onClock && <button type="button" onClick={() => setSimming('user')}>Resume</button>}
+                {history.length > 0 && <button type="button" onClick={undo}>Undo {every ? '' : 'my last pick'}</button>}
+                {!simming && <button type="button" onClick={() => setSimming('end')}>Finish it for me</button>}
+                <button type="button" onClick={restart}>Restart</button>
               </div>
-            </details>
-
-            <details className="sim-order">
-              <summary className="sim-order-summary">
-                <span className="mock-import-chev">›</span>
-                {projected
-                  ? `Draft order — simulated from the season so far${projected.week ? ` (through week ${projected.week})` : ''}, use the arrows to reorder`
-                  : 'Draft order — projected order, use the arrows to reorder'}
-              </summary>
-              <div className="sim-order-list">
-                {order.map((t, i) => (
-                  <div key={t} className="sim-order-row">
-                    <span className="sim-order-num">{i + 1}</span>
-                    <img className="sim-order-logo" src={nflLogoUrl(t, 500)} alt="" loading="lazy" />
-                    <span className="sim-order-name">
-                      {t}
-                      {holders && holders[t] && (
-                        <span className="sim-order-traded"> · round 1 pick held by the {nick(holders[t])}</span>
-                      )}
-                    </span>
-                    <span className="sim-order-arrows">
-                      <button
-                        className="sim-arrow"
-                        aria-label={`Move ${t} up`}
-                        disabled={i === 0}
-                        onClick={() => moveTeam(i, -1)}
-                      >
-                        ↑
-                      </button>
-                      <button
-                        className="sim-arrow"
-                        aria-label={`Move ${t} down`}
-                        disabled={i === order.length - 1}
-                        onClick={() => moveTeam(i, 1)}
-                      >
-                        ↓
-                      </button>
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <button
-                className="sim-btn sim-order-reset"
-                onClick={() => {
-                  orderTouched.current = false;
-                  setOrder((projected ? projected.order : DRAFT_ORDER_2027).slice());
-                }}
-              >
-                Reset order
-              </button>
-            </details>
-
-            <div className="sim-btn-row">
-              <button
-                className="sim-btn sim-btn-accent sim-start sim-primary"
-                disabled={!canStart}
-                onClick={() =>
-                  startDraft({
-                    order,
-                    rounds,
-                    userTeam: controlAll ? CONTROL_ALL : userTeam,
-                  })
-                }
-              >
-                Start draft
-              </button>
-              {poolRows === null && (
-                <span className="mock-status"><span className="mock-dot" />Loading player pool</span>
-              )}
-              {poolRows && poolRows.length === 0 && (
-                <span className="mock-error">Player pool unavailable — try again shortly.</span>
-              )}
-              {poolRows && poolRows.length > 0 && !controlAll && !userTeam && (
-                <span className="sim-hint">Pick a team (or control every pick) to start.</span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ── Live controls bar ── */}
-        {phase === 'live' && sim && (
-          <div className="sim-bar">
-            <div className="sim-bar-status">
-              {clockTeam && nflLogoUrl(clockTeam) && (
-                <img className="sim-bar-logo" src={nflLogoUrl(clockTeam, 500)} alt="" />
-              )}
-              {onClock ? (
-                <span className="sim-bar-onclock"><span className="mock-dot" />You're on the clock — pick {pickNo}</span>
-              ) : simming ? (
-                <span className="mock-status"><span className="mock-dot" />Simulating · {clockTeam} on the clock</span>
-              ) : (
-                <span className="sim-bar-idle">{clockTeam} on the clock — pick {pickNo}</span>
-              )}
-            </div>
-            <div className="sim-btn-row">
-              {simming ? (
-                <button className="sim-btn" onClick={() => setSimming(null)}>Pause</button>
-              ) : (
-                <>
-                  {sim.userTeam !== CONTROL_ALL && !onClock && (
-                    <button className="sim-btn sim-btn-accent" onClick={() => setSimming('user')}>
-                      Sim to my pick
-                    </button>
-                  )}
-                  <button className="sim-btn" onClick={() => setSimming('end')}>Sim to end</button>
-                </>
-              )}
-              <button
-                className="sim-btn"
-                onClick={() =>
-                  startDraft({ order: sim.order, rounds: sim.rounds, userTeam: sim.userTeam, settings: sim.settings })
-                }
-              >
-                Restart
-              </button>
-            </div>
-            <span
-              className="sim-progress"
-              style={{ transform: `scaleX(${sim.totalPicks ? sim.picks.length / sim.totalPicks : 0})` }}
-              aria-hidden="true"
-            />
-          </div>
-        )}
-
-        {/* ── Latest picks, newest first ── */}
-        {recentPicks.length > 0 && (
-          <div className="sim-ticker" aria-label="Latest picks">
-            {recentPicks.map((pk) => (
-              <div
-                key={pk.pick}
-                className={`sim-tick${sim.userTeam !== CONTROL_ALL && pk.team === sim.userTeam ? ' is-user' : ''}`}
-              >
-                <span className="sim-tick-no">{pk.pick}</span>
-                <img src={nflLogoUrl(pk.team, 500)} alt={nick(pk.team)} loading="lazy" />
-                <span className="sim-tick-name">{pk.player.name}</span>
-                <span className="sim-av-pos">{pk.player.position}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* ── Your last pick, graded as it lands ── */}
-        {lastMine && pickGrade(lastMine) && (
-          <div key={lastMine.pick} className="sim-reveal">
-            <span className={`sim-reveal-letter is-${pickGrade(lastMine).letter.toLowerCase()}`}>
-              {pickGrade(lastMine).letter}
-            </span>
-            <PlayerPhoto id={playerId(lastMine.player)} name="" className="sim-photo" />
-            <div className="sim-reveal-body">
-              <div className="sim-reveal-title">
-                Your pick at {lastMine.pick}: {lastMine.player.name}
-                <span>{lastMine.player.position} · {lastMine.player.team}</span>
-              </div>
-              <div className="sim-reveal-why">
-                Value {pickGrade(lastMine).value >= 0 ? '+' : ''}{pickGrade(lastMine).value}, {valueWords(lastMine.delta)}
-                {' · '}
-                Fit +{pickGrade(lastMine).fit}, {lastMine.need >= NEED_SOME ? `${lastMine.need >= NEED_HIGH ? 'top need' : 'need'} at ${lastMine.needGroup}` : 'no open need there'}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── Trade up (paused, CPU on the clock ahead of your pick) ── */}
-        {upOffers.length > 0 && (
-          <details className="sim-trades">
-            <summary className="sim-trades-summary">
-              <span className="mock-import-chev">›</span>
-              Trade up — {upOffers.length} pick{upOffers.length === 1 ? '' : 's'} ahead of yours
-            </summary>
-            <div className="sim-trade-list">{upOffers.map(renderOffer)}</div>
-          </details>
-        )}
-
-        {/* ── On the clock: searchable best-available ── */}
-        {onClock && (
-          <div className="sim-clock">
-            {downOffers.length > 0 && (
-              <details className="sim-trades sim-trades-clock">
-                <summary className="sim-trades-summary">
-                  <span className="mock-import-chev">›</span>
-                  Trade down — offers for pick {pickNo}
-                </summary>
-                <div className="sim-trade-list">{downOffers.map(renderOffer)}</div>
-              </details>
-            )}
-            {needChips.length > 0 && (
-              <div className="sim-ctx">
-                <div className="sim-ctx-needs">
-                  <span className="sim-ctx-label">{nick(clockTeam)} needs</span>
-                  {needChips.map((c) => {
-                    const key = `need:${c.group}`;
-                    const lvl = needLevel(c.left);
-                    return (
-                      <button
-                        key={c.group}
-                        type="button"
-                        className={`sim-need is-l${lvl}${posFilter === key ? ' active' : ''}`}
-                        aria-pressed={posFilter === key}
-                        title={needWhy(c)}
-                        aria-label={`${needWhy(c)}. Show ${needLabel(c.group).toLowerCase()} prospects.`}
-                        onClick={() => setPosFilter((f) => (f === key ? 'ALL' : key))}
-                      >
-                        {c.group}
-                        <span className="sim-need-meter" aria-hidden="true"><i /><i /><i /></span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="sim-ctx-meta">
-                  {laterPicks.length > 0 && <span>Next picks {laterPicks.map((n) => `#${n}`).join(' · ')}</span>}
-                  {sim.needs.teams[clockTeam] && (
-                    <a
-                      href={`/team-needs/${sim.needs.teams[clockTeam].abbr}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Depth chart ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-            {suggestion && (
-              <div className="sim-suggest">
-                <PlayerPhoto id={playerId(suggestion.player)} name="" className="sim-photo" />
-                <span className="sim-ctx-label">Model’s pick</span>
-                <span className="sim-suggest-name">
-                  {suggestion.player.name}
-                  <span className="sim-suggest-meta">
-                    {suggestion.player.position} · {suggestion.player.team} · board No. {suggestion.player.boardRank}
-                    {suggestion.fit.need >= NEED_SOME && ` · ${suggestion.fit.need >= NEED_HIGH ? 'top need' : 'need'} at ${suggestion.fit.group}`}
-                  </span>
-                </span>
-                <button type="button" className="sim-btn" onClick={() => draftPlayer(suggestion.index)}>
-                  Draft
-                </button>
-              </div>
-            )}
-            <div className="sim-clock-controls">
-              <input
-                className="sim-search"
-                placeholder="Search best available…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <div className="sim-chips">
-                {(needChips.length ? ['ALL', 'NEEDS'].concat(POS_TABS.slice(1)) : POS_TABS).map((t) => (
-                  <button
-                    key={t}
-                    className={`sim-chip${posFilter === t ? ' active' : ''}`}
-                    onClick={() => setPosFilter(t)}
-                  >
-                    {t === 'NEEDS' ? 'Needs' : t}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="sim-av">
-              {available.map(({ p, i, fit }) => (
-                <button key={`${p.name}-${i}`} className="sim-av-row" onClick={() => draftPlayer(i)}>
-                  <span className="sim-av-rank" title="Rank on the board this draft runs on">{p.boardRank}</span>
-                  {p.espn_team_id ? (
-                    <img
-                      className="sim-av-logo"
-                      src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${p.espn_team_id}.png`}
-                      alt=""
-                      loading="lazy"
-                      onError={(e) => { e.target.style.visibility = 'hidden'; }}
-                    />
-                  ) : (
-                    <span className="sim-av-logo" />
-                  )}
-                  <span className="sim-av-name">
-                    <span className="sim-av-player">{p.name}</span>
-                    <span className="sim-av-school">{p.team}</span>
-                  </span>
-                  <span className="sim-av-pos">{p.position}</span>
-                  <span className="sim-av-fit">
-                    {fit.need >= NEED_SOME && (
-                      <span className={fit.need >= NEED_HIGH ? 'sim-fit is-high' : 'sim-fit'}>
-                        {fit.need >= NEED_HIGH ? 'Top need' : 'Need'}
-                      </span>
-                    )}
-                  </span>
-                  <span className="sim-av-grade"><span>{p.grade || '—'}</span></span>
-                  <span className="sim-av-prob">{fmtProb(p.success_probability)}</span>
-                  <span className="sim-av-draft">Draft</span>
-                </button>
-              ))}
-              {available.length === 0 && (
-                <p className="sim-av-empty">No available players match that filter.</p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ── Result summary ── */}
-        {phase === 'done' && view && (
-          <div className="sim-summary">
-            {boardUserTeam && boardUserTeam !== CONTROL_ALL ? (
-              <>
-                <div className="sim-summary-head">
-                  {nflLogoUrl(boardUserTeam) && (
-                    <img className="sim-summary-logo" src={nflLogoUrl(boardUserTeam, 500)} alt="" />
-                  )}
-                  <div>
-                    <div className="sim-summary-title">Your haul — {boardUserTeam}</div>
-                    <div className="sim-summary-sub">
-                      {haul.length} pick{haul.length === 1 ? '' : 's'} over {view.rounds} round{view.rounds === 1 ? '' : 's'}
-                      {' · '}net value {haulValue >= 0 ? '+' : ''}{haulValue}
-                    </div>
-                    {haulNeeds.length > 0 && (
-                      <div className="sim-summary-sub">Needs addressed: {haulNeeds.join(' · ')}</div>
-                    )}
-                  </div>
-                  {haulGrade && (
-                    <div
-                      className="sim-haul-overall"
-                      title="Average pick score: value against the board plus fit with team needs"
-                    >
-                      <span className="sim-haul-overall-label">Draft grade</span>
-                      <span className={`sim-haul-overall-letter is-${haulGrade.toLowerCase()}`}>
-                        {haulGrade}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="sim-summary-rows">
-                  {haul.map((pk) => {
-                    const g = pickGrade(pk);
-                    const letter = g && g.letter;
-                    return (
-                      <div key={pk.pick} className="sim-summary-row">
-                        <span className="sim-summary-pick">{pk.pick}</span>
-                        <span className="sim-summary-name">
-                          {pk.player.name}
-                          {pk.tag && (
-                            <span className={`mock-tag ${pk.tag === 'STEAL' ? 'is-steal' : 'is-reach'}`}>
-                              {pk.tag}
-                            </span>
-                          )}
-                        </span>
-                        <span className="sim-summary-school">
-                          {pk.player.team}
-                          {pk.need >= NEED_SOME && pk.needGroup ? ` · need at ${pk.needGroup}` : ''}
-                        </span>
-                        <span className="sim-av-pos">{pk.player.position}</span>
-                        <span className="sim-av-grade"><span>{pk.player.grade || '—'}</span></span>
-                        <span
-                          className={`sim-haul-letter${letter ? ` is-${letter.toLowerCase()}` : ''}`}
-                          title={g
-                            ? `Score ${g.score}: value ${g.value >= 0 ? '+' : ''}${g.value}, fit +${g.fit}`
-                            : undefined}
-                        >
-                          {letter || '—'}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              <div className="sim-summary-head">
-                <div>
-                  <div className="sim-summary-title">
-                    {view.rounds || 1}-round draft complete
-                  </div>
-                  <div className="sim-summary-sub">
-                    You called all {view.picks.length} picks.
-                    {(view.rounds || 1) < 3 && ' Want more rounds? Run it back and pick 3.'}
-                  </div>
-                </div>
-              </div>
-            )}
-            <div className="sim-btn-row">
-              <button
-                className="sim-btn sim-btn-accent sim-primary"
-                disabled={!poolRows || poolRows.length === 0}
-                onClick={() =>
-                  startDraft({
-                    order: sim ? sim.order : order,
-                    rounds: view.rounds,
-                    userTeam: view.userTeam,
-                  })
-                }
-              >
-                Run it back
-              </button>
-              <button
-                className="sim-btn"
-                onClick={() => { setSim(null); setView(null); setPhase('setup'); }}
-              >
-                New draft
-              </button>
-              <button
-                className="sim-btn"
-                onClick={() => copyPicks(view.picks, 'draft')}
-              >
-                {copied === 'draft' ? 'Copied ✓' : 'Copy draft'}
-              </button>
-              {haul.length > 0 && (
-                <button
-                  className="sim-btn"
-                  onClick={() => copyPicks(haul, 'haul')}
-                >
-                  {copied === 'haul' ? 'Copied ✓' : 'Copy my haul'}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ── Board ── */}
-        {roundGroups.map(([rnd, picks]) => (
-          <section key={rnd} className="mock-round">
-            <div className="mock-round-head">
-              <span className="mock-round-label">Round {rnd}</span>
-              <span className="mock-round-rule" />
-              <span className="mock-round-count">{picks.length} picks</span>
-            </div>
-            <div className="mock-board">
-              {picks.map((pk) => (
-                <MockRow
-                  key={pk.pick}
-                  pick={pk.pick}
-                  name={pk.player.name}
-                  school={pk.player.team}
-                  nflTeam={pk.team}
-                  position={pk.player.position}
-                  grade={pk.player.grade}
-                  tag={pk.tag}
-                  via={pk.via}
-                  needGroup={pk.need >= NEED_SOME ? pk.needGroup : null}
-                  highlight={
-                    boardUserTeam !== CONTROL_ALL && pk.team === boardUserTeam
-                  }
-                />
-              ))}
             </div>
           </section>
-        ))}
 
-        {/* ── Legacy image-import flow (collapsed) ── */}
-        <ImportMock />
-      </div>
+          <div className="mock-wide">
+            {walls[round - 1] && wallOf(walls[round - 1])}
+          </div>
+
+          {onClock && (
+            <div className="mock-wide mock-choose">
+              <div className="mock-choose-top">
+                <h2>{mine ? 'Who are you taking?' : `Who goes to the ${nick(clockTeam)}?`}</h2>
+                <p>The model’s five best fits. Tap one, or press 1 to 5.</p>
+              </div>
+              <Shortlist picks={short} onDraft={draftPlayer} />
+              {downOffers.length > 0 && (
+                <details className="mock-tune">
+                  <summary>Trade down from pick {pickNo}</summary>
+                  <div className="mock-trades">{downOffers.map(renderOffer)}</div>
+                </details>
+              )}
+              <div className="mock-find">
+                <h3>Everyone available</h3>
+                <input
+                  type="search"
+                  aria-label="Search players or schools"
+                  placeholder="Player or school"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <div className="mock-filters">
+                  {(needChips.length ? ['ALL', 'NEEDS'].concat(POS_TABS.slice(1)) : POS_TABS).map((t) => (
+                    <button key={t} type="button" aria-pressed={posFilter === t} onClick={() => setPosFilter(t)}>
+                      {t === 'NEEDS' ? 'Needs' : t === 'ALL' ? 'All' : t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <ul className="mock-list">
+                {available.map(({ p, i, fit }) => (
+                  <li key={`${p.name}-${p.team}`}>
+                    <button type="button" onClick={() => draftPlayer(i)} aria-label={`Draft ${p.name}, ${p.position}, ${schoolName(p.team)}`}>
+                      <b className="mock-rank">{p.boardRank}</b>
+                      <Jersey className="mock-mini" name={p.name} number={p.jersey} position={p.position} teamId={p.espn_team_id} team={p.team} />
+                      <Headshot id={p.espn_id} className="mock-face" fallback={<span className="mock-face" />} lazy />
+                      <span className="mock-who">
+                        <b>{p.name}</b>
+                        <span><SchoolLogo teamId={p.espn_team_id} lazy />{p.position}, {schoolName(p.team)}</span>
+                      </span>
+                      <span className="mock-fit">{fit.need >= NEED_HIGH ? 'Top need' : fit.need >= NEED_SOME ? 'Need' : ''}</span>
+                      <span className="mock-chance"><b>{fmtProb(p.success_probability)}</b> NFL success</span>
+                      <span className="mock-take">Draft</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {available.length === 0 && <p className="mock-none">No one left matches that. Clear the search or pick another position.</p>}
+            </div>
+          )}
+
+          {upOffers.length > 0 && (
+            <div className="mock-wide">
+              <details className="mock-tune" open>
+                <summary>Trade up: {upOffers.length} {upOffers.length === 1 ? 'pick' : 'picks'} ahead of yours</summary>
+                <div className="mock-trades">{upOffers.map(renderOffer)}</div>
+              </details>
+            </div>
+          )}
+
+          {round > 1 && (
+            <div className="mock-wide">{walls.slice(0, round - 1).reverse().map(wallOf)}</div>
+          )}
+        </>
+      )}
+
+      {/* ── Results ── */}
+      {phase === 'done' && view && (
+        <>
+          <section className="result" style={every ? undefined : paint(teamLookup(nfl && nfl.teams, boardUserTeam))}>
+            <div className="result-in">
+              <div className="result-top">
+                {!every && <img src={nflLogoUrl(boardUserTeam, 500)} alt="" />}
+                <div>
+                  <h1>{every ? `You made all ${view.picks.length} picks` : `Your ${nick(boardUserTeam)} class`}</h1>
+                  <p>
+                    {every
+                      ? [extremes && extremes.best && `Best value: ${extremes.best.player.name} to the ${nick(extremes.best.team)}, ${extremes.best.delta} picks after his rank.`,
+                        extremes && extremes.early && `Biggest reach: ${extremes.early.player.name} to the ${nick(extremes.early.team)}, ${-extremes.early.delta} picks early.`].filter(Boolean).join(' ')
+                      : `${haul.length} ${haul.length === 1 ? 'pick' : 'picks'}.${haulNeeds.length ? ` Needs filled: ${haulNeeds.join(', ')}.` : ''}`}
+                  </p>
+                </div>
+                {haulGrade && (
+                  <p className="result-grade" title="Average pick score: value against the board plus fit with team needs"><b>{haulGrade}</b> Draft grade</p>
+                )}
+              </div>
+              {!every && (
+                <ol className="result-class">
+                  {haul.map((pk) => {
+                    const g = pickGrade(pk);
+                    return (
+                      <li key={pk.pick}>
+                        <Jersey name={pk.player.name} number={dressed[pk.pick] && dressed[pk.pick].number} position={pk.player.position} look={teamLookup(nfl && nfl.teams, pk.team)} />
+                        <b>{pk.player.name}</b>
+                        <span>Pick {pk.pick}. {positionName(pk.player.position)}, {schoolName(pk.player.team)}{g ? `. Grade ${g.letter}` : ''}</span>
+                        {chart && chart.landed[pk.pick] && <span>{landedText(chart.landed[pk.pick], season)}</span>}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+              <div className="mock-actions">
+                <button
+                  type="button"
+                  className="mock-btn on-team"
+                  disabled={!poolRows || poolRows.length === 0}
+                  onClick={() => startDraft({ order: sim ? sim.order : order, rounds: view.rounds, userTeam: view.userTeam })}
+                >
+                  Run it back
+                </button>
+                <button type="button" className="mock-btn" onClick={() => { setSim(null); setView(null); setPhase('setup'); }}>New draft</button>
+                <button type="button" className="mock-btn" onClick={() => copyPicks(every ? view.picks : haul, 'haul')}>
+                  {copied === 'haul' ? 'Copied' : every ? 'Copy the draft' : 'Copy my class'}
+                </button>
+                {!every && (
+                  <button type="button" className="mock-btn" onClick={() => copyPicks(view.picks, 'draft')}>
+                    {copied === 'draft' ? 'Copied' : 'Copy every pick'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {chart && (
+            <div className="mock-wide mock-depth">
+              <h2>Your {season + 1} depth chart</h2>
+              <p>The positions you drafted. Struck-through players have contracts that end after this season.</p>
+              <div className="mock-depth-groups">
+                {[...new Set(haul.map((pk) => pk.needGroup))].filter(Boolean).map((g) => (
+                  <section key={g}>
+                    <h3>{(needsData && needsData.labels[g]) || g}</h3>
+                    <DepthChart spots={chart.spots.filter((s) => s.group === g)} season={season} />
+                  </section>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mock-wide">{walls.map(wallOf)}</div>
+
+          <div className="mock-wide">
+            <details className="mock-tune">
+              <summary>Every pick as a list</summary>
+              <div className="mock-board">
+                {boardPicks.map((pk) => (
+                  <MockRow
+                    key={pk.pick}
+                    pick={pk.pick}
+                    name={pk.player.name}
+                    school={pk.player.team}
+                    nflTeam={pk.team}
+                    position={pk.player.position}
+                    grade={pk.player.grade}
+                    tag={pk.tag}
+                    via={pk.via}
+                    needGroup={pk.need >= NEED_SOME ? pk.needGroup : null}
+                    highlight={!every && pk.team === boardUserTeam}
+                  />
+                ))}
+              </div>
+            </details>
+          </div>
+        </>
+      )}
+
+      {!live && <div className="mock-inner"><ImportMock /></div>}
     </div>
   );
 }
