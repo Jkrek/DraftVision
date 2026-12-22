@@ -755,6 +755,46 @@
       "team": "Notre Dame Fighting Irish",
       "ticker": "KXNFLDRAFTTOP-27-5-LMOO",
       "title": "Will Leonard Moore be a top 5 draft pick in 2027?"
+    },
+    {
+      "ask_cents": 57,
+      "bid_cents": 29,
+      "close_time": "2027-05-22T14:00:00Z",
+      "date": "2026-12-22",
+      "edge": -30.8,
+      "espn_id": "5079709",
+      "espn_team_id": "2579",
+      "event_scale": 0.9228,
+      "event_ticker": "KXNFLDRAFTTOP-27-5",
+      "market_price_cents": 43,
+      "method": "rank-calibration-v2",
+      "model_basis": "model P(pick <= 5) for its class-rank-9 player: how often that rank went top 5 across six out-of-sample drafts (2015-2020), on today's board; scaled x0.923 so the event's matched P(pick <= 5) sums to 5 (raw marginals overshot)",
+      "model_interval": {
+        "coverage": 0.72,
+        "hi": 12,
+        "lo": 1
+      },
+      "model_prob": 12.2,
+      "model_rank": 9,
+      "player": "Dylan Stewart",
+      "price_source": "mid_wide",
+      "question": {
+        "kind": "top_n",
+        "label": "Top-5 pick",
+        "n": 5
+      },
+      "resolution": {
+        "brier_market": null,
+        "brier_model": null,
+        "closer": null,
+        "note": null,
+        "outcome": null,
+        "settled_at": null
+      },
+      "slug": "dylan-stewart-south-carolina-gamecocks",
+      "team": "South Carolina Gamecocks",
+      "ticker": "KXNFLDRAFTTOP-27-5-DSTE",
+      "title": "Will Dylan Stewart be a top 5 draft pick in 2027?"
     }
   ],
   "last_synced_at": "2026-11-10T17:34:42.599336+00:00"
