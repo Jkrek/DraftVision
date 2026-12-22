@@ -2,314 +2,300 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
 import {
-  GROUPS, inBands, marketText, positionGroup, positionName, rangeText, schoolName, splitName, statusText,
+  GROUPS, fromBoard, fromField, positionGroup, slugOf,
 } from '../../lib/board';
-import { actionFor, hasPhoto, image } from '../../lib/media';
-import PlayerPhoto from '../PlayerPhoto';
+import { teamLook } from '../../lib/jersey';
+import { actionFor, image } from '../../lib/media';
+import Headshot from '../Headshot';
+import Jersey from '../Jersey';
+import PlayerField from '../PlayerField';
+import PlayerStage from '../PlayerStage';
+import SchoolLogo from '../SchoolLogo';
 import './home.css';
 
 /*
- * Home — the draft board, drawn as a football field.
- *
- * The end zone holds one player; every band of turf below it is ten picks.
- * Order comes from /api/board (the model, adjusted by Kalshi prices).
+ * Home. Four things, top to bottom:
+ *   the field      every player at his chance of NFL success (/api/field)
+ *   the stage      one of them, in his school's color
+ *   the lockers    the draft board in order (/api/board)
+ *   who goes first a guessing game against the board
  */
-
-const YARDS = 40;            // players on the field
 const CLASSES = ['2027', '2028', '2029'];
-const RETRY_MS = 8000;       // live prices load in the background after a restart
-const PHONE = '(max-width: 760px)';
+const FIRST = 24;
+const RETRY_MS = 8000;
 
-function usePhone() {
-  const query = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(PHONE) : null;
-  const [phone, setPhone] = useState(Boolean(query && query.matches));
-  useEffect(() => {
-    if (!query || !query.addEventListener) return undefined;
-    const on = (e) => setPhone(e.matches);
-    query.addEventListener('change', on);
-    return () => query.removeEventListener('change', on);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return phone;
-}
+const calm = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-function useBoard(year) {
-  const [state, setState] = useState({ status: 'loading', board: null });
+function useJson(url, again) {
+  const [state, setState] = useState({ url: null, data: null, failed: false });
   const [attempt, setAttempt] = useState(0);
-
   useEffect(() => {
     const ctrl = new AbortController();
     let timer;
     let tries = 0;
-    const load = () => {
-      anonFetch(`/api/board?class=${year}&limit=${YARDS}`, { signal: ctrl.signal })
-        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then((board) => {
-          setState({ status: 'ready', board });
-          tries += 1;
-          // Last week's prices, or none, show at once; ask again for live ones.
-          if (board.market && ['warming', 'error'].includes(board.market.state) && tries < 5) timer = setTimeout(load, RETRY_MS);
-        })
-        .catch((e) => {
-          if (e.name !== 'AbortError') setState((s) => (s.board ? s : { status: 'error', board: null }));
-        });
-    };
-    setState({ status: 'loading', board: null });
+    const load = () => anonFetch(url, { signal: ctrl.signal })
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then((data) => {
+        setState({ url, data, failed: false });
+        tries += 1;
+        if (again && again(data) && tries < 5) timer = setTimeout(load, RETRY_MS);
+      })
+      .catch((e) => { if (e.name !== 'AbortError') setState((s) => (s.url === url && s.data ? s : { url, data: null, failed: true })); });
     load();
     return () => { ctrl.abort(); clearTimeout(timer); };
-  }, [year, attempt]);
-
-  return { ...state, retry: () => setAttempt((n) => n + 1) };
+  }, [url, attempt, again]);
+  // Data for the previous url is not this url's data.
+  return { data: state.url === url ? state.data : null, failed: state.url === url && state.failed, retry: () => setAttempt((n) => n + 1) };
 }
 
-function Figure({ label, children }) {
-  return <div className="ez-figure"><dt>{label}</dt><dd>{children}</dd></div>;
+// Live Kalshi prices load behind the saved ones after a restart.
+const pricesPending = (d) => Boolean(d.market && ['warming', 'error'].includes(d.market.state));
+
+function headline(shown, total, filtered) {
+  const past = shown.filter((p) => p.chance >= 50).length;
+  if (!filtered) return `Only ${past} of ${total.toLocaleString()} players have crossed midfield`;
+  return `${past || 'None'} of ${shown.length.toLocaleString()} ${past === 1 ? 'has' : 'have'} crossed midfield`;
 }
 
-function EndZone({ player, innerRef }) {
-  const range = rangeText(player);
-  const m = player.market;
+function Locker({ player: p, slot, selected, onPick }) {
+  const look = teamLook(p.teamId, p.team);
   return (
-    <section className="ez" aria-live="polite" aria-label="Selected player" ref={innerRef}>
-      <div className="ez-inner">
-        <div className="ez-words">
-          <h2>{player.name}</h2>
-          <p className="ez-who">
-            {positionName(player.position)}, {schoolName(player.team)}
-            {player.status ? `. ${statusText(player.status)}` : ''}
-          </p>
-          <dl>
-            {player.success_probability != null && (
-              <Figure label="Chance of NFL success">{Math.round(player.success_probability)}%</Figure>
-            )}
-            {range && <Figure label="Likely pick range">{range}</Figure>}
-            {m && (
-              <Figure label={`Kalshi odds, ${m.n === 32 ? 'first round' : `top ${m.n}`}`}>
-                {m.chance < 1 ? 'Under 1' : Math.round(m.chance)}%
-              </Figure>
-            )}
-          </dl>
-          {m && <p className="ez-why">{marketText(player)}</p>}
-          <Link className="ez-report" to={`/player/${player.slug}`}>Read the full report</Link>
-        </div>
-        <div className="ez-side">
-          <PlayerPhoto
-            id={player.espn_id}
-            name={player.name}
-            className="ez-photo"
-            fallback={<span className="ez-numeral" aria-hidden="true">{player.slot}</span>}
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* On a wide screen a card picks who stands in the end zone. On a phone the
-   list is long and the end zone is off screen, so it opens the report. */
-function Card({ player, selected, out, phone, onPick }) {
-  const [first, last] = splitName(player.name);
-  const where = `${player.position}, ${schoolName(player.team)}`;
-  const inside = (
-    <>
-      <span className="card-slot">{player.slot}</span>
-      <span className="card-who">
-        <span className="card-first">{first} </span>
-        <span className={last.length > 13 ? 'card-last card-last-long' : 'card-last'}>{last}</span>
-        <span className="card-where">{where}</span>
+    <button type="button" className="locker" aria-pressed={selected} onClick={() => onPick(p)}>
+      <span className="locker-plate">
+        <b>{slot}</b>
+        <span>{p.name}</span>
+        <Headshot id={p.id} className="locker-face" lazy />
       </span>
-      {phone && player.success_probability != null && (
-        <span className="card-pct">{Math.round(player.success_probability)}%</span>
-      )}
-    </>
-  );
-  const className = `pick${out ? ' is-out' : ''}`;
-  if (phone) return <Link className={className} to={`/player/${player.slug}`}>{inside}</Link>;
-  return (
-    <button type="button" className={className} aria-pressed={selected} onClick={() => onPick(player)}>
-      {inside}
+      <Jersey className="locker-jersey" name={p.name} number={p.jersey} position={p.position} teamId={p.teamId} team={p.team} />
+      <span className="locker-foot"><SchoolLogo teamId={p.teamId} lazy />{p.position}, {look.school}</span>
     </button>
   );
 }
 
-function Sideline({ yard }) {
+/* Two players from the top 40; tap who you think goes first. */
+function WhoGoesFirst({ board }) {
+  const pool = useMemo(() => board.filter((p) => p.rank <= 40), [board]);
+  const deal = useCallback((opening) => {
+    let a = opening ? 3 : Math.floor(Math.random() * (pool.length - 3));
+    let b = opening ? 7 : a + 2 + Math.floor(Math.random() * 8);
+    if (!pool[a]) a = 0;
+    if (!pool[b]) b = pool.length - 1;
+    const pair = [pool[a], pool[b]];
+    return !opening && Math.random() < 0.5 ? pair.reverse() : pair;
+  }, [pool]);
+  const [pair, setPair] = useState(() => deal(true));
+  const [guess, setGuess] = useState(null);
+  const [score, setScore] = useState([0, 0]);
+  const first = pair[0].rank < pair[1].rank ? pair[0] : pair[1];
+  const next = () => { setPair(deal(false)); setGuess(null); };
+  const choose = (p) => {
+    if (guess) { next(); return; }
+    setGuess(p);
+    setScore(([won, played]) => [won + (p === first ? 1 : 0), played + 1]);
+  };
   return (
-    <div className="side" aria-hidden="true">
-      <i /><i /><i /><i />
-      <b>{yard}</b>
-    </div>
-  );
-}
-
-function Field({ bands, selected, group, phone, onPick }) {
-  return bands.map((b) => (
-    <section className="band" key={b.yard} aria-label={`Picks ${b.yard - 9} to ${b.yard - 10 + b.players.length}`}>
-      <div className="band-inner">
-        <Sideline yard={b.yard} />
-        <div className="band-cards">
-          {b.players.map((p) => (
-            <Card
-              key={p.slug}
-              player={p}
-              phone={phone}
-              selected={selected != null && p.slug === selected.slug}
-              out={Boolean(group) && positionGroup(p.position) !== group}
-              onPick={onPick}
-            />
-          ))}
-        </div>
-        <Sideline yard={b.yard} />
+    <section className="versus" aria-labelledby="versus-title">
+      <div className="versus-top">
+        <h2 id="versus-title">Who goes first?</h2>
+        <p aria-live="polite">
+          {guess
+            ? `${guess === first ? 'The board agrees with you.' : `The board has ${first.name} first.`} You’ve matched it ${score[0]} of ${score[1]}.`
+            : 'Pick the one you think gets drafted higher.'}
+          {guess && <button type="button" className="btn-primary" onClick={next}>Next two</button>}
+        </p>
       </div>
+      {pair.map((p) => {
+        const look = teamLook(p.teamId, p.team);
+        return (
+          <button
+            type="button"
+            key={p.id || p.name}
+            className={guess && p !== first ? 'versus-side is-second' : 'versus-side'}
+            style={{ background: `#${look.main}`, color: `#${look.text}` }}
+            onClick={() => choose(p)}
+          >
+            <span className="versus-art">
+              <Jersey name={p.name} number={p.jersey} position={p.position} teamId={p.teamId} team={p.team} />
+              <Headshot id={p.id} className="versus-face" lazy />
+            </span>
+            <b>{p.name}</b>
+            <span>{p.position}, {look.school}</span>
+            <span className="versus-answer">{guess ? `No. ${p.rank} on the board` : ''}</span>
+          </button>
+        );
+      })}
     </section>
-  ));
-}
-
-function EmptyField() {
-  return (
-    <div role="status">
-      <span className="sr-only">Loading the board</span>
-      <div className="ez ez-empty" />
-      {[10, 20].map((yard) => (
-        <div className="band" key={yard}>
-          <div className="band-inner">
-            <Sideline yard={yard} />
-            <div className="band-cards">{Array.from({ length: 10 }, (_, i) => <span className="pick pick-empty" key={i} />)}</div>
-            <Sideline yard={yard} />
-          </div>
-        </div>
-      ))}
-    </div>
   );
-}
-
-function caption(order, market) {
-  if (order === 'jared') return 'The order Jared would take them. Every yard line is ten picks.';
-  if (market && market.priced > 0) return 'Our model, adjusted by what Kalshi traders are paying. Every yard line is ten picks.';
-  return 'The order our model has them in. Every yard line is ten picks.';
 }
 
 export default function Home() {
-  const [year, setYear] = useState(CLASSES[0]);
-  const [order, setOrder] = useState('board');
-  const [group, setGroup] = useState('');
-  const [picked, setPicked] = useState(null);
-  const { status, board, retry } = useBoard(year);
-  const phone = usePhone();
   const navigate = useNavigate();
-  const zone = useRef(null);
+  const [cls, setCls] = useState('');
+  const [group, setGroup] = useState('');
+  const [school, setSchool] = useState('');
+  const [order, setOrder] = useState('board');
+  const [shown, setShown] = useState(FIRST);
+  const [picked, setPicked] = useState(null);
+  const stage = useRef(null);
 
-  const players = useMemo(() => (board ? board.players : []), [board]);
-  const hasJared = players.some((p) => p.jared_rank != null);
-  const shown = order === 'jared' && !hasJared ? 'board' : order;
-  const bands = useMemo(() => inBands(players, shown, YARDS), [players, shown]);
-  const all = useMemo(() => bands.flatMap((b) => b.players), [bands]);
-  // Opens on the best player we have a full photo of.
-  const selected = all.find((p) => p.slug === picked) || all.find((p) => hasPhoto(p.espn_id)) || all[0];
+  const year = cls || CLASSES[0];
+  const field = useJson('/api/field');
+  const boardReq = useJson(`/api/board?class=${year}&limit=100`, pricesPending);
 
-  const onYear = (e) => {
-    if (e.target.value === 'recruits') navigate('/hs-prospects');
-    else { setYear(e.target.value); setPicked(null); }
+  const everyone = useMemo(
+    () => (field.data ? field.data.players.map((r) => fromField(r, field.data.teams)) : null), [field.data]);
+  const byId = useMemo(() => new Map((everyone || []).filter((p) => p.id).map((p) => [p.id, p])), [everyone]);
+  const board = useMemo(() => (boardReq.data
+    ? boardReq.data.players.map((p) => ({ ...fromBoard(p), draftClass: boardReq.data.class })) : null), [boardReq.data]);
+  const schools = useMemo(() => {
+    const names = new Map((everyone || []).map((p) => [p.teamId, teamLook(p.teamId, p.team).school]));
+    return [...names].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [everyone]);
+
+  const fits = useCallback((p) => (!group || positionGroup(p.position) === group) && (!school || p.teamId === school), [group, school]);
+  const onField = useMemo(
+    () => everyone && everyone.filter((p) => fits(p) && (!cls || p.draftClass === Number(cls))), [everyone, fits, cls]);
+
+  const hasJared = Boolean(board && board.some((p) => p.jaredRank));
+  const key = order === 'jared' && hasJared ? 'jaredRank' : 'rank';
+  const lockers = useMemo(() => (board || [])
+    .filter((p) => p[key] && (key === 'jaredRank' || p.rank <= 100))
+    .sort((a, b) => a[key] - b[key])
+    .map((p, i) => ({ p, slot: i + 1 }))
+    .filter(({ p }) => fits(p)), [board, key, fits]);
+
+  // The stage shows the pick, else the best player the filters leave.
+  const lead = (lockers[0] && lockers[0].p) || (onField && onField[0]) || null;
+  const current = picked || lead;
+  const player = current && { ...(byId.get(current.id) || {}), ...current, line: (byId.get(current.id) || {}).line };
+
+  const pick = useCallback((p, scroll = true) => {
+    const known = (board || []).find((b) => b.id && b.id === p.id);
+    setPicked(known || p);
+    const el = stage.current;
+    if (!scroll || !el || !el.scrollIntoView) return;
+    const box = el.getBoundingClientRect();
+    if (box.top < 60 || box.top > window.innerHeight - 260) el.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+  }, [board]);
+
+  const change = (set) => (e) => {
+    if (e.target.value === 'recruits') { navigate('/hs-prospects'); return; }
+    set(e.target.value);
+    setPicked(null);
+    setShown(FIRST);
+  };
+  const step = (d) => {
+    const list = lockers.length ? lockers.map((l) => l.p) : onField;
+    const at = list.findIndex((p) => p.id === player.id);
+    pick(list[(at < 0 ? 0 : at + d + list.length) % list.length], false);
   };
 
-  const onPick = useCallback((p) => {
-    setPicked(p.slug);
-    const el = zone.current;
-    if (!el || !el.scrollIntoView) return;
-    const box = el.getBoundingClientRect();
-    if (box.bottom < 260) {
-      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
-    }
-  }, []);
+  const priced = boardReq.data && boardReq.data.market && boardReq.data.market.priced > 0;
+  const filtered = Boolean(cls || group || school);
 
   return (
     <div className="home">
       <div className="home-top">
         <div>
-          <h1>{year} draft board</h1>
-          <p>{status === 'ready' ? caption(shown, board.market) : 'Every yard line is ten picks.'}</p>
+          <h1>{onField ? headline(onField, everyone.length, filtered) : 'How far is every player from the NFL?'}</h1>
+          <p>A player’s yard line is his chance of NFL success. Pick anyone to see him up close.</p>
         </div>
         <div className="home-controls">
-          <select aria-label="Draft class" value={year} onChange={onYear}>
+          <select aria-label="Draft class" value={cls} onChange={change(setCls)}>
+            <option value="">Every class</option>
             {CLASSES.map((c) => <option key={c} value={c}>{c} class</option>)}
             <option value="recruits">High school recruits</option>
           </select>
-          {!phone && (
-            <select aria-label="Position" value={group} onChange={(e) => setGroup(e.target.value)}>
-              <option value="">Every position</option>
-              {GROUPS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-            </select>
-          )}
-          {hasJared && (
-            <div className="home-order" role="group" aria-label="Whose order">
-              <button type="button" aria-pressed={shown === 'board'} onClick={() => setOrder('board')}>
-                {board.market && board.market.priced > 0 ? 'Model + market' : 'Model'}
-              </button>
-              <button type="button" aria-pressed={shown === 'jared'} onClick={() => setOrder('jared')}>{phone ? 'Jared’s' : 'Jared’s order'}</button>
-            </div>
-          )}
+          <select aria-label="Position" value={group} onChange={change(setGroup)}>
+            <option value="">Every position</option>
+            {GROUPS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+          </select>
+          <select aria-label="School" value={school} onChange={change(setSchool)}>
+            <option value="">Every school</option>
+            {schools.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
         </div>
-        {phone && (
-          <div className="home-chips" role="group" aria-label="Position">
-            <button type="button" aria-pressed={!group} onClick={() => setGroup('')}>Everyone</button>
-            {GROUPS.map(([v, label]) => (
-              <button type="button" key={v} aria-label={label} aria-pressed={group === v} onClick={() => setGroup(v)}>{v}</button>
-            ))}
-          </div>
-        )}
       </div>
 
-      {status === 'loading' && <EmptyField />}
-      {status === 'error' && (
+      <PlayerField
+        players={onField}
+        selectedId={player && player.id}
+        onPick={pick}
+        label="A football field with every player standing at his chance of NFL success"
+      />
+
+      {player && (
+        <PlayerStage player={player} dates={(field.data && field.data.dates) || []} innerRef={stage}>
+          <Link className="stage-main" to={`/player/${player.slug || slugOf(player.name, player.team)}`}>Read the full report</Link>
+          <button type="button" onClick={() => step(-1)}>Previous</button>
+          <button type="button" onClick={() => step(1)}>Next player</button>
+        </PlayerStage>
+      )}
+      {!player && !field.failed && !boardReq.failed && <div className="stage stage-empty" role="status"><span className="sr-only">Loading players</span></div>}
+
+      {field.failed && boardReq.failed && (
         <div className="home-error" role="alert">
           <h2>The board didn’t load</h2>
           <p>Check your connection, then try again.</p>
-          <button type="button" className="btn-primary" onClick={retry}>Try again</button>
+          <button type="button" className="btn-primary" onClick={() => { field.retry(); boardReq.retry(); }}>Try again</button>
         </div>
       )}
-      {status === 'ready' && selected && (
-        <>
-          {!(phone && group) && <EndZone player={selected} innerRef={zone} />}
-          <Field bands={bands} selected={selected} group={group} phone={phone} onPick={onPick} />
-        </>
-      )}
-      {status === 'ready' && !selected && (
-        <div className="home-error"><h2>No {year} players graded yet</h2><p>The board fills in as the class gets on the field.</p></div>
+
+      {board && (
+        <section className="lockers" aria-labelledby="lockers-title">
+          <div className="lockers-top">
+            <div>
+              <h2 id="lockers-title">{year} draft board</h2>
+              <p>
+                {key === 'jaredRank' ? 'The order Jared would take them.'
+                  : `In the order we expect them to be picked. Our model${priced ? ', adjusted by what Kalshi traders are paying' : ''}.`}
+              </p>
+            </div>
+            {hasJared && (
+              <div className="home-order" role="group" aria-label="Whose order">
+                <button type="button" aria-pressed={key === 'rank'} onClick={() => setOrder('board')}>{priced ? 'Model + market' : 'Model'}</button>
+                <button type="button" aria-pressed={key === 'jaredRank'} onClick={() => setOrder('jared')}>Jared’s order</button>
+              </div>
+            )}
+          </div>
+          {lockers.length > 0 ? (
+            <div className="room">
+              {lockers.slice(0, shown).map(({ p, slot }) => (
+                <Locker key={p.slug} player={p} slot={slot} selected={Boolean(player && p.id === player.id)} onPick={pick} />
+              ))}
+            </div>
+          ) : <p>Nobody from this group is in the top 100.</p>}
+          {lockers.length > shown && (
+            <button type="button" className="btn-outline" onClick={() => setShown((n) => n + FIRST)}>Open more lockers</button>
+          )}
+        </section>
       )}
 
-      {status === 'ready' && (
-        <nav className="tiles" aria-label="More to look at">
-          {year !== '2028' && (
-            <button type="button" className="tile" onClick={() => { onYear({ target: { value: '2028' } }); window.scrollTo(0, 0); }}>
-              <img src={actionFor('5141629').src} alt="" loading="lazy" style={{ objectPosition: '50% 15%' }} />
-              <b>The 2028 class</b><span>Dante Moore, Keelon Russell and the rest who went back to school</span>
-            </button>
-          )}
-          <Link className="tile" to="/hs-prospects">
-            <img src={image('action/kemon-spell.webp')} alt="" loading="lazy" style={{ objectPosition: '50% 20%' }} />
-            <b>Recruits</b><span>Kemon Spell and the next high school classes</span>
-          </Link>
-          <Link className="tile" to="/services">
-            <img src={actionFor('5146735').src} alt="" loading="lazy" style={{ objectPosition: '45% 20%' }} />
-            <b>College stars</b><span>Charlie Becker and the rest of the board in photos</span>
-          </Link>
-          {year === '2028' && (
-            <Link className="tile" to="/mock-draft">
-              <img src={actionFor('5159175').src} alt="" loading="lazy" style={{ objectPosition: '50% 25%' }} />
-              <b>Mock draft</b><span>Run draft night yourself</span>
-            </Link>
-          )}
-        </nav>
-      )}
+      {board && board.length > 12 && <WhoGoesFirst key={year} board={board} />}
 
-      {status === 'ready' && (
-        <div className="home-more">
-          <p>NFL success means a Pro Bowl, three seasons as a starter, or similar career value.</p>
-          <p>
-            <Link to="/leaderboard">See every player</Link>
-            <Link to="/backtest">How often it has been right</Link>
-          </p>
+      <section className="banner" style={{ backgroundImage: `url(${actionFor('5159175').src})` }}>
+        <div>
+          <h2>You’re on the clock</h2>
+          <p>Run the {year} draft for your team, pick by pick.</p>
+          <Link className="btn-primary" to="/mock-draft">Start a mock draft</Link>
         </div>
-      )}
+      </section>
+
+      <nav className="tiles" aria-label="More to look at">
+        <Link className="tile" to="/hs-prospects">
+          <img src={image('action/kemon-spell.webp')} alt="" loading="lazy" style={{ objectPosition: '50% 20%' }} />
+          <b>Recruits</b><span>The next high school classes</span>
+        </Link>
+        <Link className="tile" to="/backtest">
+          <img src={image('action/ohio-state.webp')} alt="" loading="lazy" style={{ objectPosition: '50% 20%' }} />
+          <b>Track record</b><span>How often the model has been right</span>
+        </Link>
+        <Link className="tile" to="/leaderboard">
+          <img src={actionFor('5117455').src} alt="" loading="lazy" style={{ objectPosition: '45% 20%' }} />
+          <b>All players</b><span>The full list, sortable</span>
+        </Link>
+      </nav>
+      <p className="home-more">NFL success means a Pro Bowl, three seasons as a starter, or similar career value.</p>
     </div>
   );
 }

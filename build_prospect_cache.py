@@ -191,6 +191,7 @@ def fetch_roster(team_id, team_name):
             "name":       name,
             "position":   position,
             "espn_id":    str(athlete.get("id") or "").strip(),
+            "jersey":     str(athlete.get("jersey") or "").strip(),
             "team":       team_name,
             "team_id":    str(team_id).strip(),
             "class_year": class_abbr,
@@ -241,6 +242,7 @@ def call_predict(player, api_url, timeout=15):
             # Player's own ESPN athlete id — passed to /predict to unlock
             # verified stats (espn_live) without a name+team lookup.
             "espn_id":            player.get("espn_id") or "",
+            "jersey":             player.get("jersey") or "",
             # ESPN NCAA team id -> logo at a.espncdn.com/i/teamlogos/ncaa/500/{id}.png
             "espn_team_id":       player.get("team_id") or "",
             "class_year":         player.get("class_year") or "",

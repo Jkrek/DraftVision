@@ -330,6 +330,7 @@ app = Flask(__name__, static_folder=None)  # catch-all serves build/
 import dv_ratelimit  # noqa: E402
 import dv_pages  # noqa: E402
 import dv_board  # noqa: E402
+import dv_field  # noqa: E402
 dv_ratelimit.install(app)
 
 
@@ -2302,6 +2303,7 @@ def cache_invalidate(key: str) -> None:
 # ── Prospect leaderboard cache ────────────────────────────────────────────────
 _PROSPECT_CACHE: list = []
 _PROSPECT_CACHE_META: dict = {}
+_FIELD_DATA: dict = {"dates": [], "jersey": {}, "lines": {}}   # dv_field.load()
 _PROSPECT_CACHE_MTIME: float = 0.0   # mtime of the JSON file at last successful load
 _prospect_reload_lock = threading.Lock()
 
@@ -2396,18 +2398,19 @@ def _init_mtimes():
 
 
 def _prospect_sources_mtime() -> float:
-    """One number that changes when the board file or the declarations file
+    """One number that changes when the board, declarations or jersey file
     does. Raises OSError when there is no board file."""
     mtime = os.path.getmtime(PROSPECT_CACHE_PATH)
-    try:
-        mtime += os.path.getmtime(dv_board.STATUS_PATH)
-    except OSError:
-        pass
+    for extra in (dv_board.STATUS_PATH, dv_field.FIELD_PATH):
+        try:
+            mtime += os.path.getmtime(extra)
+        except OSError:
+            pass
     return mtime
 
 
 def load_prospect_cache() -> None:
-    global _PROSPECT_CACHE, _PROSPECT_CACHE_META, _PROSPECT_CACHE_MTIME
+    global _PROSPECT_CACHE, _PROSPECT_CACHE_META, _PROSPECT_CACHE_MTIME, _FIELD_DATA
     if not os.path.exists(PROSPECT_CACHE_PATH):
         print("Prospect cache not found (run build_prospect_cache.py to create it).")
         return
@@ -2419,6 +2422,9 @@ def load_prospect_cache() -> None:
         # Declarations go on here so every page and tool sees the same class.
         _PROSPECT_CACHE = dv_board.apply_draft_status(
             data.get("prospects", []), dv_board.load_status())
+        _FIELD_DATA = dv_field.load()
+        for p in _PROSPECT_CACHE:
+            p["jersey"] = p.get("jersey") or _FIELD_DATA["jersey"].get(str(p.get("espn_id")), "")
         _PROSPECT_CACHE_META = {
             "generated_at": data.get("generated_at"),
             "total":        data.get("total", len(_PROSPECT_CACHE)),
@@ -3678,7 +3684,7 @@ def api_board():
             "board_rank": e["board_rank"], "model_rank": e["model_rank"], "jared_rank": jared,
             "name": p.get("name"), "position": p.get("position"), "team": p.get("team"),
             "class_year": p.get("class_year"), "espn_id": p.get("espn_id"),
-            "espn_team_id": p.get("espn_team_id"),
+            "espn_team_id": p.get("espn_team_id"), "jersey": p.get("jersey") or "",
             "slug": dv_edge._player_slug(p.get("name"), p.get("team")),
             "success_probability": p.get("success_probability"), "grade": p.get("grade"),
             "pick_lo": lo, "pick_hi": hi if hi is None or hi <= dv_board.LAST_PICK else None,
@@ -3689,6 +3695,40 @@ def api_board():
     return jsonify({
         "class": year, "updated_at": (_PROSPECT_CACHE_META or {}).get("generated_at"),
         "total": len(entries), "players": players, "market": {**market, **meta}})
+
+
+_FIELD_BODY = {"key": None, "body": None}
+_field_lock = threading.Lock()
+
+
+def _field_mtimes():
+    _maybe_reload_prospect_cache()
+    return (_PROSPECT_CACHE_MTIME,)
+
+
+@app.get("/api/field")
+@http_cached(_field_mtimes)
+def api_field():
+    """Every graded player in one compact body (see dv_field.payload). Kept
+    serialized until the board changes: it is large and the same for everyone."""
+    key = _field_mtimes()
+    with _field_lock:
+        if _FIELD_BODY["key"] != key:
+            _FIELD_BODY["body"] = json.dumps(dv_field.payload(_PROSPECT_CACHE, _FIELD_DATA),
+                                             separators=(",", ":"), ensure_ascii=False)
+            _FIELD_BODY["key"] = key
+        body = _FIELD_BODY["body"]
+    return app.response_class(body, mimetype="application/json")
+
+
+@app.get("/api/field/line")
+@http_cached(_field_mtimes)
+def api_field_line():
+    """One player's chance on each weekly board: ?espn_id=. line is "" when he
+    has moved less than 3 points all season."""
+    _maybe_reload_prospect_cache()
+    return jsonify({"dates": _FIELD_DATA["dates"],
+                    "line": _FIELD_DATA["lines"].get((request.args.get("espn_id") or "").strip(), "")})
 
 
 @app.route("/api/edge/ledger")

@@ -176,6 +176,36 @@ def test_board_endpoint():
     assert moved["board_rank"] < 10 and moved["model_rank"] == 20 and moved["market"]["chance"] == 92.0
 
 
+def test_field_holds_every_graded_player_once():
+    import XGBOost as app
+    r = app.app.test_client().get("/api/field")
+    d = r.get_json()
+    graded = [p for p in app._PROSPECT_CACHE if p.get("success_probability") is not None]
+    assert len(d["players"]) == len(graded) and r.headers["ETag"]
+    chances = [p[4] for p in d["players"]]
+    assert chances == sorted(chances, reverse=True)
+    smith = d["players"][0]
+    assert smith[0] == "Jeremiah Smith" and d["teams"][smith[1]][0] == "Ohio State Buckeyes" and smith[5] == "4"
+    assert all(len(p[7]) in (0, len(d["dates"])) for p in d["players"])
+
+
+def test_field_file_keeps_known_numbers_and_drops_flat_lines():
+    import dv_field
+    with tempfile.TemporaryDirectory() as d:
+        paths = []
+        for i, (a, z) in enumerate(((10, 40), (11, 45), (10, 52))):
+            paths.append(os.path.join(d, f"board_2026-09-0{i + 1}.json"))
+            with open(paths[-1], "w") as f:
+                json.dump({"players": [{"espn_id": "1", "success_probability": a},
+                                       {"espn_id": "2", "success_probability": z}]}, f)
+        out = os.path.join(d, "field.json")
+        dv_field.build([{"espn_id": "1", "jersey": "7"}, {"espn_id": "2", "jersey": "9"}], out, paths)
+        got = dv_field.build([{"espn_id": "1", "jersey": ""}, {"espn_id": "2", "jersey": "12"}], out, paths)
+        assert got["jersey"] == {"1": "7", "2": "12"}
+        assert list(got["lines"]) == ["2"] and len(got["lines"]["2"]) == 3
+        assert got["dates"] == ["2026-09-01", "2026-09-02", "2026-09-03"]
+
+
 def test_saved_quotes_stand_in_until_live_prices_arrive():
     import dv_edge
     now = datetime.datetime.now(datetime.timezone.utc)

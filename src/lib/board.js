@@ -76,3 +76,44 @@ export function inBands(players, order, size) {
   for (let i = 0; i < list.length; i += 10) bands.push({ yard: i + 10, players: list.slice(i, i + 10) });
   return bands;
 }
+
+/* Rows from the two endpoints, in the shape the pages draw. */
+export const fromField = (r, teams) => ({
+  name: r[0], team: teams[r[1]][0], teamId: teams[r[1]][1], position: r[2], draftClass: r[3],
+  chance: r[4], jersey: r[5], id: r[6], line: r[7],
+});
+
+export const fromBoard = (p) => ({
+  name: p.name, team: p.team, teamId: p.espn_team_id, position: p.position, draftClass: p.draft_class,
+  chance: p.success_probability, jersey: p.jersey, id: p.espn_id, rank: p.board_rank, model_rank: p.model_rank,
+  jaredRank: p.jared_rank, market: p.market, status: p.status || p.draft_status, slug: p.slug,
+  pick_lo: p.pick_lo, pick_hi: p.pick_hi, may_go_undrafted: p.may_go_undrafted,
+});
+
+export const slugOf = (name, team) => `${name}-${team}`.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+
+/* His weekly line (dv_field.encode) as an SVG path and a sentence, or null
+   when he has stayed put. `now` is today's chance, exact where the line is
+   rounded. */
+export function driveOf(line, dates, now) {
+  const at = [...(line || '')].map((c, i) => [i, c === ' ' ? null : (c.charCodeAt(0) - 35) / 0.9]).filter((a) => a[1] != null);
+  if (at.length < 3) return null;
+  if (now != null) at[at.length - 1][1] = now;
+  const vals = at.map((a) => a[1]);
+  const lo = Math.max(0, Math.min(...vals) - 6);
+  const hi = Math.min(100, Math.max(...vals) + 6);
+  const x = (i) => (i / (line.length - 1)) * 740 + 10;
+  const y = (v) => 100 - ((v - lo) / (hi - lo)) * 88;
+  const path = at.map((a, k) => `${k ? 'L' : 'M'}${x(a[0]).toFixed(1)} ${y(a[1]).toFixed(1)}`).join('');
+  const [x0, x1] = [x(at[0][0]), x(at[at.length - 1][0])];
+  const moved = Math.round(vals[vals.length - 1] - vals[0]);
+  const since = dates[at[0][0]]
+    ? new Date(`${dates[at[0][0]]}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'the start of the season';
+  return {
+    path,
+    area: `${path}L${x1.toFixed(1)} 112L${x0.toFixed(1)} 112Z`,
+    box: `${(x0 - 2).toFixed(1)} 0 ${(x1 - x0 + 4).toFixed(1)} 112`,
+    text: moved === 0 ? `Back where he was on ${since}`
+      : `${moved > 0 ? 'Up' : 'Down'} ${Math.abs(moved)} ${Math.abs(moved) === 1 ? 'yard' : 'yards'} since ${since}`,
+  };
+}

@@ -169,6 +169,7 @@ jobs:
                   training_data/edge_ledger.json \
                   training_data/edge_history.json \
                   training_data/board_quotes.json \
+                  training_data/field.json \
                   training_data/draft_order.json \
                   training_data/pick_trades.json \
                   training_data/team_needs.json \

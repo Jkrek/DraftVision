@@ -28,6 +28,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+import dv_field  # noqa: E402
 from build_prospect_cache import write_board_history  # noqa: E402
 from dv_board import (  # noqa: E402,F401 — re-exported for the tests and tools
     MIN_CLASS_ROWS, apply_draft_status, apply_nominal_picks, class_pick_arrays,
@@ -86,6 +87,10 @@ def main() -> int:
     #    the post-processed rows. The builder's own snapshot was pre-relabel.
     write_board_history(rows, cache.get("generated_at") or "", rewrite=True,
                         cache_path=CACHE)
+
+    # 5) the home page's field: jersey numbers and each player's weekly line
+    field = dv_field.build(rows)
+    print(f"field: {len(field['jersey'])} jersey numbers, {len(field['lines'])} players moved 3+ points")
 
     from collections import Counter
     print("\nprojection distribution:", dict(Counter(p.get("draft_grade") for p in rows).most_common(14)))
