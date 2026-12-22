@@ -2253,6 +2253,27 @@ def _record_from_ledger() -> dict:
     }
 
 
+def top_n_quotes(prospects: list, draft_year: int):
+    """(quotes, {state, as_of}) — the "picked in the top N" prices for one
+    draft, keyed by ESPN id, for the board to use as an input
+    (dv_board.combined_board). Rows whose player match is ambiguous are left
+    out. Never blocks: before the first pass the list is empty."""
+    markets = _get_markets_cached()
+    status = _discovery_status()
+    info = {"state": _board_state(markets, status), "as_of": status.get("fetched_at_utc")}
+    if not markets:
+        return [], info
+    quotes = []
+    for r in _resolve_board(prospects, markets=markets)["rows"]:
+        q = r.get("question") or {}
+        if (q.get("kind") != "top_n" or q.get("n") is None or r.get("match_ambiguous")
+                or not r.get("matched_espn_id") or r.get("draft_year") != draft_year):
+            continue
+        quotes.append({"espn_id": str(r["matched_espn_id"]), "n": int(q["n"]),
+                       "bid": r.get("bid_cents"), "ask": r.get("ask_cents"), "url": r.get("url")})
+    return quotes, info
+
+
 def spotlight_payload(prospects: list, n: int = 3) -> dict:
     """GET /api/edge/spotlight?n= — the home band. Rows: model_prob != null
     AND ledger_eligible AND !match_ambiguous, |edge| desc, top n; headline =

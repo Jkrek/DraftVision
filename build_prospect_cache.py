@@ -86,7 +86,10 @@ MOVER_MIN_GAMES     = 2
 MOVER_DATA_SOURCE   = "espn_live"
 
 ESPN_CFB_TEAMS_URL      = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams"
-ESPN_CFB_TEAM_ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster"
+# limit is required: without it ESPN returns the first 100 players and says
+# nothing about the rest. That kept Dylan Stewart (South Carolina), David Stone
+# (Oklahoma) and Whit Weeks (LSU) off every board built before 2026-12-22.
+ESPN_CFB_TEAM_ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster?limit=500"
 
 GRADE_ORDER = {"A+": 0, "A": 1, "A-": 2, "B+": 3, "B": 4, "B-": 5, "C+": 6, "C": 7, "C-": 8, "D": 9}
 

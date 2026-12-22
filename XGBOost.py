@@ -329,6 +329,7 @@ app = Flask(__name__, static_folder=None)  # catch-all serves build/
 # the tool layer). Registered first so a limited request does no other work.
 import dv_ratelimit  # noqa: E402
 import dv_pages  # noqa: E402
+import dv_board  # noqa: E402
 dv_ratelimit.install(app)
 
 
@@ -2394,17 +2395,30 @@ def _init_mtimes():
     return (_PROSPECT_CACHE_MTIME,)
 
 
+def _prospect_sources_mtime() -> float:
+    """One number that changes when the board file or the declarations file
+    does. Raises OSError when there is no board file."""
+    mtime = os.path.getmtime(PROSPECT_CACHE_PATH)
+    try:
+        mtime += os.path.getmtime(dv_board.STATUS_PATH)
+    except OSError:
+        pass
+    return mtime
+
+
 def load_prospect_cache() -> None:
     global _PROSPECT_CACHE, _PROSPECT_CACHE_META, _PROSPECT_CACHE_MTIME
     if not os.path.exists(PROSPECT_CACHE_PATH):
         print("Prospect cache not found (run build_prospect_cache.py to create it).")
         return
     try:
-        mtime = os.path.getmtime(PROSPECT_CACHE_PATH)  # capture BEFORE reading
+        mtime = _prospect_sources_mtime()  # capture BEFORE reading
         with open(PROSPECT_CACHE_PATH) as f:
             data = json.load(f)
         # Atomic reference swaps — readers see either the old list or the new one
-        _PROSPECT_CACHE = data.get("prospects", [])
+        # Declarations go on here so every page and tool sees the same class.
+        _PROSPECT_CACHE = dv_board.apply_draft_status(
+            data.get("prospects", []), dv_board.load_status())
         _PROSPECT_CACHE_META = {
             "generated_at": data.get("generated_at"),
             "total":        data.get("total", len(_PROSPECT_CACHE)),
@@ -2424,7 +2438,7 @@ def _maybe_reload_prospect_cache() -> None:
     request is a cheap stat(2).
     """
     try:
-        mtime = os.path.getmtime(PROSPECT_CACHE_PATH)
+        mtime = _prospect_sources_mtime()
     except OSError:
         return
     if mtime == _PROSPECT_CACHE_MTIME:
@@ -3299,7 +3313,7 @@ def _cache_name_index() -> dict:
     """name(lower) → [board rows]. Predict-path lookups were O(12k) linear
     scans per request — under a parallel board rebuild that starved the dev
     server into timeouts (3,039 errored players on 2026-08-24)."""
-    key = (_PROSPECT_CACHE_META or {}).get("generated_at"), len(_PROSPECT_CACHE or [])
+    key = _PROSPECT_CACHE_MTIME, len(_PROSPECT_CACHE or [])
     if _NAME_INDEX["key"] == key and _NAME_INDEX["by_name"] is not None:
         return _NAME_INDEX["by_name"]
     by = {}
@@ -3629,6 +3643,52 @@ def api_edge():
     _maybe_reload_prospect_cache()
     # Read-only: the ledger is written by the weekly job, never by a GET.
     return _edge_json(dv_edge.edge_payload(_PROSPECT_CACHE, dry_run=False))
+
+
+@app.get("/api/board")
+def api_board():
+    """The draft board the home page draws: ?class=2027&limit=40.
+
+    Order is the model's, adjusted by Kalshi prices where a real quote exists
+    (dv_board.combined_board). While prices are loading or Kalshi is down the
+    order is the model's alone and market.state says so. Players on Jared's
+    own board are included past `limit` so the page can show his order too."""
+    _maybe_reload_prospect_cache()
+    _maybe_reload_big_boards()
+    status = dv_board.load_status()
+    try:
+        year = int(request.args.get("class") or status.get("draft_year") or _upcoming_draft_year())
+        limit = max(1, min(int(request.args.get("limit") or 40), 100))
+    except (TypeError, ValueError):
+        return jsonify({"error": "class and limit must be whole numbers"}), 400
+
+    quotes, market = dv_edge.top_n_quotes(_PROSPECT_CACHE, year)
+    entries, meta = dv_board.combined_board(
+        _PROSPECT_CACHE, quotes, dv_edge._topn_curves(), year, status)
+    own = {k: i + 1 for i, k in enumerate(_BIG_BOARDS.get(str(year)) or [])}
+
+    players = []
+    for e in entries:
+        p = e["row"]
+        jared = own.get(f"{p.get('name')}|{p.get('team')}")
+        if e["board_rank"] > limit and jared is None:
+            continue
+        lo, hi = p.get("pick_lo"), p.get("pick_hi")
+        players.append({
+            "board_rank": e["board_rank"], "model_rank": e["model_rank"], "jared_rank": jared,
+            "name": p.get("name"), "position": p.get("position"), "team": p.get("team"),
+            "class_year": p.get("class_year"), "espn_id": p.get("espn_id"),
+            "espn_team_id": p.get("espn_team_id"),
+            "slug": dv_edge._player_slug(p.get("name"), p.get("team")),
+            "success_probability": p.get("success_probability"), "grade": p.get("grade"),
+            "pick_lo": lo, "pick_hi": hi if hi is None or hi <= dv_board.LAST_PICK else None,
+            "may_go_undrafted": bool(hi and hi > dv_board.LAST_PICK),
+            "status": p.get("draft_status"), "market": e["market"],
+        })
+    g.edge_cache_control = dv_edge.cache_control_for(market)
+    return jsonify({
+        "class": year, "updated_at": (_PROSPECT_CACHE_META or {}).get("generated_at"),
+        "total": len(entries), "players": players, "market": {**market, **meta}})
 
 
 @app.route("/api/edge/ledger")

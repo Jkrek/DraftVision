@@ -65,6 +65,9 @@ jobs:
       - name: Sign-ups — storage, owner endpoints, welcome email
         run: python tests/test_signups.py
 
+      - name: Draft board — declarations and market prices
+        run: python tests/test_board.py
+
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
