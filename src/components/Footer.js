@@ -2,16 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './Footer.css';
 import LogoMark from './Logo';
-
-// Same five groups as the nav, one link each.
-const FOOTER_LINKS = [
-  { label: 'Model Board',  to: '/leaderboard' },
-  { label: 'Predict',      to: '/predict'     },
-  { label: 'Team Needs',   to: '/team-needs'  },
-  { label: 'Mock Draft',   to: '/mock-draft'  },
-  { label: 'Futures',      to: '/futures'     },
-  { label: 'Track Record', to: '/backtest'    },
-];
+import { NAV_PAGES } from '../lib/nav';
 
 function Footer() {
   return (
@@ -23,7 +14,7 @@ function Footer() {
         </div>
 
         <div className="footer-links">
-          {FOOTER_LINKS.map(({ label, to }) => (
+          {NAV_PAGES.map(({ label, to }) => (
             <Link key={to} to={to} className="footer-link">{label}</Link>
           ))}
           <a
@@ -32,7 +23,7 @@ function Footer() {
             rel="noreferrer"
             className="footer-link footer-link-yt"
           >
-            ▶ YouTube
+            JK Football on YouTube
           </a>
           <a
             href="https://github.com/Jkrek/DraftVision"

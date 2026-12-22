@@ -65,6 +65,12 @@ jobs:
       - name: Sign-ups — storage, owner endpoints, welcome email
         run: python tests/test_signups.py
 
+      - name: Draft board — declarations and market prices
+        run: python tests/test_board.py
+
+      - name: Mock draft — NFL colors, numbers and depth charts
+        run: python tests/test_nfl.py
+
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
@@ -72,5 +78,6 @@ jobs:
       - name: On-device panel contract and React build
         run: |
           npm ci --no-audit --no-fund
+          node src/components/pages/simulator/engineCheck.node.mjs
           CI=true npm test -- --watchAll=false --runInBand
           CI=false GENERATE_SOURCEMAP=false npm run build

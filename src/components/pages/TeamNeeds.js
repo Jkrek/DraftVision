@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
 import { nflLogoUrl } from '../nflTeams';
 import { playerSlug } from '../../lib/edgeData';
+import PageHero from '../PageHero';
 import './TeamNeeds.css';
 
 /*
@@ -334,16 +335,10 @@ export default function TeamNeeds() {
 
   return (
     <div className="tn-page">
-      <header className="tn-hero">
-        <div className="tn-hero-inner">
-          <div className="tn-eyebrow">Team needs · {season} season</div>
-          <h1 className="tn-title">Who is under contract, and where each team will pick</h1>
-          <p className="tn-lede">
-            Every depth chart, coloured by the year each player’s contract ends, next to the
-            draft slot the team’s record is heading for.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        title="Team needs"
+        lede={`Every ${season} depth chart by the year each contract ends, next to the pick each team is heading for.`}
+      />
 
       <div className="tn-main">
         {failed && !index && (

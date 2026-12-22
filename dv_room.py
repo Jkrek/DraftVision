@@ -115,6 +115,16 @@ def report(team, pick):
     return room
 
 
+def looks(player_id):
+    """What the page needs to draw him: ids and jersey number. Kept out of the
+    recorded case, so saved runs still match their evidence."""
+    try:
+        row = dv_tools.board_row(player_id)
+    except dv_tools.ToolError:
+        return {}
+    return {k: row[k] for k in ("espn_id", "espn_team_id", "jersey") if row.get(k)}
+
+
 def install(app):
     from flask import jsonify, request
 
@@ -130,6 +140,8 @@ def install(app):
                 result["snapshot"] = True
             else:
                 result = report(team, pick)
+            for p in result["players"]:
+                p.update(looks(p["player_id"]))
         except (ValueError, TypeError):
             return jsonify(error="Use a valid team and pick from 1–32 with enough verified prospects."), 400
         return jsonify(result)

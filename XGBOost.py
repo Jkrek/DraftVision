@@ -268,7 +268,7 @@ def _raw_production_composite(p: str, stats: dict) -> float:
         t_rate = (tackles / games) / (45 / 13)
         s_rate = (sacks / games) / (10 / 13)
         score = (t_rate * 0.35 + s_rate * 0.65) * 100
-    elif p in {"OL", "OT", "OG", "G", "C", "LS"}:
+    elif p in {"OL", "OT", "OG", "G", "C", "IOL", "LS"}:
         # OL: no counting stats — games played is the only durability proxy.
         # The raw cap at 60 is fine: percentile mapping ranks OL against OL.
         score = min(games / 13.0, 1.0) * 60.0
@@ -329,6 +329,8 @@ app = Flask(__name__, static_folder=None)  # catch-all serves build/
 # the tool layer). Registered first so a limited request does no other work.
 import dv_ratelimit  # noqa: E402
 import dv_pages  # noqa: E402
+import dv_board  # noqa: E402
+import dv_field  # noqa: E402
 dv_ratelimit.install(app)
 
 
@@ -850,7 +852,7 @@ def generate_estimated_profile(name: str, position: str, team: str, jersey: int 
         tackles = scaled(20, 80, 5)
         sacks = round(scaled(0, 16, 11) * 0.5, 1)
         pass_deflections = scaled(0, 6, 17)
-    elif p in {"OL", "OT", "OG", "G", "C", "LS"}:
+    elif p in {"OL", "OT", "OG", "G", "C", "IOL", "LS"}:
         passing_touchdowns = 0; passing_yards = 0
         rushing_touchdowns = 0; rushing_yards = 0
     else:
@@ -2301,6 +2303,7 @@ def cache_invalidate(key: str) -> None:
 # ── Prospect leaderboard cache ────────────────────────────────────────────────
 _PROSPECT_CACHE: list = []
 _PROSPECT_CACHE_META: dict = {}
+_FIELD_DATA: dict = {"dates": [], "jersey": {}, "lines": {}}   # dv_field.load()
 _PROSPECT_CACHE_MTIME: float = 0.0   # mtime of the JSON file at last successful load
 _prospect_reload_lock = threading.Lock()
 
@@ -2323,7 +2326,7 @@ _POS_GROUPS = {
     "DB": {"CB", "S", "DB", "FS", "SS"},
     "LB": {"LB", "ILB", "OLB", "MLB"},
     "DL": {"DL", "DE", "DT", "EDGE", "NT"},
-    "OL": {"OL", "OT", "OG", "C", "LS"},
+    "OL": {"OL", "OT", "OG", "G", "C", "IOL", "LS"},
 }
 _GRADE_ORDER = {"A+": 0, "A": 1, "A-": 2, "B+": 3, "B": 4, "B-": 5, "C+": 6, "C": 7, "C-": 8, "D": 9}
 
@@ -2394,17 +2397,36 @@ def _init_mtimes():
     return (_PROSPECT_CACHE_MTIME,)
 
 
+def _prospect_sources_mtime() -> float:
+    """One number that changes when the board, declarations or jersey file
+    does. Raises OSError when there is no board file."""
+    mtime = os.path.getmtime(PROSPECT_CACHE_PATH)
+    for extra in (dv_board.STATUS_PATH, dv_board.POSITIONS_PATH, dv_field.FIELD_PATH):
+        try:
+            mtime += os.path.getmtime(extra)
+        except OSError:
+            pass
+    return mtime
+
+
 def load_prospect_cache() -> None:
-    global _PROSPECT_CACHE, _PROSPECT_CACHE_META, _PROSPECT_CACHE_MTIME
+    global _PROSPECT_CACHE, _PROSPECT_CACHE_META, _PROSPECT_CACHE_MTIME, _FIELD_DATA
     if not os.path.exists(PROSPECT_CACHE_PATH):
         print("Prospect cache not found (run build_prospect_cache.py to create it).")
         return
     try:
-        mtime = os.path.getmtime(PROSPECT_CACHE_PATH)  # capture BEFORE reading
+        mtime = _prospect_sources_mtime()  # capture BEFORE reading
         with open(PROSPECT_CACHE_PATH) as f:
             data = json.load(f)
         # Atomic reference swaps — readers see either the old list or the new one
-        _PROSPECT_CACHE = data.get("prospects", [])
+        # Declarations go on here so every page and tool sees the same class.
+        _PROSPECT_CACHE = dv_board.apply_draft_status(
+            data.get("prospects", []), dv_board.load_status())
+        _FIELD_DATA = dv_field.load()
+        positions = dv_board.load_positions()
+        for p in _PROSPECT_CACHE:
+            p["position"] = dv_board.exact_position(p, positions)
+            p["jersey"] = p.get("jersey") or _FIELD_DATA["jersey"].get(str(p.get("espn_id")), "")
         _PROSPECT_CACHE_META = {
             "generated_at": data.get("generated_at"),
             "total":        data.get("total", len(_PROSPECT_CACHE)),
@@ -2416,6 +2438,10 @@ def load_prospect_cache() -> None:
         print(f"Failed to load prospect cache: {exc}")
 
 
+def _jersey_of(espn_id) -> str:
+    return _FIELD_DATA["jersey"].get(str(espn_id or ""), "")
+
+
 def _maybe_reload_prospect_cache() -> None:
     """Hot-reload the prospect cache if the JSON file changed on disk.
 
@@ -2424,7 +2450,7 @@ def _maybe_reload_prospect_cache() -> None:
     request is a cheap stat(2).
     """
     try:
-        mtime = os.path.getmtime(PROSPECT_CACHE_PATH)
+        mtime = _prospect_sources_mtime()
     except OSError:
         return
     if mtime == _PROSPECT_CACHE_MTIME:
@@ -2928,7 +2954,7 @@ def api_hs_prospects():
         "DB": {"CB", "S", "DB", "FS", "SS"},
         "LB": {"LB", "ILB", "OLB", "MLB"},
         "DL": {"DL", "DE", "DT", "EDGE", "NT"},
-        "OL": {"OL", "OT", "OG", "C"},
+        "OL": {"OL", "OT", "OG", "G", "C", "IOL"},
     }
 
     if pos_filter and pos_filter != "ALL":
@@ -3100,6 +3126,10 @@ def api_big_board():
             and _prospect_key(p).lower() not in on_board]
     rest.sort(key=lambda p: (_GRADE_ORDER.get(p.get("grade"), 9),
                              -(p.get("success_probability") or 0)))
+    # The mock draft needs a few hundred players, not all 7,000 of the class.
+    limit = _safe_int(request.args.get("rest"))
+    if limit is not None:
+        rest = rest[:max(0, limit)]
 
     return jsonify({
         "class":      cls,
@@ -3299,7 +3329,7 @@ def _cache_name_index() -> dict:
     """name(lower) → [board rows]. Predict-path lookups were O(12k) linear
     scans per request — under a parallel board rebuild that starved the dev
     server into timeouts (3,039 errored players on 2026-08-24)."""
-    key = (_PROSPECT_CACHE_META or {}).get("generated_at"), len(_PROSPECT_CACHE or [])
+    key = _PROSPECT_CACHE_MTIME, len(_PROSPECT_CACHE or [])
     if _NAME_INDEX["key"] == key and _NAME_INDEX["by_name"] is not None:
         return _NAME_INDEX["by_name"]
     by = {}
@@ -3368,7 +3398,7 @@ _POS_GROUP = {
     "CB": "DB", "S": "DB", "DB": "DB", "FS": "DB", "SS": "DB",
     "LB": "LB", "ILB": "LB", "OLB": "LB", "MLB": "LB",
     "DL": "DL", "DE": "DL", "DT": "DL", "EDGE": "DL",
-    "OL": "OL", "OT": "OL", "OG": "OL", "G": "OL", "C": "OL",
+    "OL": "OL", "OT": "OL", "OG": "OL", "G": "OL", "C": "OL", "IOL": "OL",
 }
 
 NAMED_HISTORICAL_COMPS = [
@@ -3631,6 +3661,86 @@ def api_edge():
     return _edge_json(dv_edge.edge_payload(_PROSPECT_CACHE, dry_run=False))
 
 
+@app.get("/api/board")
+def api_board():
+    """The draft board the home page draws: ?class=2027&limit=40.
+
+    Order is the model's, adjusted by Kalshi prices where a real quote exists
+    (dv_board.combined_board). While prices are loading or Kalshi is down the
+    order is the model's alone and market.state says so. Players on Jared's
+    own board are included past `limit` so the page can show his order too."""
+    _maybe_reload_prospect_cache()
+    _maybe_reload_big_boards()
+    status = dv_board.load_status()
+    try:
+        year = int(request.args.get("class") or status.get("draft_year") or _upcoming_draft_year())
+        limit = max(1, min(int(request.args.get("limit") or 40), 100))
+    except (TypeError, ValueError):
+        return jsonify({"error": "class and limit must be whole numbers"}), 400
+
+    quotes, market = dv_edge.top_n_quotes(_PROSPECT_CACHE, year)
+    entries, meta = dv_board.combined_board(
+        _PROSPECT_CACHE, quotes, dv_edge._topn_curves(), year, status)
+    own = {k: i + 1 for i, k in enumerate(_BIG_BOARDS.get(str(year)) or [])}
+
+    players = []
+    for e in entries:
+        p = e["row"]
+        jared = own.get(f"{p.get('name')}|{p.get('team')}")
+        if e["board_rank"] > limit and jared is None:
+            continue
+        lo, hi = p.get("pick_lo"), p.get("pick_hi")
+        players.append({
+            "board_rank": e["board_rank"], "model_rank": e["model_rank"], "jared_rank": jared,
+            "name": p.get("name"), "position": p.get("position"), "team": p.get("team"),
+            "class_year": p.get("class_year"), "espn_id": p.get("espn_id"),
+            "espn_team_id": p.get("espn_team_id"), "jersey": p.get("jersey") or "",
+            "slug": dv_edge._player_slug(p.get("name"), p.get("team")),
+            "success_probability": p.get("success_probability"), "grade": p.get("grade"),
+            "pick_lo": lo, "pick_hi": hi if hi is None or hi <= dv_board.LAST_PICK else None,
+            "may_go_undrafted": bool(hi and hi > dv_board.LAST_PICK),
+            "status": p.get("draft_status"), "market": e["market"],
+        })
+    g.edge_cache_control = dv_edge.cache_control_for(market)
+    return jsonify({
+        "class": year, "updated_at": (_PROSPECT_CACHE_META or {}).get("generated_at"),
+        "total": len(entries), "players": players, "market": {**market, **meta}})
+
+
+_FIELD_BODY = {"key": None, "body": None}
+_field_lock = threading.Lock()
+
+
+def _field_mtimes():
+    _maybe_reload_prospect_cache()
+    return (_PROSPECT_CACHE_MTIME,)
+
+
+@app.get("/api/field")
+@http_cached(_field_mtimes)
+def api_field():
+    """Every graded player in one compact body (see dv_field.payload). Kept
+    serialized until the board changes: it is large and the same for everyone."""
+    key = _field_mtimes()
+    with _field_lock:
+        if _FIELD_BODY["key"] != key:
+            _FIELD_BODY["body"] = json.dumps(dv_field.payload(_PROSPECT_CACHE, _FIELD_DATA),
+                                             separators=(",", ":"), ensure_ascii=False)
+            _FIELD_BODY["key"] = key
+        body = _FIELD_BODY["body"]
+    return app.response_class(body, mimetype="application/json")
+
+
+@app.get("/api/field/line")
+@http_cached(_field_mtimes)
+def api_field_line():
+    """One player's chance on each weekly board: ?espn_id=. line is "" when he
+    has moved less than 3 points all season."""
+    _maybe_reload_prospect_cache()
+    return jsonify({"dates": _FIELD_DATA["dates"],
+                    "line": _FIELD_DATA["lines"].get((request.args.get("espn_id") or "").strip(), "")})
+
+
 @app.route("/api/edge/ledger")
 def api_edge_ledger():
     return _edge_json(dv_edge.ledger_payload())
@@ -3665,6 +3775,7 @@ def api_edge_history():
 
 
 # ── Team Needs: depth charts + contract end years (read-only JSON) ───────────
+import dv_nfl
 import dv_team_needs
 
 
@@ -3723,6 +3834,18 @@ def api_draft_needs():
     payload = dv_team_needs.needs_payload()
     if payload is None:
         return jsonify({"error": "team needs not built yet"}), 503
+    resp = jsonify(payload)
+    resp.headers["Cache-Control"] = "public, max-age=600"
+    return resp
+
+
+@app.get("/api/mock-teams")
+def api_mock_teams():
+    """NFL colors, numbers in use and depth charts: what the mock draft needs
+    to put a pick in his new jersey and place him on the chart."""
+    payload = dv_nfl.mock_payload()
+    if payload is None:
+        return jsonify({"error": "NFL rosters not built yet"}), 503
     resp = jsonify(payload)
     resp.headers["Cache-Control"] = "public, max-age=600"
     return resp
@@ -4007,6 +4130,7 @@ def search_all():
                 "position":            p.get("position") or "",
                 "team":                team,
                 "espn_team_id":        p.get("espn_team_id") or "",
+                "jersey":              p.get("jersey") or "",
                 "grade":               p.get("grade"),
                 "success_probability": p.get("success_probability"),
                 "kind":                "college",
@@ -4331,11 +4455,13 @@ def predict():
             "requested_name":      player_name,
             "resolved_name":       str(player_data.get("name", player_name)),
             "espn_id":             espn_id or None,
+            "jersey":              _jersey_of(espn_id),
             "espn_team_id":        espn_team_id or None,
             "success":             success_label,
             "confidence":          confidence,
             "reasoning":           reasoning,
-            "predicted_position":  predicted_position,
+            "predicted_position":  dv_board.exact_position(
+                {"espn_id": espn_id, "position": predicted_position}, dv_board.load_positions()),
             "success_probability": success_probability,
             "model_confidence":    confidence,
             "model_used":          model_used,

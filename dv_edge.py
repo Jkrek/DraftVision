@@ -133,6 +133,7 @@ other training_data caches; the workflow commits the file.
 
 import argparse
 import bisect
+import functools
 import json
 import math
 import os
@@ -922,6 +923,7 @@ def sync_history_from(base_url: str, timeout: float = 60.0, tickers: list = None
 _NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
 
 
+@functools.lru_cache(maxsize=50_000)  # the whole board is normalized on every market match
 def _norm_name(name: str) -> str:
     """Accent-fold, lowercase, strip punctuation and Jr/III-style suffixes."""
     if not name:
@@ -2253,6 +2255,56 @@ def _record_from_ledger() -> dict:
     }
 
 
+BOARD_QUOTES_PATH = "training_data/board_quotes.json"
+BOARD_QUOTES_MAX_AGE_DAYS = 14
+
+
+def _board_quotes(prospects: list, markets: list) -> list:
+    """Every "picked in the top N" quote whose player match is certain."""
+    out = []
+    for r in _resolve_board(prospects, markets=markets)["rows"]:
+        q = r.get("question") or {}
+        if (q.get("kind") != "top_n" or q.get("n") is None or r.get("match_ambiguous")
+                or not r.get("matched_espn_id") or not r.get("draft_year")):
+            continue
+        out.append({"draft_year": int(r["draft_year"]), "espn_id": str(r["matched_espn_id"]),
+                    "player": r.get("matched_player"), "n": int(q["n"]),
+                    "bid": r.get("bid_cents"), "ask": r.get("ask_cents"), "url": r.get("url")})
+    return out
+
+
+def _saved_board_quotes(now: datetime = None) -> dict:
+    """The quotes the weekly job last saved, or {} when missing or too old."""
+    try:
+        with open(BOARD_QUOTES_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+        saved = datetime.fromisoformat(data["as_of"])
+        if ((now or datetime.now(timezone.utc)) - saved).days > BOARD_QUOTES_MAX_AGE_DAYS:
+            return {}
+        return data if isinstance(data.get("quotes"), list) else {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def top_n_quotes(prospects: list, draft_year: int):
+    """(quotes, {state, as_of, saved}) for one draft, for the board to use as
+    an input (dv_board.combined_board). Never blocks. Until the first pass
+    after a restart succeeds, the quotes the weekly job saved stand in, so the
+    order does not jump when the live prices arrive. The same goes for a pass
+    that came back without this draft. `saved` says which was used."""
+    markets = _get_markets_cached()
+    status = _discovery_status()
+    state = "error" if not markets and status["state"] == "error" else _board_state(markets, status)
+    mine = lambda quotes: [q for q in quotes if q.get("draft_year") == draft_year]
+    quotes, as_of, saved = mine(_board_quotes(prospects, markets or [])), status.get("fetched_at_utc"), False
+    if not quotes:  # nothing yet, or a pass that lost this series to a rate limit
+        data = _saved_board_quotes()
+        old = mine(data.get("quotes", []))
+        if old:
+            quotes, as_of, saved = old, data.get("as_of"), True
+    return quotes, {"state": state, "as_of": as_of, "saved": saved}
+
+
 def spotlight_payload(prospects: list, n: int = 3) -> dict:
     """GET /api/edge/spotlight?n= — the home band. Rows: model_prob != null
     AND ledger_eligible AND !match_ambiguous, |edge| desc, top n; headline =
@@ -2314,6 +2366,9 @@ def _cli(argv=None) -> int:
                     help="one discovery pass; freeze this week's disagreements into the "
                          "local ledger (one call per ticker) and capture price history. "
                          "The ONLY writer of the ledger — run by the weekly refresh job")
+    ap.add_argument("--save-quotes", action="store_true",
+                    help="one discovery pass; save the top-N quotes the draft board falls "
+                         f"back on after a restart ({BOARD_QUOTES_PATH})")
     ap.add_argument("--backfill-ledger", action="store_true",
                     help="fill identity/question/interval fields on existing ledger "
                          "entries from the current cache (idempotent; one discovery GET)")
@@ -2360,6 +2415,20 @@ def _cli(argv=None) -> int:
         print(f"ledger record: {payload['ledger_recorded']} new call(s) frozen in {LEDGER_PATH} "
               f"({s['eligible_over_threshold']} disagreement(s) on {s['modeled']} modeled "
               f"market(s), {s['markets']} listed); {points} history point(s) captured")
+    if args.save_quotes:
+        if not _peek_markets_cached():  # --record-ledger may have fetched them
+            _refresh_markets_once()
+        markets = _peek_markets_cached()
+        if not markets:
+            print(f"board quotes not saved: {_discovery_status().get('error') or 'no open markets'}")
+            return 2
+        quotes = _board_quotes(_load_prospects(), markets)
+        if not quotes:
+            print(f"board quotes not saved: no top-N quotes in this pass; {BOARD_QUOTES_PATH} left unchanged")
+            return 2
+        _write_json_atomic(BOARD_QUOTES_PATH, {
+            "as_of": _discovery_status()["fetched_at_utc"], "quotes": quotes})
+        print(f"board quotes: {len(quotes)} saved in {BOARD_QUOTES_PATH}")
     if args.sync_ledger:
         # Fly scales to zero; the first request can take ~20 s to wake the
         # machine, hence the generous timeout. A failed sync leaves the

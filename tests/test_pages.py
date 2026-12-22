@@ -33,7 +33,7 @@ def test_known_route_gets_its_own_title_and_description():
 def test_home_title_has_no_suffix_and_lists_the_board():
     doc, status = pg.render(INDEX, "", BOARD)
     assert status == 200
-    assert "<title>DraftVision — a machine-learned NFL draft board</title>" in doc
+    assert "<title>DraftVision — the 2027 NFL draft board</title>" in doc
     assert '<a href="/player/ada-quick-texas-longhorns">Ada Quick</a>' in doc
     assert '<link rel="canonical" href="https://draft.jkrek.com"/>' in doc
 

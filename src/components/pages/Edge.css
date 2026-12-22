@@ -16,7 +16,7 @@
 .fut-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0 32px 100px;
+  padding: 34px 32px 100px;
   box-sizing: border-box;
 }
 
@@ -40,91 +40,7 @@
 
 /* ── (1) Hero ── */
 
-.fut-hero {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  border-bottom: 1px solid var(--color-divider);
-}
-.fut-hero-media {
-  position: absolute;
-  inset: 0;
-  z-index: -3;
-}
-.fut-hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-  filter: saturate(1.1) contrast(1.04) brightness(0.96);
-}
-[data-theme="dark"] .fut-hero-media img {
-  filter: saturate(1.4) contrast(1.1) brightness(0.8);
-}
-.fut-hero-tint {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
-}
 /* scrim stack copied from .pp-hero-scrim-x / -y */
-.fut-hero-scrim-x {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    90deg,
-    var(--color-bg) 6%,
-    color-mix(in srgb, var(--color-bg) 90%, transparent) 44%,
-    color-mix(in srgb, var(--color-bg) 42%, transparent) 100%
-  );
-}
-.fut-hero-scrim-y {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, transparent 60%, var(--color-bg));
-}
-
-.fut-hero-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 120px 32px 72px;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(480px, 560px);
-  gap: 56px;
-  align-items: end;
-}
-
-.fut-hero-text { min-width: 0; }
-.fut-hero-text .eyebrow { margin-bottom: 18px; }
-
-.fut-title {
-  margin: 0 0 16px;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(34px, 4.6vw, 56px);
-  letter-spacing: -0.04em;
-  line-height: 1.02;
-  max-width: 12ch;
-}
-
-.fut-lede {
-  margin: 0 0 14px;
-  max-width: 560px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--color-neutral-300);
-}
-
-.fut-legal {
-  margin: 0;
-  max-width: 560px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--color-text-muted);
-}
 
 /* the headline gap card (hero-card grammar) */
 .fut-hero-card {
@@ -221,7 +137,7 @@
 .fut-scoreboard-top {
   position: relative;
   z-index: 2;
-  margin-top: -40px;
+  margin-top: 16px;
   box-shadow: var(--shadow-md);
 }
 .fut-scoreboard-inset {
@@ -639,8 +555,17 @@
   padding: 2px 8px;
   white-space: nowrap;
 }
-.fut-ugrid { grid-template-columns: 1fr; }
+.fut-ugrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--color-divider);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
 .fut-ucell {
+  background: var(--color-bg);
   display: grid;
   grid-template-columns: 24px 36px minmax(0, 1fr) auto auto;
   gap: 0 12px;
@@ -648,7 +573,6 @@
   padding: 12px 16px;
   cursor: default;
 }
-.fut-ucell:hover { transform: none; box-shadow: none; }
 .fut-urank { font-size: 12px; color: var(--color-text-faint); font-variant-numeric: tabular-nums; }
 .fut-uwho { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .fut-umeta { font-size: 12px; color: var(--color-text-faint); line-height: 1.35; }
@@ -807,11 +731,6 @@
 /* ── responsive ── */
 
 @media (max-width: 1100px) {
-  .fut-hero-inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 36px;
-    align-items: start;
-  }
   .fut-hero-card { max-width: 640px; }
 }
 
@@ -841,7 +760,6 @@
 }
 
 @media (max-width: 640px) {
-  .fut-hero-inner { padding: 96px 20px 64px; }
   .fut-inner { padding: 0 20px 72px; }
   .fut-hero-card { padding: 22px 20px; }
   .fut-head-nums {

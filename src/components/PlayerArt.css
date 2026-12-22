@@ -1,0 +1,5 @@
+.art { position: relative; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+/* the school's color, a step darker, so the jersey stands off it */
+.art[style]::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.42)); }
+.art > svg { position: relative; flex: none; height: 92%; max-width: 66%; margin: 0; align-self: center; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
+.art-face { position: relative; width: 48%; margin-left: -16%; }

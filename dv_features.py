@@ -84,7 +84,7 @@ DRAFT_GRADE_LABELS = ["Top 50 Pick", "Day 2 Pick", "Late Round Pick", "Undrafted
 _DB_POSITIONS = {"CB", "S", "DB", "FS", "SS"}
 _LB_POSITIONS = {"LB", "ILB", "OLB", "MLB"}
 _DL_POSITIONS = {"DL", "DE", "DT", "NT", "EDGE"}
-_OL_POSITIONS = {"OL", "OT", "OG", "G", "C", "LS"}
+_OL_POSITIONS = {"OL", "OT", "OG", "G", "C", "IOL", "LS"}
 _KNOWN_POSITIONS = {"QB", "RB", "WR", "TE"} | _DB_POSITIONS | _LB_POSITIONS | _DL_POSITIONS | _OL_POSITIONS
 
 
@@ -113,7 +113,7 @@ _PRODUCTION_GROUP_BY_POS = {
     "RB": "RB",
     "WR": "WR",
     "TE": "TE",
-    "OL": "OL", "OT": "OL", "OG": "OL", "G": "OL", "C": "OL", "LS": "OL",
+    "OL": "OL", "OT": "OL", "OG": "OL", "G": "OL", "C": "OL", "IOL": "OL", "LS": "OL",
     "DL": "DL", "DE": "DL", "DT": "DL", "NT": "DL", "EDGE": "DL",
     "LB": "LB", "ILB": "LB", "OLB": "LB", "MLB": "LB",
     "DB": "DB", "CB": "DB", "S": "DB", "FS": "DB", "SS": "DB",
@@ -159,7 +159,7 @@ def _raw_production_to_percentile(group: str, raw: float) -> Optional[float]:
 # OL carry no counting-stat composite (NaN).
 _COMPOSITE_GROUP_BY_POS = {
     "QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE",
-    "OT": "OL", "OG": "OL", "C": "OL", "OL": "OL", "G": "OL", "LS": "OL",
+    "OT": "OL", "OG": "OL", "C": "OL", "OL": "OL", "G": "OL", "IOL": "OL", "LS": "OL",
     "DE": "DL", "DT": "DL", "DL": "DL", "NT": "DL", "EDGE": "DL",
     "LB": "LB", "ILB": "LB", "OLB": "LB", "MLB": "LB",
     "CB": "DB", "S": "DB", "DB": "DB", "FS": "DB", "SS": "DB",

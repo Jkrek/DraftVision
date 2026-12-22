@@ -3,6 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import GapBar, { gapWord } from '../GapBar';
 import InfoTip from '../InfoTip';
 import { getEdge, getLedger, playerSlug } from '../../lib/edgeData';
+import PageHero, { Cutout } from '../PageHero';
+import PlayerPhoto from '../PlayerPhoto';
+import { hasPhoto } from '../../lib/media';
 import './Edge.css';
 
 // Futures — "The Gap". Read-only board lining up Kalshi's public 2027 draft
@@ -23,7 +26,6 @@ import './Edge.css';
 // event_scale, by_kind, resolution…) are optional: everything below derives
 // a fallback from the fields that have always been there.
 
-const HERO_IMG = process.env.PUBLIC_URL + '/images/CFB Content/cfbstars2.jpeg';
 const THRESHOLD = 10;
 const WARMING_POLL_MS = 4000;
 const WARMING_MAX_POLLS = 10;
@@ -458,9 +460,9 @@ function UnpricedGrid({ title, rows, reason }) {
       {rows.length === 0 ? (
         <p className="fut-muted">Nothing on this book right now.</p>
       ) : (
-        <div className="board-grid fut-ugrid">
+        <div className="fut-ugrid">
           {shown.map((r, i) => (
-            <div className="board-cell fut-ucell" key={r.ticker}>
+            <div className="fut-ucell" key={r.ticker}>
               <span className="fut-urank">{String(i + 1).padStart(2, '0')}</span>
               <Headshot espnId={r.matched_espn_id} teamId={r.matched_espn_team_id} size={36} />
               <span className="fut-uwho">
@@ -791,6 +793,20 @@ export default function Edge() {
     return top || modeled.find((r) => r.ledger_eligible && !r.match_ambiguous) || null;
   }, [summary, modeled]);
 
+  // Up to two of the biggest gaps whose player we have a photo of.
+  const faces = useMemo(() => {
+    const out = [];
+    modeled.forEach((r) => {
+      const id = r.matched_espn_id;
+      if (out.length === 2 || !hasPhoto(id) || r.match_ambiguous || out.some((f) => f.id === id)) return;
+      out.push({
+        id, name: r.matched_player, slug: r.slug,
+        line: `Traders ${Math.round(r.yes_price_cents)}%, model ${Math.round(r.model_prob)}%`,
+      });
+    });
+    return out.length ? out : [{ id: '4870906' }, { id: '5219834' }];
+  }, [modeled]);
+
   // One list per seg option; the '(N)' beside each label is that list's
   // length, so the count is always exactly what the board can show.
   const segLists = useMemo(() => {
@@ -876,38 +892,30 @@ export default function Edge() {
 
   return (
     <div className="fut-page">
-      {/* ── (1) Hero ── */}
-      <header className="fut-hero">
-        <div className="fut-hero-media" aria-hidden="true">
-          <img src={HERO_IMG} alt="" />
-        </div>
-        <div className="fut-hero-tint" aria-hidden="true" />
-        <div className="fut-hero-scrim-x" aria-hidden="true" />
-        <div className="fut-hero-scrim-y" aria-hidden="true" />
-        <div className="fut-hero-inner">
-          <div className="fut-hero-text">
-            <p className="eyebrow">Model vs. Market · {draftYear} NFL Draft</p>
-            <h1 className="fut-title">Where the model and the market disagree</h1>
-            <p className="fut-lede">
-              Kalshi prices the {draftYear} draft in public. The model prices it too. This page lines the two up — read-only, no positions, disagreements recorded on paper and scored on draft night.
-            </p>
-            <p className="fut-legal">
-              Not investment advice. Prediction markets are restricted to adults 18+. Source links open kalshi.com.
-            </p>
-          </div>
-          <HeadlineCard
-            row={headline}
-            seasonal={seasonal}
-            warming={loading}
-            errored={errored}
-            listedOnly={listedOnly}
-            marketCount={rows.length}
-            recordCells={recordCells}
-          />
-        </div>
-      </header>
+      {/* ── (1) The two players traders and the model see most differently ── */}
+      <PageHero
+        title="The model against the market"
+        lede={`What Kalshi traders are paying for the ${draftYear} draft next to what the model says. Every gap is written down now and scored on draft night.`}
+        cutouts={faces.map((r) => (
+          <Cutout key={r.id}>
+            <PlayerPhoto id={r.id} name="" className="ph-photo-one" />
+            {r.slug && <Link className="ph-tag" to={`/player/${r.slug}`}><b>{r.name}</b>{r.line}</Link>}
+          </Cutout>
+        ))}
+      >
+        <p className="ph-note">Not investment advice. Prediction markets are for adults 18 and over.</p>
+      </PageHero>
 
       <div className="fut-inner">
+        <HeadlineCard
+          row={headline}
+          seasonal={seasonal}
+          warming={loading}
+          errored={errored}
+          listedOnly={listedOnly}
+          marketCount={rows.length}
+          recordCells={recordCells}
+        />
         <Scoreboard
           className="fut-scoreboard-top"
           cells={topCells}

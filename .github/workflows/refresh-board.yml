@@ -134,7 +134,7 @@ jobs:
       - name: Record Kalshi paper ledger
         continue-on-error: true
         run: |
-          python dv_edge.py --record-ledger
+          python dv_edge.py --record-ledger --save-quotes
           python dv_edge.py --score-ledger
           python dv_edge.py --sync-history https://draft.jkrek.com
 
@@ -148,6 +148,7 @@ jobs:
           pip install "pyarrow==17.0.0"
           python dv_draft_order.py
           python dv_team_needs.py
+          python dv_nfl.py
 
       - name: Stop prediction server
         if: always()
@@ -168,9 +169,12 @@ jobs:
                   training_data/enrichment.json \
                   training_data/edge_ledger.json \
                   training_data/edge_history.json \
+                  training_data/board_quotes.json \
+                  training_data/field.json \
                   training_data/draft_order.json \
                   training_data/pick_trades.json \
                   training_data/team_needs.json \
+                  training_data/nfl_teams.json \
                   content/recaps
           if git diff --cached --quiet; then
             echo "Board unchanged — nothing to commit."

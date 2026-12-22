@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { isAuth0Enabled } from '../../auth/config';
+import { photoFor } from '../../lib/media';
 import './SignUp.css';
 
 export default function SignUp() {
@@ -45,6 +46,7 @@ export default function SignUp() {
 
   return (
     <div className="signup-page">
+      <div className="signup-photo"><img src={photoFor('5079689')} alt="Colin Simmons of Texas" /></div>
       <div className="signup-panel">
         {signedIn && !submitted ? (
           <div className="signup-success">
@@ -67,7 +69,6 @@ export default function SignUp() {
           </div>
         ) : (
           <>
-            <div className="signup-eyebrow">Early access</div>
             <h1>Join DraftVision</h1>
             <p className="signup-sub">Get early access to new features and prospect insights.</p>
 

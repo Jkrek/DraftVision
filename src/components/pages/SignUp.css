@@ -99,3 +99,15 @@
 [data-theme="dark"] .signup-error { color: var(--color-accent-400); }
 
 .signup-alt { margin-top: 10px; }
+
+/* ── Photo side ── */
+.signup-page { gap: 56px; padding: 56px 40px 0; align-items: flex-start; }
+.signup-panel { margin-bottom: 40px; }
+.signup-photo { flex: 0 1 620px; height: 590px; margin-bottom: 40px; display: flex; align-items: flex-end; border-bottom: 8px solid var(--chalk); background: var(--zone); border-top: 3px solid var(--chalk); overflow: hidden; }
+.signup-photo img { width: 100%; height: 94%; object-fit: contain; object-position: center bottom; }
+@media (max-width: 860px) {
+  .signup-page { flex-direction: column; justify-content: flex-start; gap: 0; padding: 0; }
+  .signup-photo { flex: none; align-self: stretch; justify-content: center; height: 230px; margin: 0; }
+  .signup-photo img { height: 96%; }
+  .signup-panel { align-self: center; border: 0; background: none; }
+}

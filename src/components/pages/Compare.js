@@ -3,6 +3,8 @@ import React, {
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
+import PlayerArt from '../PlayerArt';
+import { teamLook } from '../../lib/jersey';
 import './Compare.css';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -46,6 +48,12 @@ async function resolveSlug(slug) {
   }
   return null;
 }
+
+// The two quarterbacks people argue about; one press runs the comparison.
+const MATCHUP = [
+  { name: 'Arch Manning', espn_id: '4870906', espn_team_id: '251', jersey: '16', team: 'Texas Longhorns', slug: 'arch-manning-texas-longhorns' },
+  { name: 'Drew Mestemaker', espn_id: '5219834', espn_team_id: '197', jersey: '17', team: 'Oklahoma State Cowboys', slug: 'drew-mestemaker-oklahoma-state-cowboys' },
+];
 
 const emptySlot = () => ({
   query: '',
@@ -131,6 +139,14 @@ export default function Compare() {
       setHydrating(false);
     })();
   }, [searchParams, pickPlayer]);
+
+  const runMatchup = async () => {
+    setHydrating(true);
+    const found = await Promise.all(MATCHUP.map((p) => resolveSlug(p.slug)));
+    if (found[0]) pickPlayer('a', found[0]);
+    if (found[1]) pickPlayer('b', found[1]);
+    setHydrating(false);
+  };
 
   // ── keep the URL in sync with the current selection ──────────
   useEffect(() => {
@@ -452,21 +468,24 @@ export default function Compare() {
   // ── render ────────────────────────────────────────────────────
   return (
     <div className="cmp-page">
-      {/* Cinematic photo header — house hero pattern */}
-      <header className="cmp-hero">
-        <div className="cmp-hero-media" aria-hidden="true">
-          <img src={`${process.env.PUBLIC_URL}/images/CFB Content/action-1.jpg`} alt="" />
+      <header className="faceoff">
+        <div className="faceoff-words">
+          <h1>{bothPicked ? `${slots.a.player.name} or ${slots.b.player.name}?` : 'Compare two players'}</h1>
+          {!bothPicked && <p>Put two college players side by side: the odds, the likely pick, and why.</p>}
+          {!slots.a.player && !slots.b.player && !hydrating && (
+            <button type="button" className="btn-primary" onClick={runMatchup}>Compare Manning and Mestemaker</button>
+          )}
         </div>
-        <div className="cmp-hero-scrim-x" aria-hidden="true" />
-        <div className="cmp-hero-scrim-y" aria-hidden="true" />
-        <div className="cmp-hero-inner">
-          <div className="eyebrow">Head to head</div>
-          <h1 className="cmp-title">Compare</h1>
-          <p className="cmp-lede">
-            Pick two college prospects and the ensemble scores them side by side —
-            probability, projection, factor attributions and historical comps.
-          </p>
-        </div>
+        {[slots.a.player || MATCHUP[0], slots.b.player || MATCHUP[1]].map((p, i) => {
+          const look = teamLook(p.espn_team_id, p.team);
+          return (
+            <div key={`${i}-${p.name}`} className="faceoff-side" style={{ background: `#${look.main}`, color: `#${look.text}` }}>
+              <PlayerArt player={p} plain className="faceoff-art" />
+              <b>{p.name}</b>
+              <span>{look.school}</span>
+            </div>
+          );
+        })}
       </header>
       <div className="cmp-shell">
 

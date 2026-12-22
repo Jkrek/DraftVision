@@ -60,7 +60,7 @@ const POS_GROUP_MAP = {
   DB: ['CB', 'S', 'DB', 'FS', 'SS'],
   LB: ['LB', 'ILB', 'OLB', 'MLB'],
   DL: ['DL', 'DE', 'DT', 'EDGE', 'NT'],
-  OL: ['OL', 'OT', 'OG', 'C', 'LS'],
+  OL: ['OL', 'OT', 'OG', 'G', 'C', 'IOL', 'LS'],
 };
 
 export const POS_TABS = ['ALL', 'QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB'];
@@ -398,17 +398,29 @@ export function advanceCpu(sim) {
   return commitPick(sim, idx);
 }
 
-/* The pick the model would make for the team on the clock: the same score
-   the CPU uses, without the randomness. Returns { index, player, fit } or
-   null. Shown to the user as a suggestion, never made for them. */
-export function suggestPick(sim) {
-  if (isDone(sim) || !sim.pool.length) return null;
+/* The model's `n` best picks for the team on the clock, best first, each
+   { index, player, fit } with `index` into the current pool. */
+export function topPicks(sim, n = 5) {
+  if (isDone(sim)) return [];
   const team = currentTeam(sim);
   const left = teamNeeds(sim, team);
-  const index = cpuSelect(sim.pool, sim.posCounts[team], currentPickNumber(sim), null,
-    (p) => playerFit(sim, team, p, left).need, tuning(sim.settings));
-  const player = sim.pool[index];
-  return { index, player, fit: playerFit(sim, team, player, left) };
+  const rest = sim.pool.slice(0, 60).map((player, index) => ({ ...player, index }));
+  const out = [];
+  while (out.length < n && rest.length) {
+    const at = cpuSelect(rest, sim.posCounts[team], currentPickNumber(sim), null,
+      (p) => playerFit(sim, team, p, left).need, tuning(sim.settings));
+    const { index } = rest.splice(at, 1)[0];
+    const player = sim.pool[index];
+    out.push({ index, player, fit: playerFit(sim, team, player, left) });
+  }
+  return out;
+}
+
+/* Run the other teams' picks until the user is up (or the draft ends). */
+export function skipToUser(sim) {
+  let s = sim;
+  while (!isDone(s) && !isUserOnClock(s)) s = advanceCpu(s);
+  return s;
 }
 
 /* The picks a team still has to make, in order. */

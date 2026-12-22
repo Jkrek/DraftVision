@@ -86,7 +86,10 @@ MOVER_MIN_GAMES     = 2
 MOVER_DATA_SOURCE   = "espn_live"
 
 ESPN_CFB_TEAMS_URL      = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams"
-ESPN_CFB_TEAM_ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster"
+# limit is required: without it ESPN returns the first 100 players and says
+# nothing about the rest. That kept Dylan Stewart (South Carolina), David Stone
+# (Oklahoma) and Whit Weeks (LSU) off every board built before 2026-12-22.
+ESPN_CFB_TEAM_ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster?limit=500"
 
 GRADE_ORDER = {"A+": 0, "A": 1, "A-": 2, "B+": 3, "B": 4, "B-": 5, "C+": 6, "C": 7, "C-": 8, "D": 9}
 
@@ -188,6 +191,7 @@ def fetch_roster(team_id, team_name):
             "name":       name,
             "position":   position,
             "espn_id":    str(athlete.get("id") or "").strip(),
+            "jersey":     str(athlete.get("jersey") or "").strip(),
             "team":       team_name,
             "team_id":    str(team_id).strip(),
             "class_year": class_abbr,
@@ -238,6 +242,7 @@ def call_predict(player, api_url, timeout=15):
             # Player's own ESPN athlete id — passed to /predict to unlock
             # verified stats (espn_live) without a name+team lookup.
             "espn_id":            player.get("espn_id") or "",
+            "jersey":             player.get("jersey") or "",
             # ESPN NCAA team id -> logo at a.espncdn.com/i/teamlogos/ncaa/500/{id}.png
             "espn_team_id":       player.get("team_id") or "",
             "class_year":         player.get("class_year") or "",
