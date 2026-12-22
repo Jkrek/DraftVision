@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { anonFetch } from '../../lib/api';
 import InfoTip from '../InfoTip';
+import PageHero, { Cutout } from '../PageHero';
+import { FEATURED_RECRUITS, recruitPhoto } from '../../lib/media';
 import './HSProspects.css';
 
 const POSITION_TABS = ['ALL', 'QB', 'RB', 'WR', 'TE', 'DB', 'LB', 'DL', 'OL'];
@@ -118,27 +120,28 @@ export default function HSProspects() {
   return (
     <div className="hsp-page">
 
-      {/* Cinematic photo header — house lb-hero pattern */}
-      <header className="hsp-hero">
-        <div className="hsp-hero-media" aria-hidden="true">
-          <img src={process.env.PUBLIC_URL + '/images/CFB Content/ahmad-hardy.webp'} alt="" />
-        </div>
-        <div className="hsp-hero-scrim-x" aria-hidden="true" />
-        <div className="hsp-hero-scrim-y" aria-hidden="true" />
-        <div className="hsp-hero-inner">
-          <div className="hsp-heading">
-            <div className="hsp-eyebrow">High school pipeline</div>
-            <h1 className="hsp-title">HS Prospects</h1>
-          </div>
-          <div className="hsp-count">
-            {loading
-              ? 'Loading…'
-              : meta
-                ? `${(meta.total || prospects.length).toLocaleString()} prospects${meta.generated_at ? ` · updated ${new Date(meta.generated_at).toLocaleDateString()}` : ''}`
-                : `${prospects.length.toLocaleString()} prospects`}
-          </div>
-        </div>
-      </header>
+      <PageHero
+        title="Recruits"
+        lede="High school classes in order, with where each player has committed."
+        cutouts={FEATURED_RECRUITS.map((name) => {
+          const p = prospects.find((r) => r.name === name);
+          return (
+            <Cutout key={name} src={recruitPhoto(name)} alt={name}>
+              <img src={recruitPhoto(name)} alt="" />
+              <button type="button" className="ph-tag" onClick={() => { setSearch(name); setPage(0); }}>
+                <b>{name}</b>
+                {p ? [p.position, p.committed_to].filter(Boolean).join(', ') : 'Find him'}
+              </button>
+            </Cutout>
+          );
+        })}
+      >
+        <p className="ph-note">
+          {loading
+            ? 'Loading…'
+            : `${((meta && meta.total) || prospects.length).toLocaleString()} players${meta && meta.generated_at ? `, updated ${new Date(meta.generated_at).toLocaleDateString()}` : ''}`}
+        </p>
+      </PageHero>
 
       <div className="hsp-inner">
 

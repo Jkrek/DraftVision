@@ -5,6 +5,9 @@ import { anonFetch } from '../../lib/api';
 import InfoTip from '../InfoTip';
 import MarketPanel, { playerRows, gapOf, isPriced, fmtGap } from '../MarketPanel';
 import { getPlayerMarkets } from '../../lib/edgeData';
+import PageHero, { Cutout } from '../PageHero';
+import PlayerPhoto from '../PlayerPhoto';
+import { actionFor } from '../../lib/media';
 import './PlayerPage.css';
 
 // ── Shared slug helper ───────────────────────────────────────────────────
@@ -257,73 +260,54 @@ export default function PlayerPage() {
   const sp = player.success_probability;
   const tier = gradeTier(player.grade);
   const cls = shortClass(player.draft_class);
+  const action = actionFor(player.espn_id);
   const isEst = player.data_source && player.data_source !== 'espn_live';
 
   return (
     <div className="pp-page">
 
-      {/* ── Cinematic header ── */}
-      <header className="pp-hero">
-        {player.espn_team_id && (
-          <div className="pp-hero-logo-bg" aria-hidden="true">
-            <img
-              src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${player.espn_team_id}.png`}
-              alt=""
-              onError={(e) => { e.target.style.display = 'none'; }}
+      <PageHero
+        size="tall"
+        title={player.name}
+        cutouts={(
+          <Cutout>
+            <PlayerPhoto
+              id={player.espn_id}
+              name={player.name}
+              className="ph-photo-one"
+              fallback={player.espn_team_id ? (
+                <img
+                  className="pp-hero-logo"
+                  src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${player.espn_team_id}.png`}
+                  alt={`${player.team || ''} logo`}
+                />
+              ) : null}
             />
-          </div>
+          </Cutout>
         )}
-        <div className="pp-hero-scrim-x" aria-hidden="true" />
-        <div className="pp-hero-scrim-y" aria-hidden="true" />
-        <div className="pp-hero-inner">
-          {/* ESPN headshot when published; the team logo is the fallback
-              (and stays as the underline mark either way) */}
-          {player.espn_id && (
-            <img
-              className="pp-hero-headshot"
-              src={`https://a.espncdn.com/i/headshots/college-football/players/full/${player.espn_id}.png`}
-              alt=""
-              loading="lazy"
-              onError={(e) => { e.target.style.display = 'none'; }}
-            />
-          )}
-          {player.espn_team_id && (
-            <img
-              className="pp-hero-logo"
-              src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${player.espn_team_id}.png`}
-              alt={`${player.team || ''} logo`}
-              onError={(e) => { e.target.style.display = 'none'; }}
-            />
-          )}
-          <div className="pp-hero-text">
-            <div className="pp-eyebrow">Player profile</div>
-            <h1 className="pp-name">
-              {player.name}
-              {isEst && (
-                <span className="pp-est" title="No verified season stats — profile is estimated">EST</span>
-              )}
-            </h1>
-            <div className="pp-meta">
-              <span className="pp-meta-pos">{(player.position || '?').toUpperCase()}</span>
+      >
+        <div className="pp-meta">
+          <span className="pp-meta-pos">{(player.position || '?').toUpperCase()}</span>
+          <span className="pp-meta-sep" aria-hidden="true">·</span>
+          <span>{player.team || 'Unknown school'}</span>
+          {player.class_year && (
+            <>
               <span className="pp-meta-sep" aria-hidden="true">·</span>
-              <span>{player.team || 'Unknown school'}</span>
-              {player.class_year && (
-                <>
-                  <span className="pp-meta-sep" aria-hidden="true">·</span>
-                  <span>{player.class_year}</span>
-                </>
-              )}
-              {cls && <span className="pp-class-chip">{cls} draft class</span>}
-              {boardRank != null && cls && (
-                <span className="pp-board-chip">№{boardRank} on the {cls} Board</span>
-              )}
-              {marketChip && (
-                <Link className="pp-board-chip pp-market-chip" to="/futures">{marketChip}</Link>
-              )}
-            </div>
-          </div>
+              <span>{player.class_year}</span>
+            </>
+          )}
+          {isEst && (
+            <span className="pp-est" title="No verified season stats — profile is estimated">EST</span>
+          )}
+          {cls && <span className="pp-class-chip">{cls} draft class</span>}
+          {boardRank != null && cls && (
+            <span className="pp-board-chip">№{boardRank} on the {cls} Board</span>
+          )}
+          {marketChip && (
+            <Link className="pp-board-chip pp-market-chip" to="/futures">{marketChip}</Link>
+          )}
         </div>
-      </header>
+      </PageHero>
 
       <div className="pp-main">
 
@@ -382,6 +366,7 @@ export default function PlayerPage() {
         {/* ── Stat bars ── */}
         <section className="pp-section">
           <h2 className="pp-section-title">Profile</h2>
+          <div className="pp-profile">
           <div className="pp-stats">
             {statBars.map((s) => (
               <div className="pp-stat" key={s.label}>
@@ -398,6 +383,10 @@ export default function PlayerPage() {
                 )}
               </div>
             ))}
+          </div>
+          {action && (
+            <img className="pp-action" src={action.src} alt={`${player.name} in a game`} style={{ objectPosition: action.focus }} loading="lazy" />
+          )}
           </div>
         </section>
 

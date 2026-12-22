@@ -1,6 +1,9 @@
 import {
-  hasPhoto, inBands, marketText, photoFor, positionGroup, rangeText, schoolName, splitName, statusText,
+  inBands, marketText, positionGroup, rangeText, schoolName, splitName, statusText,
 } from './board';
+import {
+  actionFor, hasPhoto, idForSlug, photoFor, recruitPhoto,
+} from './media';
 import { NAV_PAGES, sectionFor } from './nav';
 
 test('school names drop the nickname, one word or two', () => {
@@ -49,6 +52,12 @@ test('photos: ours when we have one, ESPN otherwise', () => {
   expect(photoFor('5079629')).toMatch(/images\/players\/5079629\.webp$/);
   expect(photoFor('1')).toMatch(/espncdn/);
   expect(photoFor(null)).toBeNull();
+  expect(actionFor('5117455').src).toMatch(/action\/5117455\.webp$/);
+  expect(hasPhoto('5117455')).toBe(false);
+  expect(actionFor('1')).toBeNull();
+  expect(hasPhoto(idForSlug('arch-manning-texas-longhorns'))).toBe(true);
+  expect(idForSlug('nobody')).toBeNull();
+  expect(recruitPhoto('Kemon Spell')).toMatch(/recruits/);
   expect(positionGroup('EDGE')).toBe('DL');
 });
 

@@ -7,25 +7,19 @@ replaced before the site is promoted more widely.
 
 | File | Used on | Source | Licence / permission |
 |---|---|---|---|
-| `public/images/players/5079629.webp` | Home, Leonard Moore, background removed | Supplied by Jared, original source not recorded | |
-| `public/images/players/5079689.webp` | Home, Colin Simmons, background removed | Supplied by Jared, original source not recorded | |
-| `public/images/players/4870906.webp` | Home, Arch Manning, background removed | Supplied by Jared, original source not recorded | |
-| `public/images/players/5219834.webp` | Home, Drew Mestemaker, background removed | Supplied by Jared, original source not recorded | |
-| `public/images/players/5141684.webp` | Home, Austin Simmons, background removed | Supplied by Jared, original source not recorded | |
-| `public/images/players/5197065.webp` | Home, Ahmad Hardy, background removed | Supplied by Jared, original source not recorded | |
-| `public/images/CFB Content/action-1.jpg` | Compare | | |
-| `public/images/CFB Content/malachi-toney.webp` | Big Board | | |
-| `public/images/CFB Content/ahmad-hardy.webp` | HS Prospects | | |
-| `public/images/CFB Content/lamar.png` | Mock Draft | | |
-| `public/images/CFB Content/cfbstars2.jpeg` | Futures | | |
-| `public/images/CFB Content/zion.webp` | Model Board | | |
-| `public/images/CFB Content/img-0.jpeg`, `img-2.jpeg` | Predict report | | |
+| `public/images/players/*.webp` | Cutouts: home, player pages, College stars, Compare, Predict, sign-up, 404 | Background removed from the photos below | |
+| `public/images/action/` 5079629, 4870906, 5079689, 5219834, 5141684, 5146735, 5141629, 5177084, 5117455, kemon-spell | Page headers, player pages, home tiles | Supplied by Jared 2026-12-22, original source not recorded | |
+| `public/images/action/` 5079720, 5197065, 4870921, 5079709, 5159175, 5158949, ohio-state | Page headers, player pages | Copies of files already in `public/images/` | |
+| `public/images/recruits/*.webp` | Recruits header | Supplied by Jared 2026-12-22, original source not recorded | |
+
+Files are named by ESPN player id; `src/lib/media.js` says who is who. The
+originals under `public/images/CFB Content/` are no longer shown directly.
 
 Loaded from other sites at view time, not stored here:
 
 | What | From | Note |
 |---|---|---|
-| Player headshots | `a.espncdn.com/i/headshots/college-football/players/full/<id>.png` | Hot-linked from ESPN's CDN |
+| Player headshots | `a.espncdn.com/i/headshots/college-football/players/full/<id>.png` | Hot-linked from ESPN's CDN. The Past drafts page uses an NFL one for Jalen Hurts |
 | College and NFL team logos | `a.espncdn.com/i/teamlogos/...` | Hot-linked; team marks are trademarks of their schools and clubs |
 
 The footer already states that DraftVision is not affiliated with the NFL,

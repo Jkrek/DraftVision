@@ -1,7 +1,7 @@
 /* DraftVision — design tokens and component classes. Retune the look here.
 
-   THE FIELD. One theme for the whole site: turf green, painted chalk lines,
-   and brand red for the end zone. Red is a place on the field, not a general
+   THE FIELD AT NIGHT. One theme for the whole site: charcoal turf, painted
+   chalk lines, and brand red for the end zone, the red and black of the logo. Red is a place on the field, not a general
    accent: it fills the end zone on the board and underlines the current menu
    item. Links, buttons and active states are chalk.
 
@@ -12,22 +12,22 @@
 :root {
   color-scheme: dark;
 
-  --turf: #153022;
-  --turf-stripe: #1B3B2A;
-  --panel: #0B1A12;          /* cards and controls */
-  --head: #08120D;           /* header, footer */
-  --chalk: #F3F6F1;
+  --turf: #17191D;
+  --turf-stripe: #1E2126;
+  --panel: #0C0D10;          /* cards and controls */
+  --head: #08090B;           /* header, footer */
+  --chalk: #F4F4F2;
   --ink: #17191E;            /* text on white */
   --zone: repeating-linear-gradient(135deg, #AE1015 0 30px, #A30E13 30px 60px);
   --brand-red: #E0262D;      /* the nav underline */
-  --edge: #637A6D;           /* control outlines, 3:1 on the turf */
+  --edge: #6F757F;           /* control outlines, 3:1 on the turf */
 
   --color-bg: var(--turf);
-  --color-surface: #0F2419;
+  --color-surface: #101216;
   --color-text: var(--chalk);
   --color-accent: var(--chalk);
   --color-accent-2: #FF8D90;
-  --color-divider: #335443;
+  --color-divider: #363B43;
 
   /* Meaning: rising, falling, top grade. Used on small marks and figures. */
   --color-up: #7FD6A2;
@@ -37,28 +37,28 @@
   --color-down-soft: color-mix(in srgb, var(--color-down) 16%, transparent);
   --color-gold-soft: color-mix(in srgb, var(--color-gold) 18%, transparent);
 
-  --color-neutral-100: #F3F6F1;
-  --color-neutral-200: #E1E8E2;
-  --color-neutral-300: #C8D4CC;
-  --color-neutral-400: #AFC0B5;
-  --color-neutral-500: #8FA398;
-  --color-neutral-600: #788E82;
-  --color-neutral-700: #4B6A5A;
-  --color-neutral-800: #335443;
-  --color-neutral-900: #1B3B2A;
+  --color-neutral-100: #F4F4F2;
+  --color-neutral-200: #E2E4E7;
+  --color-neutral-300: #CBCFD5;
+  --color-neutral-400: #B3B8C0;
+  --color-neutral-500: #959BA5;
+  --color-neutral-600: #7D848F;
+  --color-neutral-700: #525963;
+  --color-neutral-800: #363B43;
+  --color-neutral-900: #1E2126;
 
-  --color-text-muted: #AFC0B5;  /* 7.6:1 on the turf */
-  --color-text-faint: #A3B5A9;  /* 6.7:1 on the turf */
+  --color-text-muted: #B3B8C0;  /* 8.8:1 on the turf */
+  --color-text-faint: #A6ACB5;  /* 7.7:1 on the turf */
 
   --color-accent-100: #FFFFFF;
-  --color-accent-200: #F3F6F1;
-  --color-accent-300: #F3F6F1;
-  --color-accent-400: #D5DFD8;
-  --color-accent-500: #AFC0B5;
-  --color-accent-600: #8FA398;
-  --color-accent-700: #637A6D;
-  --color-accent-800: #335443;
-  --color-accent-900: #1F4330;
+  --color-accent-200: #F4F4F2;
+  --color-accent-300: #F4F4F2;
+  --color-accent-400: #D8DBDF;
+  --color-accent-500: #B3B8C0;
+  --color-accent-600: #959BA5;
+  --color-accent-700: #6F757F;
+  --color-accent-800: #363B43;
+  --color-accent-900: #262A30;
 
   --color-accent-2-100: #FFE9E9;
   --color-accent-2-200: #FFD2D3;
@@ -70,9 +70,9 @@
   --color-accent-2-800: #6B2024;
   --color-accent-2-900: #451A1C;
 
-  --color-section: #0B1A12;
-  --color-section-glow: #0B1A12;
-  --color-section-ghost: #335443;
+  --color-section: #0C0D10;
+  --color-section-glow: #0C0D10;
+  --color-section-ghost: #363B43;
 
   --font-heading: "Archivo", system-ui, sans-serif;
   --font-heading-weight: 750;
@@ -90,11 +90,11 @@
   --radius-lg: 6px;
 
   /* Keeps dark team marks readable on the turf. */
-  --halo-logo: drop-shadow(0 0 1px rgba(243, 246, 241, 0.45));
+  --halo-logo: drop-shadow(0 0 1px rgba(244, 244, 242, 0.45));
 
-  --shadow-sm: 0 0 0 1px #335443;
-  --shadow-md: 0 0 0 1px #335443, 0 6px 18px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 0 0 1px #4B6A5A, 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 0 0 1px #363B43;
+  --shadow-md: 0 0 0 1px #363B43, 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 0 0 1px #525963, 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 body {
@@ -108,7 +108,7 @@ h1, h2 { font-stretch: 112%; }
 .lighten { mix-blend-mode: lighten; background-color: transparent; }
 
 /* — brand mark (Logo.js) — */
-.logo-mark { filter: drop-shadow(0 0 1px rgba(243, 246, 241, 0.6)); }
+.logo-mark { filter: drop-shadow(0 0 1px rgba(244, 244, 242, 0.6)); }
 .logo-mark--muted { filter: grayscale(1) brightness(1.6) opacity(0.6); }
 
 /* ══════════════════════════════════════════════════════════════════════════

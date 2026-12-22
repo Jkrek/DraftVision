@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
+import PageHero from '../PageHero';
+import { actionFor } from '../../lib/media';
 import './BigBoard.css';
 
 // Owner-curated big board per draft class. Reads GET /api/big-board?class=YYYY
@@ -494,28 +496,19 @@ export default function BigBoard() {
   return (
     <div className="bb-page">
 
-      {/* ── Photo header ── */}
-      <header className="bb-hero">
-        <div className="bb-hero-media" aria-hidden="true">
-          <img src={process.env.PUBLIC_URL + '/images/CFB Content/malachi-toney.webp'} alt="" />
-        </div>
-        <div className="bb-hero-scrim-x" aria-hidden="true" />
-        <div className="bb-hero-scrim-y" aria-hidden="true" />
-        <div className="bb-hero-inner">
-          <div className="bb-hero-text">
-            <div className="bb-eyebrow">Curated boards — Jared&rsquo;s, the model&rsquo;s &amp; yours</div>
-            <h1 className="bb-title">The Big Board</h1>
-          </div>
-          <div className="bb-count">
-            {loading
-              ? 'Loading…'
-              : error
-                ? '—'
-                : `${board.length} on the board · ${rest.length.toLocaleString()} in the pool` +
-                  (updatedDate ? ` · Updated ${updatedDate}` : '')}
-          </div>
-        </div>
-      </header>
+      <PageHero
+        title="Big boards"
+        lede="Jared’s order, the model’s order, or build your own."
+        photo={{ ...actionFor('5117455'), alt: 'Ty Benefield of LSU holds a finger to his face mask' }}
+      >
+        <p className="ph-note">
+          {loading
+            ? 'Loading…'
+            : error
+              ? 'The board did not load.'
+              : `${board.length} ranked, ${rest.length.toLocaleString()} in the pool${updatedDate ? `, updated ${updatedDate}` : ''}`}
+        </p>
+      </PageHero>
 
       <div className="bb-main">
 

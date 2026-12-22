@@ -1,314 +1,44 @@
-/* College Stars — Nocturne board table (see src/nocturne.css for tokens) */
+.stars-main { max-width: 1440px; margin: 0 auto; padding: 28px 40px 64px; }
+.stars-classes { display: inline-flex; margin-bottom: 22px; border: 1px solid var(--edge); border-radius: var(--radius-md); overflow: hidden; }
+.stars-classes button { height: 44px; padding: 0 20px; border: 0; background: var(--panel); color: var(--chalk); font: inherit; font-weight: 650; cursor: pointer; }
+.stars-classes button[aria-pressed="true"] { background: #FFFFFF; color: var(--ink); }
+.stars-classes button:focus-visible { outline-offset: -4px; }
 
-.stars-page {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 48px 32px 100px;
-  box-sizing: border-box;
-}
-
-/* — page header — */
-.stars-head {
+.stars-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-auto-rows: 290px;
+  grid-auto-flow: dense;
+  gap: 12px;
   margin-bottom: 28px;
 }
-.stars-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(32px, 4.6vw, 48px);
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--color-text);
-}
-.stars-count {
-  margin: 10px 0 0;
-  font-size: 13px;
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* micro-label while the rest of the board streams in the background */
-.stars-stream {
-  display: inline-block;
-  margin-left: 10px;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--color-accent-300);
-  opacity: 0.75;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .stars-stream {
-    animation: starsPulse 1.6s ease-in-out infinite;
-  }
-  @keyframes starsPulse {
-    0%, 100% { opacity: 0.75; }
-    50%      { opacity: 0.35; }
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .stars-head {
-    animation: starsUp 0.7s ease-out both;
-  }
-  @keyframes starsUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: none; }
-  }
-}
-
-/* — controls — */
-.stars-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 26px;
-}
-.stars-search {
-  flex: 1 1 280px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-neutral-800);
+.star {
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius-md);
-  padding: 11px 14px;
-  font-size: 13.5px;
-  color: var(--color-text);
-  font-family: var(--font-body);
-  outline: none;
+  background: var(--panel);
+  color: var(--chalk);
+  text-decoration: none;
 }
-.stars-search::placeholder {
-  color: var(--color-text-faint);
-}
-.stars-search:focus-visible {
-  border-color: var(--color-accent);
-  outline-offset: 0;
-}
+.star:hover { outline: 3px solid var(--chalk); }
+.star-big { grid-column: span 2; background: var(--zone); color: #FFFFFF; }
 
-/* — board table — */
-.stars-board {
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-.stars-board-head {
-  display: flex;
-  gap: 16px;
-  padding: 11px 22px;
-  background: var(--color-neutral-900);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-faint);
-}
-.stars-row {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  padding: 13px 22px;
-  font-size: 13.5px;
-  border-top: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
-  transition: background 0.2s;
-}
-.stars-row:hover {
-  background: color-mix(in srgb, var(--color-accent) 6%, transparent);
-}
-.stars-row--top {
-  padding-top: 18px;
-  padding-bottom: 18px;
-  box-shadow: inset 2px 0 0 var(--color-accent);
-}
+.star-photo { position: absolute; object-fit: contain; object-position: center bottom; }
+.star-photo-head { left: 0; right: 0; bottom: 88px; width: 100%; height: 172px; }
+.star-big .star-photo { right: 10px; bottom: 0; height: 94%; width: 56%; object-position: right bottom; }
+.star-num { position: absolute; right: 12px; top: 0; font-size: 130px; line-height: 1; font-weight: 880; font-stretch: 80%; color: var(--color-divider); }
 
-/* — columns (shared by header + rows) — */
-.col-rank {
-  flex: 0 0 52px;
-  font-variant-numeric: tabular-nums;
-}
-.stars-row .col-rank {
-  font-size: 15px;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  color: var(--color-text-faint);
-}
-.stars-row--top .col-rank {
-  font-size: 22px;
-  color: var(--color-accent-300);
-}
-.col-player {
-  flex: 2 1 210px;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.col-team-logo {
-  flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  filter: var(--halo-logo);
-}
-.stars-row .col-player {
-  color: var(--color-neutral-100);
-}
+.star-words { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 16px; display: grid; gap: 2px; font-size: 14px; line-height: 1.3; background: var(--panel); }
+.star-words b { font-size: 19px; line-height: 1.1; font-weight: 780; font-stretch: 84%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.star:not(.star-big) .star-words span { color: var(--color-text-muted); }
+.star-big .star-words { top: 0; right: 40%; z-index: 1; background: none; align-content: end; padding: 20px; font-size: 15px; }
+.star-big .star-words b { margin-bottom: 6px; font-size: 29px; line-height: 0.98; font-weight: 880; font-stretch: 104%; letter-spacing: -0.02em; white-space: normal; overflow: visible; }
 
-/* provenance badge: profile estimated, no verified season stats */
-.col-est {
-  margin-left: 8px;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  padding: 2px 5px;
-  border-radius: 3px;
-  border: 1px solid var(--color-neutral-700);
-  color: var(--color-text-muted);
-}
-.col-pos {
-  flex: 0 0 58px;
-}
-.stars-row .col-pos {
-  color: var(--color-accent-300);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-}
-.col-school {
-  flex: 1 1 150px;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.stars-row .col-school {
-  color: var(--color-text-muted);
-}
-.col-proj {
-  flex: 0 0 120px;
-  text-align: right;
-}
-.stars-row .col-proj {
-  color: var(--color-neutral-400);
-  font-size: 12.5px;
-}
-.col-grade {
-  flex: 0 0 46px;
-  text-align: center;
-}
-.grade-pill {
-  display: inline-block;
-  font-size: 12px;
-  padding: 3px 7px;
-  border: 1px solid var(--color-accent-700);
-  border-radius: 99px;
-  color: var(--color-accent-300);
-}
-/* tier tinting — A-range earns the gold; B stays accent; C/D go muted */
-.grade-pill--a {
-  border-color: color-mix(in srgb, var(--color-gold) 65%, transparent);
-  color: color-mix(in srgb, var(--color-gold) 72%, var(--color-text));
-  background: var(--color-gold-soft);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-gold) 28%, transparent);
-}
-.grade-pill--b { border-color: var(--color-accent-600); color: var(--color-accent-300); }
-.grade-pill--c { border-color: var(--color-accent-800); color: var(--color-neutral-400); }
-.grade-pill--d { border-color: var(--color-neutral-800); color: var(--color-text-faint); }
-.col-prob {
-  flex: 0 0 86px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.stars-row .col-prob {
-  font-size: 19px;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  color: var(--color-neutral-100);
-}
-.col-prob-unit {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  margin-left: 2px;
-}
-
-/* trend chip — Δ success probability since last board; same desaturated
-   tones as the ticker (no stoplight colors). Absent when no history. */
-.col-trend {
-  display: block;
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.col-trend.up   { color: var(--color-up); }
-.col-trend.down { color: var(--color-down); }
-
-/* — states + load more — */
-.stars-state {
-  padding: 48px 22px;
-  text-align: center;
-  font-size: 13.5px;
-  color: var(--color-text-muted);
-  border-top: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
-}
-.stars-more {
-  display: flex;
-  justify-content: center;
-  padding: 24px 0 0;
-}
-
-/* — responsive — */
 @media (max-width: 760px) {
-  .stars-page {
-    padding: 36px 18px 72px;
-  }
-  .stars-board-head,
-  .stars-row {
-    padding-left: 14px;
-    padding-right: 14px;
-    gap: 10px;
-  }
-  .col-school,
-  .col-proj {
-    display: none;
-  }
-  .col-rank {
-    flex-basis: 34px;
-  }
-
-  /* Fitts: the load-more CTA goes full-width in the thumb zone */
-  .stars-more .btn {
-    width: 100%;
-  }
-}
-
-@media (max-width: 560px) {
-  /* Rebalance fixed columns so the player name keeps ~140px of legible
-     space at 360-390px (school/projection already hide at 760px; both
-     live on the player's full report). */
-  .stars-board-head,
-  .stars-row {
-    padding-left: 12px;
-    padding-right: 12px;
-    gap: 8px;
-  }
-  .col-rank {
-    flex-basis: 26px;
-  }
-  .stars-row--top .col-rank {
-    font-size: 18px;
-  }
-  .col-player {
-    gap: 7px;
-  }
-  .col-pos {
-    flex: 0 0 34px;
-  }
-  .col-grade {
-    flex: 0 0 40px;
-  }
-  .col-prob {
-    flex: 0 0 64px;
-  }
-  .stars-row .col-prob {
-    font-size: 17px;
-  }
+  .stars-main { padding: 20px 20px 48px; }
+  .stars-wall { grid-template-columns: 1fr 1fr; grid-auto-rows: 236px; gap: 10px; }
+  .star-photo-head { bottom: 92px; height: 120px; }
+  .star-words { padding: 10px 12px; font-size: 13px; }
+  .star-words b { font-size: 17px; }
+  .star-big .star-words b { font-size: 26px; }
 }

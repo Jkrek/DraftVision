@@ -29,62 +29,7 @@
 
 /* ── Cinematic header — board-row/hero-scrim language ── */
 
-.pp-hero {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  border-bottom: 1px solid var(--color-divider);
-}
-
 /* oversized logo bleeding off the right edge, behind the scrims */
-.pp-hero-logo-bg {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  display: flex;
-  justify-content: flex-end;
-  pointer-events: none;
-}
-.pp-hero-logo-bg img {
-  height: 150%;
-  margin: -6% -4% 0 0;
-  object-fit: contain;
-  opacity: 0.5;
-  /* light: near-natural photo; the dark cinematic crush is theme-scoped below */
-  filter: saturate(1.1) brightness(1);
-}
-[data-theme="dark"] .pp-hero-logo-bg img {
-  filter: saturate(1.3) brightness(0.9);
-}
-
-
-.pp-hero-scrim-x {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    90deg,
-    var(--color-bg) 6%,
-    color-mix(in srgb, var(--color-bg) 90%, transparent) 44%,
-    color-mix(in srgb, var(--color-bg) 42%, transparent) 100%
-  );
-}
-.pp-hero-scrim-y {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, transparent 60%, var(--color-bg));
-}
-
-.pp-hero-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 104px 32px 56px;
-  box-sizing: border-box;
-  display: flex;
-  gap: 28px;
-  align-items: flex-end;
-}
 
 .pp-hero-logo {
   flex: 0 0 auto;
@@ -94,29 +39,12 @@
   filter: var(--halo-logo);
 }
 
-.pp-hero-text {
-  min-width: 0;
-}
-
 .pp-eyebrow {
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-accent-300);
   margin-bottom: 14px;
-}
-
-.pp-name {
-  margin: 0 0 10px;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(34px, 5vw, 54px);
-  letter-spacing: -0.04em;
-  line-height: 1;
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  flex-wrap: wrap;
 }
 
 /* provenance badge: profile estimated, no verified season stats */
@@ -539,9 +467,6 @@
 /* ── Motion (gated) ── */
 
 @media (prefers-reduced-motion: no-preference) {
-  .pp-hero-text {
-    animation: ppUp 0.7s ease-out both;
-  }
   .pp-hero-logo {
     animation: ppUp 0.7s ease-out 0.08s both;
   }
@@ -578,10 +503,6 @@
 /* ── Responsive ── */
 
 @media (max-width: 860px) {
-  .pp-hero-inner {
-    padding: 84px 20px 40px;
-    gap: 18px;
-  }
   .pp-hero-logo {
     width: 72px;
     height: 72px;
@@ -595,10 +516,6 @@
 }
 
 @media (max-width: 560px) {
-  .pp-hero-inner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
   .pp-prob {
     font-size: 32px;
   }
@@ -611,19 +528,16 @@
 }
 
 /* ESPN headshot — transparent-background PNG; hidden onError when a player
-   has no published photo (the team logo then carries the header alone) */
-.pp-hero-headshot {
-  width: 132px;
-  height: 96px;
-  object-fit: contain;
-  object-position: bottom center;
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
-  flex: 0 0 auto;
-}
 @media (max-width: 560px) {
-  .pp-hero-headshot { width: 96px; height: 72px; }
 }
 
 .pp-proj-sub { margin-top: 6px; font-size: 12.5px; color: var(--color-text-muted); }
 .pp-proj-other { color: var(--color-accent-200); }
 [data-theme="dark"] .pp-proj-other { color: var(--color-accent-400); }
+
+/* ── Photo beside the numbers ── */
+.pp-profile { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 40px; }
+.pp-action { width: 100%; height: 100%; min-height: 240px; max-height: 340px; object-fit: cover; border-radius: var(--radius-md); }
+.ph .pp-hero-logo { width: 240px; height: 240px; margin: 0; }
+.ph .pp-meta { font-size: 17px; color: #FFFFFF; }
+@media (max-width: 860px) { .pp-profile { grid-template-columns: 1fr; gap: 24px; } }

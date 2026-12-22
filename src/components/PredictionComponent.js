@@ -5,6 +5,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { anonFetch } from '../lib/api';
 import { getPlayerMarkets } from '../lib/edgeData';
 import InfoTip from './InfoTip';
+import PlayerPhoto from './PlayerPhoto';
+import { actionFor } from '../lib/media';
 import GapBar, { gapWord } from './GapBar';
 import GenBurst from './GenBurst';
 import { playerRows, topFiveRow, gapOf, fmtGap } from './MarketPanel';
@@ -96,7 +98,6 @@ const TIP = {
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-const img = (file) => `${process.env.PUBLIC_URL}/images/CFB Content/${file}`;
 
 // "Name-Team" → player-page / compare slug (same encoding the boards use).
 /* A usable team string, or '' — 'Unknown' is the cache's placeholder. */
@@ -142,7 +143,9 @@ const avTierLabel = (av) => (
 );
 
 // One-tap starters for the empty state — recognizable names beat a blank box.
-const SUGGESTED_PLAYERS = ['Jeremiah Smith', 'Arch Manning', 'Julian Sayin'];
+const SUGGESTED_PLAYERS = [
+  ['Jeremiah Smith', '5079720'], ['Arch Manning', '4870906'], ['Leonard Moore', '5079629'], ['Colin Simmons', '5079689'],
+];
 
 // ── Main component ─────────────────────────────────────────────────────────
 export default function PredictionComponent() {
@@ -325,8 +328,12 @@ export default function PredictionComponent() {
   return (
     <div className="predict-page">
       <div className="predict-shell">
-        <div className="eyebrow">Scouting report</div>
-        {!prediction && <h1 className="sr-only">Predict any prospect</h1>}
+        {!prediction && (
+          <>
+            <h1 className="predict-title">Predict</h1>
+            <p className="predict-lede">Pick a player, or type any college name, and the model grades him while you watch.</p>
+          </>
+        )}
 
         {/* ── Search row ── */}
         <div className="predict-search-row" ref={acRef}>
@@ -409,20 +416,11 @@ export default function PredictionComponent() {
         {/* ── Empty / initial state ── */}
         {!prediction && !predicting && !predError && (
           <div className="predict-empty">
-            <p className="predict-empty-lede">
-              Type any FBS player and run the ensemble — engineered production, athleticism
-              and competition features scored by the ML models behind the board.
-            </p>
             <div className="predict-try" role="group" aria-label="Suggested players">
-              <span className="predict-try-label">Try:</span>
-              {SUGGESTED_PLAYERS.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  className="predict-try-chip"
-                  onClick={() => resolveAndPredict(name)}
-                >
-                  {name}
+              {SUGGESTED_PLAYERS.map(([name, id]) => (
+                <button key={name} type="button" className="predict-try-card" onClick={() => resolveAndPredict(name)}>
+                  <PlayerPhoto id={id} name="" className="predict-try-photo" />
+                  <span>{name}</span>
                 </button>
               ))}
             </div>
@@ -474,9 +472,6 @@ export default function PredictionComponent() {
               {/* Hero card */}
               <section className="report-hero">
                 <div className="report-hero-media" aria-hidden="true">
-                  <img className="report-hero-img" src={img('img-2.jpeg')} alt="" />
-                  <div className="report-hero-tint" />
-                  <div className="report-hero-scrim" />
                   {teamId && (
                     <img
                       className="report-hero-teammark"
@@ -489,15 +484,7 @@ export default function PredictionComponent() {
                 <div className="report-sweep" aria-hidden="true" />
                 {tier === 'gen' && <GenBurst />}
                 <div className="report-hero-content">
-                  {espnId && (
-                    <img
-                      className="report-headshot"
-                      src={`https://a.espncdn.com/i/headshots/college-football/players/full/${espnId}.png`}
-                      alt=""
-                      loading="lazy"
-                      onError={(e) => { e.target.style.display = 'none'; }}
-                    />
-                  )}
+                  {espnId && <PlayerPhoto id={espnId} name={name} className="report-photo" />}
                   <div className="report-identity">
                     <h1 className="report-name">{name}</h1>
                     <div className="report-sub">
@@ -653,10 +640,9 @@ export default function PredictionComponent() {
                       Nearest profiles across the model&rsquo;s engineered feature vector,
                       restricted to players at the same position group.
                     </p>
-                    <div className="report-photo-strip">
-                      <img src={img('img-0.jpeg')} alt="" />
-                      <div className="report-photo-scrim" aria-hidden="true" />
-                    </div>
+                    {actionFor(espnId) && (
+                      <img className="report-action" src={actionFor(espnId).src} alt={`${name} in a game`} style={{ objectPosition: actionFor(espnId).focus }} />
+                    )}
                   </div>
                 )}
               </section>

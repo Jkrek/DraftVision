@@ -1,67 +1,310 @@
 {
-  "as_of": "2026-12-22T21:03:04.836616+00:00",
+  "as_of": "2026-12-22T21:50:15.209355+00:00",
   "quotes": [
     {
-      "draft_year": 2027,
-      "espn_id": "5079720",
-      "player": "Jeremiah Smith",
-      "n": 5,
-      "bid": 79,
       "ask": 88,
-      "url": "https://kalshi.com/markets/kxnfldrafttop"
-    },
-    {
-      "draft_year": 2027,
-      "espn_id": "5079629",
-      "player": "Leonard Moore",
-      "n": 5,
-      "bid": 71,
-      "ask": 78,
-      "url": "https://kalshi.com/markets/kxnfldrafttop"
-    },
-    {
-      "draft_year": 2027,
-      "espn_id": "5079689",
-      "player": "Colin Simmons",
-      "n": 5,
-      "bid": 71,
-      "ask": 75,
-      "url": "https://kalshi.com/markets/kxnfldrafttop"
-    },
-    {
-      "draft_year": 2027,
-      "espn_id": "4870906",
-      "player": "Arch Manning",
-      "n": 5,
-      "bid": 6,
-      "ask": 8,
-      "url": "https://kalshi.com/markets/kxnfldrafttop"
-    },
-    {
+      "bid": 79,
       "draft_year": 2027,
       "espn_id": "5219834",
-      "player": "Drew Mestemaker",
       "n": 5,
-      "bid": 78,
-      "ask": 89,
+      "player": "Drew Mestemaker",
       "url": "https://kalshi.com/markets/kxnfldrafttop"
     },
     {
+      "ask": 3,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5079712",
+      "n": 5,
+      "player": "Julian Sayin",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 76,
+      "bid": 57,
+      "draft_year": 2027,
+      "espn_id": "5079369",
+      "n": 5,
+      "player": "CJ Carr",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 8,
+      "bid": 6,
+      "draft_year": 2027,
+      "espn_id": "4870906",
+      "n": 5,
+      "player": "Arch Manning",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 75,
+      "bid": 71,
+      "draft_year": 2027,
+      "espn_id": "5079689",
+      "n": 5,
+      "player": "Colin Simmons",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 43,
+      "bid": 30,
+      "draft_year": 2027,
+      "espn_id": "5146735",
+      "n": 5,
+      "player": "Charlie Becker",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "4871079",
+      "n": 5,
+      "player": "Boubacar Traore",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5079555",
+      "n": 5,
+      "player": "DJ Lagway",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5114311",
+      "n": 5,
+      "player": "Jackson Harris",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5079322",
+      "n": 5,
+      "player": "Jadan Baugh",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5079600",
+      "n": 5,
+      "player": "Nick Marsh",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "4918136",
+      "n": 5,
+      "player": "Quincy Rhodes Jr.",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5112633",
+      "n": 5,
+      "player": "Kade Pieper",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 38,
+      "bid": 31,
       "draft_year": 2027,
       "espn_id": "5141684",
-      "player": "Austin Simmons",
       "n": 5,
-      "bid": 31,
-      "ask": 39,
+      "player": "Austin Simmons",
       "url": "https://kalshi.com/markets/kxnfldrafttop"
     },
     {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5076950",
+      "n": 5,
+      "player": "Kelley Jones",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5084771",
+      "n": 5,
+      "player": "KJ Duff",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5079334",
+      "n": 5,
+      "player": "KJ Bolden",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 77,
+      "bid": 71,
+      "draft_year": 2027,
+      "espn_id": "5079629",
+      "n": 5,
+      "player": "Leonard Moore",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "4918430",
+      "n": 5,
+      "player": "Trevor Goosby",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 1,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "4870921",
+      "n": 5,
+      "player": "Dante Moore",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 60,
+      "bid": 4,
+      "draft_year": 2027,
+      "espn_id": "5145410",
+      "n": 5,
+      "player": "Chris Cole",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 21,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "4875127",
+      "n": 5,
+      "player": "LaNorris Sellers",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5079698",
+      "n": 5,
+      "player": "Ellis Robinson IV",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "5079376",
+      "n": 5,
+      "player": "Cam Coleman",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 33,
+      "bid": 2,
+      "draft_year": 2027,
+      "espn_id": "4920139",
+      "n": 5,
+      "player": "Trevor Lauck",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 27,
+      "bid": 2,
+      "draft_year": 2027,
+      "espn_id": "4911529",
+      "n": 5,
+      "player": "Trinidad Chambliss",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 42,
+      "bid": 4,
+      "draft_year": 2027,
+      "espn_id": "5127738",
+      "n": 5,
+      "player": "Ashton Hampton",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 19,
+      "bid": 10,
       "draft_year": 2027,
       "espn_id": "5121169",
-      "player": "Darian Mensah",
       "n": 5,
-      "bid": 10,
-      "ask": 20,
+      "player": "Darian Mensah",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 88,
+      "bid": 78,
+      "draft_year": 2027,
+      "espn_id": "5079720",
+      "n": 5,
+      "player": "Jeremiah Smith",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 43,
+      "bid": 12,
+      "draft_year": 2027,
+      "espn_id": "5079682",
+      "n": 5,
+      "player": "Jordan Seaton",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 46,
+      "bid": 2,
+      "draft_year": 2027,
+      "espn_id": "5146422",
+      "n": 5,
+      "player": "Xavier Gilliam",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 25,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "4685454",
+      "n": 5,
+      "player": "Jayden Maiava",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 34,
+      "bid": 0,
+      "draft_year": 2027,
+      "espn_id": "4870799",
+      "n": 5,
+      "player": "Nico Iamaleava",
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "ask": 16,
+      "bid": 1,
+      "draft_year": 2027,
+      "espn_id": "4915980",
+      "n": 5,
+      "player": "John Mateer",
       "url": "https://kalshi.com/markets/kxnfldrafttop"
     }
   ]

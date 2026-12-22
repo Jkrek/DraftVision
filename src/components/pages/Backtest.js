@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import InfoTip from '../InfoTip';
+import PageHero, { Cutout } from '../PageHero';
 import './Backtest.css';
 
 /* Backtest — the receipts page. Renders public/data/backtest.json:
@@ -161,6 +162,12 @@ function reliabilityNote(rel) {
   return `The model is over-confident once it gets bullish: in the ${over.join(', ')} ranges, players hit ${Math.abs(gap).toFixed(0)} points less often than predicted at worst (${binLabel(worst)}, n=${worst.count}). ${rest} A mid-range call is closer to a coin flip than the number says.`;
 }
 
+/* 53 → "53rd" */
+function ordinal(n) {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  return `${n}${teen ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'}`;
+}
+
 export default function Backtest() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -235,6 +242,7 @@ export default function Backtest() {
   }
 
   const m = data.metrics;
+  const hurts = (data.ledger || []).find((p) => p.name === 'Jalen Hurts');
   const b = m.baseline;
   const c = m.consensus;
   const pk = m.pick ? m.pick.served_blend : null;
@@ -263,35 +271,44 @@ export default function Backtest() {
 
   return (
     <div className="bt-page">
-      <header className="bt-hero">
-        <div className="bt-hero-inner">
-          <div className="bt-eyebrow">Receipts &mdash; held-out draft classes</div>
-          <h1 className="bt-title">What the model would have said in 2019&ndash;20</h1>
-          <div className="bt-lede-block">
-            <p className="bt-lede">
-              A <strong>holdout</strong> is data the model was never allowed to learn from.
-              These models were trained on the 2000&ndash;2017 draft classes and calibrated
-              on 2018; the <strong>2019 and 2020 classes were kept completely out of
-              training</strong>. Everything below is the model meeting those {m.holdout_rows} players
-              cold, scored with the exact training recipe behind the models running in
-              production today &mdash; then compared against how their careers actually went.
-            </p>
-            <p className="bt-lede">
-              The misses are shown on purpose, and so is the comparison that matters: not
-              a hand-written heuristic, but the <strong>consensus big board</strong> the
-              scouting industry published before those drafts. Every row scored is in
-              the downloadable ledger, so nothing here has to be taken on trust.
-            </p>
-            <p className="bt-lede bt-lede-honest">
-              Honest read on the headline number: an AUC of {m.auc.toFixed(2)} means that if
-              you hand the model one eventual NFL success and one bust at random, it ranks
-              the success higher about {Math.round(m.auc * 100)}% of the time &mdash; meaningfully
-              better than a coin flip at 50%, and a long way from certainty. Draft outcomes
-              are mostly noise; treat every probability here as a lean, not a verdict.
-            </p>
-          </div>
+      <PageHero
+        title="How often it has been right"
+        lede={`We hid the 2019 and 2020 drafts from the model, then asked it about all ${m.holdout_rows} players. It is not always right, and the misses are below too.`}
+        cutouts={<Cutout src="https://a.espncdn.com/i/headshots/nfl/players/full/4040715.png" alt="Jalen Hurts" />}
+      >
+        {hurts && (
+          <p className="bt-miss">
+            <b>{Math.round(hurts.pred_success_prob * 100)}%</b>
+            The chance it gave Jalen Hurts in {hurts.draft_year}. He went {ordinal(hurts.actual_pick)} and became a star.
+          </p>
+        )}
+      </PageHero>
+
+      <div className="bt-main bt-main-intro">
+        <div className="bt-lede-block">
+          <p className="bt-lede">
+            A <strong>holdout</strong> is data the model was never allowed to learn from.
+            These models were trained on the 2000&ndash;2017 draft classes and calibrated
+            on 2018; the <strong>2019 and 2020 classes were kept completely out of
+            training</strong>. Everything below is the model meeting those {m.holdout_rows} players
+            cold, scored with the exact training recipe behind the models running in
+            production today &mdash; then compared against how their careers actually went.
+          </p>
+          <p className="bt-lede">
+            The misses are shown on purpose, and so is the comparison that matters: not
+            a hand-written heuristic, but the <strong>consensus big board</strong> the
+            scouting industry published before those drafts. Every row scored is in
+            the downloadable ledger, so nothing here has to be taken on trust.
+          </p>
+          <p className="bt-lede bt-lede-honest">
+            Honest read on the headline number: an AUC of {m.auc.toFixed(2)} means that if
+            you hand the model one eventual NFL success and one bust at random, it ranks
+            the success higher about {Math.round(m.auc * 100)}% of the time &mdash; meaningfully
+            better than a coin flip at 50%, and a long way from certainty. Draft outcomes
+            are mostly noise; treat every probability here as a lean, not a verdict.
+          </p>
         </div>
-      </header>
+      </div>
 
       <div className="bt-main">
         {/* ── Headline: model vs the consensus big board ── */}

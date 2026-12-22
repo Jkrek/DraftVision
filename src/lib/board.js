@@ -1,19 +1,5 @@
 /* Words and grouping for the draft board. No React in here. */
 
-// Photos with the background removed, keyed by ESPN id. To add one, save it as
-// public/images/players/<espn id>.webp and list the id. Everyone else gets his
-// ESPN headshot.
-const PHOTOS = new Set(['5079629', '5079689', '4870906', '5219834', '5141684', '5197065']);
-
-export const hasPhoto = (id) => PHOTOS.has(String(id));
-
-export function photoFor(id) {
-  if (!id) return null;
-  return hasPhoto(id)
-    ? `${process.env.PUBLIC_URL}/images/players/${id}.webp`
-    : `https://a.espncdn.com/i/headshots/college-football/players/full/${id}.png`;
-}
-
 const POSITIONS = {
   QB: ['Quarterback', 'QB'], RB: ['Running back', 'RB'], FB: ['Fullback', 'RB'],
   WR: ['Wide receiver', 'WR'], TE: ['Tight end', 'TE'],

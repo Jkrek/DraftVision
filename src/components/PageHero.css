@@ -1,0 +1,116 @@
+.ph {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 4px solid var(--chalk);
+  background: var(--turf-stripe);
+  color: var(--chalk);
+}
+.ph-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  min-height: 320px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+}
+.ph-plain .ph-inner { min-height: 0; }
+.ph-words {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 44px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+}
+.ph h1 {
+  margin: 0;
+  max-width: 14ch;
+  font-size: clamp(38px, 5vw, 68px);
+  line-height: 0.96;
+  font-weight: 880;
+  font-stretch: 118%;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.ph-plain h1 { max-width: 24ch; font-size: clamp(34px, 4vw, 54px); }
+.ph-lede { margin: 0; max-width: 52ch; font-size: 17px; line-height: 1.5; color: var(--color-text-muted); }
+.ph-note { margin: 0; font-size: 15px; color: var(--color-text-muted); }
+
+/* A photo, cut on the same slant as the end zone paint, with a chalk edge. */
+.ph-photo .ph-words { flex: 0 1 46%; }
+.ph-media {
+  position: absolute;
+  inset: 0 0 0 48%;
+  background: var(--chalk);
+  clip-path: polygon(110px 0, 100% 0, 100% 100%, 0 100%);
+}
+.ph-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: polygon(118px 0, 100% 0, 100% 100%, 8px 100%);
+}
+
+/* The end zone. */
+.ph-zone { background: var(--zone); color: #FFFFFF; border-bottom-width: 8px; }
+.ph-zone .ph-lede, .ph-zone .ph-note { color: #FFFFFF; }
+.ph-cutouts { flex: 0 1 auto; display: flex; align-items: flex-end; justify-content: flex-end; }
+.ph-cutout { position: relative; display: flex; align-items: flex-end; height: 312px; margin: 8px 0 0; }
+.ph-cutout + .ph-cutout { margin-left: 12px; }
+.ph-cutout img { display: block; height: 100%; width: auto; max-width: none; object-fit: contain; object-position: bottom; }
+.ph-tall .ph-inner { min-height: 420px; }
+.ph-tall .ph-cutout { height: 408px; }
+@media (max-width: 1000px) {
+  .ph-inner { padding: 0 24px; }
+}
+@media (max-width: 760px) {
+  .ph-inner { min-height: 0; padding: 0 20px; gap: 0; }
+  .ph-words { padding: 26px 0; gap: 12px; }
+  .ph h1 { font-size: 36px; }
+  .ph-lede { font-size: 16px; }
+
+  .ph-photo { display: flex; flex-direction: column-reverse; }
+  .ph-photo .ph-words { flex: 1 1 auto; }
+  .ph-media { position: static; height: 210px; clip-path: none; background: none; border-bottom: 4px solid var(--chalk); }
+  .ph-media img { clip-path: none; }
+
+  .ph-zone .ph-inner, .ph-tall .ph-inner { min-height: 0; flex-direction: column; }
+  .ph-zone .ph-words { flex: none; padding-bottom: 10px; }
+  .ph-cutouts { justify-content: center; }
+  .ph-cutout, .ph-tall .ph-cutout { height: 230px; }
+}
+
+/* ESPN headshots are wide and short; they stand on the same line, smaller. */
+.ph-cutout .ph-photo-one-head { height: 84%; }
+.ph-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ph-zone .btn-outline { border-color: #FFFFFF; color: #FFFFFF; }
+/* A name plate at a player's feet. */
+.ph-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--chalk);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ph-tag b { display: block; font-size: 15px; }
+.ph-tag:hover { background: #000000; }
+@media (max-width: 760px) {
+  .ph-tag { font-size: 12px; padding: 6px 9px; }
+  .ph-tag b { font-size: 13px; }
+}

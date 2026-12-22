@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { anonFetch } from '../../lib/api';
 import '../../App.css';
+import PageHero from '../PageHero';
+import PlayerPhoto from '../PlayerPhoto';
+import { actionFor, idForSlug } from '../../lib/media';
 import './MockDraft.css';
 import { nflLogoUrl } from '../nflTeams';
 import MockRow from './simulator/MockRow';
@@ -43,7 +46,6 @@ const SCHEMA_V = 3;
    (2027 = current seniors + juniors, 2028 = sophomores, 2029 = freshmen). */
 const DRAFT_YEARS = [2027, 2028, 2029];
 
-const HERO_IMG = process.env.PUBLIC_URL + '/images/CFB Content/lamar.png';
 
 /* "San Francisco 49ers" → "49ers" — compact chip label. */
 const nick = (t) => (t || '').split(' ').pop();
@@ -149,6 +151,9 @@ function persistResult(result) {
 
 /* ─────────────────────────────────────────────────────────────────────── */
 
+const playerId = (p) => p.espn_id || idForSlug(
+  `${p.name}-${p.team}`.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+
 export default function MockDraft() {
   // phase: 'prompt' (saved sim found) | 'setup' | 'live' | 'done'
   const [phase, setPhase] = useState(() => (loadSaved() ? 'prompt' : 'setup'));
@@ -230,7 +235,9 @@ export default function MockDraft() {
         if (r.ok) {
           const data = await r.json();
           if (data && Array.isArray(data.board) && data.board.length) {
-            const pool = buildPoolFromBoard(data.board, data.rest);
+            // An owner board can still list a player who went back to school.
+            const eligible = data.board.filter((p) => p.draft_status !== 'returning' || p.draft_class === draftYear);
+            const pool = buildPoolFromBoard(eligible, data.rest);
             if (pool.length && alive) {
               setPoolRows(pool);
               setBoardPowered(true);
@@ -550,41 +557,30 @@ export default function MockDraft() {
   return (
     <div className="mock-page">
 
-      {/* ── Cinematic photo header (Leaderboard's lb-hero pattern) ── */}
-      <header className="mock-hero">
-        <div className="mock-hero-media" aria-hidden="true">
-          <img src={HERO_IMG} alt="" />
-        </div>
-        <div className="mock-hero-scrim-x" aria-hidden="true" />
-        <div className="mock-hero-scrim-y" aria-hidden="true" />
-        <div className="mock-hero-inner">
-          <div className="eyebrow">Mock draft</div>
-          <h1 className="mock-title">Mock Draft Simulator</h1>
-          <p className="mock-sub">
-            Run a {draftYear} NFL mock against the DraftVision board. Every team picks
-            from the simulated draft order, weighing the board against its own needs.
-            {draftYear >= 2028 &&
-              ' Pools are by first eligible draft — players who stay in school move to a later class.'}
+      <PageHero
+        title="Mock draft"
+        lede={`Run the ${draftYear} draft yourself. Every other team picks for its own needs.${
+          draftYear >= 2028 ? ' Players who stay in school move to a later class.' : ''}`}
+        photo={{ ...actionFor('5159175'), alt: 'Malachi Toney of Miami shouts to the crowd' }}
+      >
+        {boardPowered && (
+          <p className="ph-note">
+            Using Jared’s {draftYear} board
           </p>
-          {boardPowered && (
-            <span className="mock-board-badge">
-              Powered by the ’{String(draftYear).slice(2)} Big Board
-            </span>
-          )}
-          {phase === 'live' && sim && (
-            <p className="mock-meta">
-              Pick {Math.min(pickNo, sim.totalPicks)} of {sim.totalPicks}
-              {' · '}Round {Math.ceil(Math.min(pickNo, sim.totalPicks) / sim.order.length)}
-            </p>
-          )}
-          {phase === 'done' && view && (
-            <p className="mock-meta">
-              {view.rounds || 1}-round draft complete · {view.picks.length} picks
-              {view.completedAt && ` · ${new Date(view.completedAt).toLocaleDateString()}`}
-            </p>
-          )}
-        </div>
-      </header>
+        )}
+        {phase === 'live' && sim && (
+          <p className="mock-meta">
+            Pick {Math.min(pickNo, sim.totalPicks)} of {sim.totalPicks}
+            {' · '}Round {Math.ceil(Math.min(pickNo, sim.totalPicks) / sim.order.length)}
+          </p>
+        )}
+        {phase === 'done' && view && (
+          <p className="mock-meta">
+            {view.rounds || 1}-round draft complete · {view.picks.length} picks
+            {view.completedAt && ` · ${new Date(view.completedAt).toLocaleDateString()}`}
+          </p>
+        )}
+      </PageHero>
 
       <div className="mock-inner">
 
@@ -873,6 +869,7 @@ export default function MockDraft() {
             <span className={`sim-reveal-letter is-${pickGrade(lastMine).letter.toLowerCase()}`}>
               {pickGrade(lastMine).letter}
             </span>
+            <PlayerPhoto id={playerId(lastMine.player)} name="" className="sim-photo" />
             <div className="sim-reveal-body">
               <div className="sim-reveal-title">
                 Your pick at {lastMine.pick}: {lastMine.player.name}
@@ -949,6 +946,7 @@ export default function MockDraft() {
             )}
             {suggestion && (
               <div className="sim-suggest">
+                <PlayerPhoto id={playerId(suggestion.player)} name="" className="sim-photo" />
                 <span className="sim-ctx-label">Model’s pick</span>
                 <span className="sim-suggest-name">
                   {suggestion.player.name}

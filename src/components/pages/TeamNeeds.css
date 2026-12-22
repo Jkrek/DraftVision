@@ -10,7 +10,7 @@
   --tn-next: var(--color-gold);
   --tn-signed: var(--color-up);
   --tn-unknown: var(--color-neutral-500);
-  --tn-turf: color-mix(in srgb, var(--color-up) 10%, var(--color-surface));
+  --tn-turf: var(--panel);
   --tn-chalk: color-mix(in srgb, var(--color-text) 14%, transparent);
 }
 html[data-ambient="on"] .tn-page { background: transparent; }
@@ -21,35 +21,6 @@ html[data-ambient="on"] .tn-page { background: transparent; }
 .tn-s-unknown  { --tn-c: var(--tn-unknown); }
 
 /* ── Hero ── */
-.tn-hero { border-bottom: 1px solid var(--color-divider); }
-.tn-hero-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 64px 32px 32px;
-  box-sizing: border-box;
-}
-.tn-eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-accent-300);
-  margin-bottom: 12px;
-}
-.tn-title {
-  margin: 0 0 12px;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(26px, 3.6vw, 40px);
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.tn-lede {
-  margin: 0;
-  max-width: 62ch;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--color-neutral-400);
-}
 
 .tn-main {
   max-width: 1180px;
@@ -402,7 +373,6 @@ html[data-ambient="on"] .tn-page { background: transparent; }
   .tn-below { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .tn-hero-inner { padding: 40px 16px 24px; }
   .tn-main { padding: 18px 16px 64px; }
   .tn-field { padding: 14px 6px; }
   .tn-row { gap: 2px; }

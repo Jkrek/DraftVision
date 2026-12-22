@@ -34,6 +34,11 @@ After a restart the board uses the prices the weekly job saved in `training_data
 
 Prices only say where a player will be picked. His chance of NFL success is the model's alone.
 
-## Player photos on the home page
+## Player photos
 
-Save the photo, background removed, as `public/images/players/<ESPN id>.webp` and add the id to `PHOTOS` in [`src/lib/board.js`](../src/lib/board.js). Everyone else gets his ESPN headshot. Record where the photo came from in [IMAGE_SOURCES.md](IMAGE_SOURCES.md).
+One table, [`src/lib/media.js`](../src/lib/media.js), feeds every page. To add a player, save his files under his ESPN id and add a line:
+
+- `public/images/players/<id>.webp`: background removed. He stands in the end zone and gets a large tile on College stars.
+- `public/images/action/<id>.webp`: the full photo, shown on his player page.
+
+Everyone else gets his ESPN headshot. Record where each photo came from in [IMAGE_SOURCES.md](IMAGE_SOURCES.md).

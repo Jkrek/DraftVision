@@ -158,8 +158,14 @@ def _row(p, full=False):
             "data_source_note": DATA_SOURCE_NOTE.get(p.get("data_source")),
             "ranks": _index()["ranks"].get(sid),
             "page": f"/player/{sid}",
+            "espn_id": p.get("espn_id"),
         })
     return out
+
+
+def board_row(player):
+    """The raw board row for an id or unambiguous name; ToolError if none."""
+    return _resolve(player)
 
 
 def _resolve(player):

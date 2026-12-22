@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
 import {
-  GROUPS, hasPhoto, inBands, marketText, photoFor, positionGroup, positionName,
-  rangeText, schoolName, splitName, statusText,
+  GROUPS, inBands, marketText, positionGroup, positionName, rangeText, schoolName, splitName, statusText,
 } from '../../lib/board';
+import { actionFor, hasPhoto, image } from '../../lib/media';
+import PlayerPhoto from '../PlayerPhoto';
 import './home.css';
 
 /*
@@ -60,20 +61,6 @@ function useBoard(year) {
   return { ...state, retry: () => setAttempt((n) => n + 1) };
 }
 
-function Photo({ player }) {
-  const [failed, setFailed] = useState(false);
-  const src = photoFor(player.espn_id);
-  if (!src || failed) return <span className="ez-numeral" aria-hidden="true">{player.slot}</span>;
-  return (
-    <img
-      className={hasPhoto(player.espn_id) ? 'ez-photo' : 'ez-photo ez-photo-head'}
-      src={src}
-      alt={player.name}
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
 function Figure({ label, children }) {
   return <div className="ez-figure"><dt>{label}</dt><dd>{children}</dd></div>;
 }
@@ -104,7 +91,14 @@ function EndZone({ player, innerRef }) {
           {m && <p className="ez-why">{marketText(player)}</p>}
           <Link className="ez-report" to={`/player/${player.slug}`}>Read the full report</Link>
         </div>
-        <div className="ez-side"><Photo key={player.espn_id || player.name} player={player} /></div>
+        <div className="ez-side">
+          <PlayerPhoto
+            id={player.espn_id}
+            name={player.name}
+            className="ez-photo"
+            fallback={<span className="ez-numeral" aria-hidden="true">{player.slot}</span>}
+          />
+        </div>
       </div>
     </section>
   );
@@ -280,6 +274,31 @@ export default function Home() {
       )}
       {status === 'ready' && !selected && (
         <div className="home-error"><h2>No {year} players graded yet</h2><p>The board fills in as the class gets on the field.</p></div>
+      )}
+
+      {status === 'ready' && (
+        <nav className="tiles" aria-label="More to look at">
+          {year !== '2028' && (
+            <button type="button" className="tile" onClick={() => { onYear({ target: { value: '2028' } }); window.scrollTo(0, 0); }}>
+              <img src={actionFor('5141629').src} alt="" loading="lazy" style={{ objectPosition: '50% 15%' }} />
+              <b>The 2028 class</b><span>Dante Moore, Keelon Russell and the rest who went back to school</span>
+            </button>
+          )}
+          <Link className="tile" to="/hs-prospects">
+            <img src={image('action/kemon-spell.webp')} alt="" loading="lazy" style={{ objectPosition: '50% 20%' }} />
+            <b>Recruits</b><span>Kemon Spell and the next high school classes</span>
+          </Link>
+          <Link className="tile" to="/services">
+            <img src={actionFor('5146735').src} alt="" loading="lazy" style={{ objectPosition: '45% 20%' }} />
+            <b>College stars</b><span>Charlie Becker and the rest of the board in photos</span>
+          </Link>
+          {year === '2028' && (
+            <Link className="tile" to="/mock-draft">
+              <img src={actionFor('5159175').src} alt="" loading="lazy" style={{ objectPosition: '50% 25%' }} />
+              <b>Mock draft</b><span>Run draft night yourself</span>
+            </Link>
+          )}
+        </nav>
       )}
 
       {status === 'ready' && (

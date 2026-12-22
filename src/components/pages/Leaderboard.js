@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
 import InfoTip from '../InfoTip';
+import PageHero from '../PageHero';
+import { image } from '../../lib/media';
 import './Leaderboard.css';
 
 const PAGE_SIZE   = 100;
@@ -291,31 +293,22 @@ export default function Leaderboard() {
   return (
     <div className="lb-page">
 
-      {/* ── Photo header ── */}
-      <header className="lb-hero">
-        <div className="lb-hero-media" aria-hidden="true">
-          <img src={process.env.PUBLIC_URL + '/images/CFB Content/zion.webp'} alt="" />
-        </div>
-        <div className="lb-hero-scrim-x" aria-hidden="true" />
-        <div className="lb-hero-scrim-y" aria-hidden="true" />
-        <div className="lb-hero-inner">
-          <div className="lb-hero-text">
-            <div className="lb-eyebrow">The model&rsquo;s board — no human edits</div>
-            <h1 className="lb-title">Every graded prospect</h1>
-          </div>
-          <div className="lb-count">
-            {loading
-              ? 'Loading…'
-              : (
-                <>
-                  {`${total.toLocaleString()} shown` +
-                    (boardDate ? ` · Board updated ${boardDate}` : meta ? ' · cached, sub-100ms' : '')}
-                  {streaming && <span className="lb-stream">loading full board…</span>}
-                </>
-              )}
-          </div>
-        </div>
-      </header>
+      <PageHero
+        title="All players"
+        lede="Every college player the model has graded. Nobody edits this order."
+        photo={{ src: image('action/ohio-state.webp'), alt: 'Two Ohio State players celebrate a touchdown', focus: '50% 25%' }}
+      >
+        <p className="ph-note">
+          {loading
+            ? 'Loading…'
+            : (
+              <>
+                {`${total.toLocaleString()} shown${boardDate ? `, updated ${boardDate}` : ''}`}
+                {streaming && <span className="lb-stream">loading full board…</span>}
+              </>
+            )}
+        </p>
+      </PageHero>
 
       <div className="lb-main">
 

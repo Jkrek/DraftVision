@@ -3,6 +3,9 @@ import {Link} from 'react-router-dom';
 import {anonFetch} from '../../lib/api';
 import {panelAvailable, runPanel} from '../../lib/localPanel';
 import {roomScore} from '../../lib/roomScore';
+import PageHero from '../PageHero';
+import PlayerPhoto from '../PlayerPhoto';
+import {actionFor, idForSlug} from '../../lib/media';
 import './DraftRoom.css';
 
 function Vote({entry, players}) {
@@ -43,6 +46,7 @@ function Dossier({room, available}) {
         <h2>{lead.name}</h2>
         <p>{lead.college} · {lead.position} · Projected #{lead.projected_pick}</p>
         <Link to={lead.page}>View current scouting report ↗</Link></div>
+      <div className="dr-photo"><PlayerPhoto id={lead.espn_id || idForSlug(lead.page.replace('/player/', ''))} name={lead.name} className="dr-photo-img"/></div>
       <div className="dr-pct">{lead.success_probability}%<small>Model starter probability</small></div>
     </article>
     <section className="dr-slider">
@@ -112,10 +116,9 @@ export default function DraftRoom() {
     anonFetch('/api/draft-room/teams').then(r=>r.json()).then(d=>{if(d.teams)setTeams(d.teams);}).catch(()=>{});
     return ()=>pending.current?.abort();
   },[]);
-  return <div className="dr-room">
-    <div className="dr-kicker">DRAFTVISION / SCOUTING LAB</div>
-    <h1>AI Draft Room</h1>
-    <p>Put a team on the clock. Compare the model board with a scouting panel and see where the votes split.</p>
+  return <><PageHero title="AI Draft Room" lede="Put a team on the clock, then see where the model and a panel of AI scouts split."
+    photo={{...actionFor('5079689'), alt: 'Colin Simmons of Texas celebrates'}}/>
+  <div className="dr-room">
     <form onSubmit={e=>{e.preventDefault();load(team,pick);}}>
       <label>Franchise<select value={team} onChange={e=>setTeam(e.target.value)}>{Object.entries(teams).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label>Pick<input type="number" min="1" max="32" required value={pick} onChange={e=>setPick(e.target.value)}/></label>
@@ -123,5 +126,5 @@ export default function DraftRoom() {
     </form>
     <div className="dr-examples">Panel replays <button onClick={()=>load('NO',7,true)}>Saints #7</button> <button onClick={()=>load('CIN',12,true)}>Bengals #12</button></div>
     {room ? <Dossier room={room} available={available}/> : <p role="status">{error || 'Reading board…'}</p>}
-  </div>;
+  </div></>;
 }

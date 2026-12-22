@@ -3,6 +3,8 @@ import React, {
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
+import PageHero, { Cutout } from '../PageHero';
+import PlayerPhoto from '../PlayerPhoto';
 import './Compare.css';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -46,6 +48,12 @@ async function resolveSlug(slug) {
   }
   return null;
 }
+
+// The two quarterbacks people argue about; one press runs the comparison.
+const MATCHUP = [
+  { name: 'Arch Manning', espn_id: '4870906', slug: 'arch-manning-texas-longhorns' },
+  { name: 'Drew Mestemaker', espn_id: '5219834', slug: 'drew-mestemaker-oklahoma-state-cowboys' },
+];
 
 const emptySlot = () => ({
   query: '',
@@ -131,6 +139,14 @@ export default function Compare() {
       setHydrating(false);
     })();
   }, [searchParams, pickPlayer]);
+
+  const runMatchup = async () => {
+    setHydrating(true);
+    const found = await Promise.all(MATCHUP.map((p) => resolveSlug(p.slug)));
+    if (found[0]) pickPlayer('a', found[0]);
+    if (found[1]) pickPlayer('b', found[1]);
+    setHydrating(false);
+  };
 
   // ── keep the URL in sync with the current selection ──────────
   useEffect(() => {
@@ -452,22 +468,19 @@ export default function Compare() {
   // ── render ────────────────────────────────────────────────────
   return (
     <div className="cmp-page">
-      {/* Cinematic photo header — house hero pattern */}
-      <header className="cmp-hero">
-        <div className="cmp-hero-media" aria-hidden="true">
-          <img src={`${process.env.PUBLIC_URL}/images/CFB Content/action-1.jpg`} alt="" />
-        </div>
-        <div className="cmp-hero-scrim-x" aria-hidden="true" />
-        <div className="cmp-hero-scrim-y" aria-hidden="true" />
-        <div className="cmp-hero-inner">
-          <div className="eyebrow">Head to head</div>
-          <h1 className="cmp-title">Compare</h1>
-          <p className="cmp-lede">
-            Pick two college prospects and the ensemble scores them side by side —
-            probability, projection, factor attributions and historical comps.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        title={bothPicked ? `${slots.a.player.name} or ${slots.b.player.name}` : 'Compare two players'}
+        lede={bothPicked ? null : 'Put two college players side by side: the odds, the likely pick, and why.'}
+        cutouts={(bothPicked ? [slots.a.player, slots.b.player] : MATCHUP).map((p, i) => (
+          <Cutout key={`${i}-${p.name}`}>
+            <PlayerPhoto id={p.espn_id} name={p.name} className="ph-photo-one" />
+          </Cutout>
+        ))}
+      >
+        {!slots.a.player && !slots.b.player && !hydrating && (
+          <button type="button" className="btn-primary" onClick={runMatchup}>Compare Manning and Mestemaker</button>
+        )}
+      </PageHero>
       <div className="cmp-shell">
 
         {/* ── Two search boxes ── */}

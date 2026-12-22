@@ -36,3 +36,10 @@
 .dr-slider p{margin-bottom:0}
 .dr-room details{margin:12px 0}
 .dr-room details summary,.dr-room section a{color:var(--color-accent);cursor:pointer}
+
+.dr-feature{position:relative;min-height:230px;padding-right:230px}
+.dr-photo{position:absolute;right:20px;bottom:0;height:100%;width:210px}
+.dr-photo-img{width:100%;height:96%;object-fit:contain;object-position:center bottom;position:absolute;bottom:0}
+.dr-photo-img-head{height:72%}
+.dr-room{padding-top:32px}
+@media(max-width:760px){.dr-feature{padding-right:30px;padding-bottom:170px}.dr-photo{height:160px;right:0}}
