@@ -8,7 +8,7 @@ export const SECTIONS = [
       { to: '/', label: 'Draft board', hint: 'The class in order, on the field' },
       { to: '/leaderboard', label: 'All players', hint: 'Every college player the model has graded' },
       { to: '/big-board', label: 'Big boards', hint: 'Jared’s order, or build your own' },
-      { to: '/services', label: 'College stars', hint: 'The top of the board in photos' },
+      { to: '/services', label: 'College stars', hint: 'The top players in their own colors' },
       { to: '/hs-prospects', label: 'Recruits', hint: 'High school classes and star ratings' },
       { to: '/compare', label: 'Compare', hint: 'Two players side by side' },
       { to: '/predict', label: 'Predict', hint: 'Run the model on any college player' },

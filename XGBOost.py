@@ -2438,6 +2438,10 @@ def load_prospect_cache() -> None:
         print(f"Failed to load prospect cache: {exc}")
 
 
+def _jersey_of(espn_id) -> str:
+    return _FIELD_DATA["jersey"].get(str(espn_id or ""), "")
+
+
 def _maybe_reload_prospect_cache() -> None:
     """Hot-reload the prospect cache if the JSON file changed on disk.
 
@@ -4126,6 +4130,7 @@ def search_all():
                 "position":            p.get("position") or "",
                 "team":                team,
                 "espn_team_id":        p.get("espn_team_id") or "",
+                "jersey":              p.get("jersey") or "",
                 "grade":               p.get("grade"),
                 "success_probability": p.get("success_probability"),
                 "kind":                "college",
@@ -4450,11 +4455,13 @@ def predict():
             "requested_name":      player_name,
             "resolved_name":       str(player_data.get("name", player_name)),
             "espn_id":             espn_id or None,
+            "jersey":              _jersey_of(espn_id),
             "espn_team_id":        espn_team_id or None,
             "success":             success_label,
             "confidence":          confidence,
             "reasoning":           reasoning,
-            "predicted_position":  predicted_position,
+            "predicted_position":  dv_board.exact_position(
+                {"espn_id": espn_id, "position": predicted_position}, dv_board.load_positions()),
             "success_probability": success_probability,
             "model_confidence":    confidence,
             "model_used":          model_used,

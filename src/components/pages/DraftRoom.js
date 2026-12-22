@@ -4,8 +4,9 @@ import {anonFetch} from '../../lib/api';
 import {panelAvailable, runPanel} from '../../lib/localPanel';
 import {roomScore} from '../../lib/roomScore';
 import PageHero from '../PageHero';
-import PlayerPhoto from '../PlayerPhoto';
-import {actionFor, idForSlug} from '../../lib/media';
+import PlayerArt from '../PlayerArt';
+import {actionFor} from '../../lib/media';
+import {teamLook} from '../../lib/jersey';
 import './DraftRoom.css';
 
 function Vote({entry, players}) {
@@ -26,6 +27,7 @@ function Dossier({room, available}) {
   const [weight,setWeight] = useState(0);
   const order = roomScore(players,weight);
   const lead = order[0];
+  const look = teamLook(lead.espn_team_id, lead.college);
   const baseline = players[room.baseline];
   const alternative = order[1];
   const run = async () => {
@@ -41,12 +43,12 @@ function Dossier({room, available}) {
   };
   return <>
     <div className="dr-source">{room.snapshot ? 'Saved example' : 'Board'} · {room.board_date?.slice(0,10)} · {room.model} · {local ? 'On-device panel' : panel ? 'Recorded Qwen panel' : 'Model ranking only'}</div>
-    <article className="dr-feature">
+    <article className="dr-feature" style={{background:`#${look.main}`,color:`#${look.text}`}}>
       <div><div className="dr-kicker">{room.name} • PICK {room.pick} • {weight ? 'YOUR SCENARIO' : 'MODEL LEADER'}</div>
         <h2>{lead.name}</h2>
         <p>{lead.college} · {lead.position} · Projected #{lead.projected_pick}</p>
         <Link to={lead.page}>View current scouting report ↗</Link></div>
-      <div className="dr-photo"><PlayerPhoto id={lead.espn_id || idForSlug(lead.page.replace('/player/', ''))} name={lead.name} className="dr-photo-img"/></div>
+      <PlayerArt plain className="dr-art" player={{...lead, id: lead.espn_id, team: lead.college}}/>
       <div className="dr-pct">{lead.success_probability}%<small>Model starter probability</small></div>
     </article>
     <section className="dr-slider">

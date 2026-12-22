@@ -5,9 +5,8 @@ import { anonFetch } from '../../lib/api';
 import InfoTip from '../InfoTip';
 import MarketPanel, { playerRows, gapOf, isPriced, fmtGap } from '../MarketPanel';
 import { getPlayerMarkets } from '../../lib/edgeData';
-import PageHero, { Cutout } from '../PageHero';
-import PlayerPhoto from '../PlayerPhoto';
-import { actionFor } from '../../lib/media';
+import PlayerStage from '../PlayerStage';
+import { fromBoard } from '../../lib/board';
 import './PlayerPage.css';
 
 // ── Shared slug helper ───────────────────────────────────────────────────
@@ -36,12 +35,6 @@ function trendOf(p) {
   const delta = Number(t.delta_prob);
   if (!Number.isFinite(delta) || delta === 0) return null;
   return delta;
-}
-
-// "’28" from 2028; null when the class is unknown.
-function shortClass(year) {
-  const y = Number(year);
-  return Number.isFinite(y) && y > 2000 ? `’${String(y).slice(2)}` : null;
 }
 
 // The slug is lossy (punctuation stripped), so we can't just un-dash it.
@@ -89,6 +82,7 @@ export default function PlayerPage() {
   const [why, setWhy] = useState({ loading: true, factors: null, comps: null, error: false });
   const [boardRank, setBoardRank] = useState(null);
   const [marketChip, setMarketChip] = useState(null);
+  const [drive, setDrive] = useState({ dates: [], line: '' }); // his chance, week by week
   // {year, rank} when a market prices him for a draft other than his model class
   const [otherDraft, setOtherDraft] = useState(null);
 
@@ -111,6 +105,17 @@ export default function PlayerPage() {
     });
     return () => { cancelled = true; };
   }, [slug]);
+
+  useEffect(() => {
+    setDrive({ dates: [], line: '' });
+    if (!player || !player.espn_id) return undefined;
+    let alive = true;
+    anonFetch(`/api/field/line?espn_id=${encodeURIComponent(player.espn_id)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive && d) setDrive(d); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [player]);
 
   // Tab title and description: the player's own, so a shared link, a history
   // entry and a search result all name him (the server sends the same text
@@ -198,9 +203,9 @@ export default function PlayerPage() {
         ? Boolean(top5.row.disagreement)
         : Boolean(top5.row.ledger_eligible) && Math.abs(top5Gap) >= 10);
       if (disagrees) {
-        setMarketChip(`Gap ${fmtGap(top5Gap)} vs market`);
+        setMarketChip(`We are ${fmtGap(top5Gap)} from the market. See why.`);
       } else if (rows.some(({ row }) => isPriced(row))) {
-        setMarketChip('On the futures board');
+        setMarketChip('See his Kalshi odds.');
       }
     });
     return () => { cancelled = true; };
@@ -259,55 +264,25 @@ export default function PlayerPage() {
   const trend = trendOf(player);
   const sp = player.success_probability;
   const tier = gradeTier(player.grade);
-  const cls = shortClass(player.draft_class);
-  const action = actionFor(player.espn_id);
   const isEst = player.data_source && player.data_source !== 'espn_live';
 
   return (
     <div className="pp-page">
 
-      <PageHero
-        size="tall"
-        title={player.name}
-        cutouts={(
-          <Cutout>
-            <PlayerPhoto
-              id={player.espn_id}
-              name={player.name}
-              className="ph-photo-one"
-              fallback={player.espn_team_id ? (
-                <img
-                  className="pp-hero-logo"
-                  src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${player.espn_team_id}.png`}
-                  alt={`${player.team || ''} logo`}
-                />
-              ) : null}
-            />
-          </Cutout>
+      <PlayerStage
+        heading="h1"
+        player={{ ...fromBoard(player), line: drive.line }}
+        dates={drive.dates}
+        note={(isEst || boardRank != null || marketChip) && (
+          <p className="stage-note">
+            {[boardRank != null && `No. ${boardRank} on Jared’s ${player.draft_class} board.`, isEst && 'Estimated from his position and school: he has no verified stats yet.'].filter(Boolean).join(' ')}
+            {marketChip && <> <Link to="/futures">{marketChip}</Link></>}
+          </p>
         )}
       >
-        <div className="pp-meta">
-          <span className="pp-meta-pos">{(player.position || '?').toUpperCase()}</span>
-          <span className="pp-meta-sep" aria-hidden="true">·</span>
-          <span>{player.team || 'Unknown school'}</span>
-          {player.class_year && (
-            <>
-              <span className="pp-meta-sep" aria-hidden="true">·</span>
-              <span>{player.class_year}</span>
-            </>
-          )}
-          {isEst && (
-            <span className="pp-est" title="No verified season stats — profile is estimated">EST</span>
-          )}
-          {cls && <span className="pp-class-chip">{cls} draft class</span>}
-          {boardRank != null && cls && (
-            <span className="pp-board-chip">№{boardRank} on the {cls} Board</span>
-          )}
-          {marketChip && (
-            <Link className="pp-board-chip pp-market-chip" to="/futures">{marketChip}</Link>
-          )}
-        </div>
-      </PageHero>
+        <Link className="stage-main" to={`/compare?a=${slug}`}>Compare him</Link>
+        <Link to="/mock-draft">Draft him</Link>
+      </PlayerStage>
 
       <div className="pp-main">
 
@@ -384,9 +359,6 @@ export default function PlayerPage() {
               </div>
             ))}
           </div>
-          {action && (
-            <img className="pp-action" src={action.src} alt={`${player.name} in a game`} style={{ objectPosition: action.focus }} loading="lazy" />
-          )}
           </div>
         </section>
 

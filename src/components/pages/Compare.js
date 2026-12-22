@@ -3,8 +3,8 @@ import React, {
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
-import PageHero, { Cutout } from '../PageHero';
-import PlayerPhoto from '../PlayerPhoto';
+import PlayerArt from '../PlayerArt';
+import { teamLook } from '../../lib/jersey';
 import './Compare.css';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -51,8 +51,8 @@ async function resolveSlug(slug) {
 
 // The two quarterbacks people argue about; one press runs the comparison.
 const MATCHUP = [
-  { name: 'Arch Manning', espn_id: '4870906', slug: 'arch-manning-texas-longhorns' },
-  { name: 'Drew Mestemaker', espn_id: '5219834', slug: 'drew-mestemaker-oklahoma-state-cowboys' },
+  { name: 'Arch Manning', espn_id: '4870906', espn_team_id: '251', jersey: '16', team: 'Texas Longhorns', slug: 'arch-manning-texas-longhorns' },
+  { name: 'Drew Mestemaker', espn_id: '5219834', espn_team_id: '197', jersey: '17', team: 'Oklahoma State Cowboys', slug: 'drew-mestemaker-oklahoma-state-cowboys' },
 ];
 
 const emptySlot = () => ({
@@ -468,19 +468,25 @@ export default function Compare() {
   // ── render ────────────────────────────────────────────────────
   return (
     <div className="cmp-page">
-      <PageHero
-        title={bothPicked ? `${slots.a.player.name} or ${slots.b.player.name}` : 'Compare two players'}
-        lede={bothPicked ? null : 'Put two college players side by side: the odds, the likely pick, and why.'}
-        cutouts={(bothPicked ? [slots.a.player, slots.b.player] : MATCHUP).map((p, i) => (
-          <Cutout key={`${i}-${p.name}`}>
-            <PlayerPhoto id={p.espn_id} name={p.name} className="ph-photo-one" />
-          </Cutout>
-        ))}
-      >
-        {!slots.a.player && !slots.b.player && !hydrating && (
-          <button type="button" className="btn-primary" onClick={runMatchup}>Compare Manning and Mestemaker</button>
-        )}
-      </PageHero>
+      <header className="faceoff">
+        <div className="faceoff-words">
+          <h1>{bothPicked ? `${slots.a.player.name} or ${slots.b.player.name}?` : 'Compare two players'}</h1>
+          {!bothPicked && <p>Put two college players side by side: the odds, the likely pick, and why.</p>}
+          {!slots.a.player && !slots.b.player && !hydrating && (
+            <button type="button" className="btn-primary" onClick={runMatchup}>Compare Manning and Mestemaker</button>
+          )}
+        </div>
+        {[slots.a.player || MATCHUP[0], slots.b.player || MATCHUP[1]].map((p, i) => {
+          const look = teamLook(p.espn_team_id, p.team);
+          return (
+            <div key={`${i}-${p.name}`} className="faceoff-side" style={{ background: `#${look.main}`, color: `#${look.text}` }}>
+              <PlayerArt player={p} plain className="faceoff-art" />
+              <b>{p.name}</b>
+              <span>{look.school}</span>
+            </div>
+          );
+        })}
+      </header>
       <div className="cmp-shell">
 
         {/* ── Two search boxes ── */}

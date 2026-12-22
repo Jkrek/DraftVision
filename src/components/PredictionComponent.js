@@ -5,8 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { anonFetch } from '../lib/api';
 import { getPlayerMarkets } from '../lib/edgeData';
 import InfoTip from './InfoTip';
-import PlayerPhoto from './PlayerPhoto';
-import { actionFor } from '../lib/media';
+import PlayerArt from './PlayerArt';
 import GapBar, { gapWord } from './GapBar';
 import GenBurst from './GenBurst';
 import { playerRows, topFiveRow, gapOf, fmtGap } from './MarketPanel';
@@ -144,7 +143,10 @@ const avTierLabel = (av) => (
 
 // One-tap starters for the empty state — recognizable names beat a blank box.
 const SUGGESTED_PLAYERS = [
-  ['Jeremiah Smith', '5079720'], ['Arch Manning', '4870906'], ['Leonard Moore', '5079629'], ['Colin Simmons', '5079689'],
+  { name: 'Jeremiah Smith', id: '5079720', teamId: '194', jersey: '4' },
+  { name: 'Arch Manning', id: '4870906', teamId: '251', jersey: '16' },
+  { name: 'Leonard Moore', id: '5079629', teamId: '87', jersey: '15' },
+  { name: 'Colin Simmons', id: '5079689', teamId: '251', jersey: '1' },
 ];
 
 // ── Main component ─────────────────────────────────────────────────────────
@@ -417,10 +419,10 @@ export default function PredictionComponent() {
         {!prediction && !predicting && !predError && (
           <div className="predict-empty">
             <div className="predict-try" role="group" aria-label="Suggested players">
-              {SUGGESTED_PLAYERS.map(([name, id]) => (
-                <button key={name} type="button" className="predict-try-card" onClick={() => resolveAndPredict(name)}>
-                  <PlayerPhoto id={id} name="" className="predict-try-photo" />
-                  <span>{name}</span>
+              {SUGGESTED_PLAYERS.map((p) => (
+                <button key={p.name} type="button" className="predict-try-card" onClick={() => resolveAndPredict(p.name)}>
+                  <PlayerArt player={p} className="predict-try-art" />
+                  <b>{p.name}</b>
                 </button>
               ))}
             </div>
@@ -484,7 +486,7 @@ export default function PredictionComponent() {
                 <div className="report-sweep" aria-hidden="true" />
                 {tier === 'gen' && <GenBurst />}
                 <div className="report-hero-content">
-                  {espnId && <PlayerPhoto id={espnId} name={name} className="report-photo" />}
+                  <PlayerArt className="report-art" plain player={{ name, id: espnId, teamId, team, position: pos, jersey: prediction.jersey }} />
                   <div className="report-identity">
                     <h1 className="report-name">{name}</h1>
                     <div className="report-sub">
@@ -640,9 +642,6 @@ export default function PredictionComponent() {
                       Nearest profiles across the model&rsquo;s engineered feature vector,
                       restricted to players at the same position group.
                     </p>
-                    {actionFor(espnId) && (
-                      <img className="report-action" src={actionFor(espnId).src} alt={`${name} in a game`} style={{ objectPosition: actionFor(espnId).focus }} />
-                    )}
                   </div>
                 )}
               </section>

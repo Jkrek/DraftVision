@@ -1,33 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
-import { actionFor, hasPhoto, image } from '../../lib/media';
-import { positionName, schoolName, splitName } from '../../lib/board';
+import { actionFor, image } from '../../lib/media';
+import { schoolName } from '../../lib/board';
 import PageHero from '../PageHero';
-import PlayerPhoto from '../PlayerPhoto';
+import PlayerArt from '../PlayerArt';
 import './services.css';
 
-/* College stars — the board as a wall of photos. A player with a full cutout
-   gets a wide red tile; everyone else a headshot on the dark one. */
+/* College stars — the board as a wall of players in their own colors. */
 const CLASSES = ['2027', '2028', '2029'];
 const STEP = 24;
 
-function Star({ player }) {
-  const big = hasPhoto(player.espn_id);
-  const [first, last] = splitName(player.name);
+function Star({ player: p }) {
   return (
-    <Link className={big ? 'star star-big' : 'star'} to={`/player/${player.slug}`}>
-      <PlayerPhoto
-        id={player.espn_id}
-        name=""
-        lazy
-        className="star-photo"
-        fallback={<span className="star-num" aria-hidden="true">{player.board_rank}</span>}
-      />
+    <Link className="star" to={`/player/${p.slug}`}>
+      <PlayerArt player={p} className="star-art" lazy />
       <span className="star-words">
-        <b>{big ? <>{first}<br />{last}</> : player.name}</b>
-        <span>{big ? positionName(player.position) : player.position}, {schoolName(player.team)}</span>
-        <span>No. {player.board_rank}{player.success_probability != null ? `, ${Math.round(player.success_probability)}% to succeed` : ''}</span>
+        <b>{p.name}</b>
+        <span>{p.position}, {schoolName(p.team)}</span>
+        <span>No. {p.board_rank}{p.success_probability != null ? `, ${Math.round(p.success_probability)}% to succeed` : ''}</span>
       </span>
     </Link>
   );
@@ -53,7 +44,7 @@ export default function CollegeStars() {
     <div className="stars-page">
       <PageHero
         title="College stars"
-        lede="The top of the board in photos. Pick anyone to read his report."
+        lede="The 96 best players in each class. Pick anyone to read his report."
         photo={{ src: image('action/5079720.webp'), alt: 'Jeremiah Smith of Ohio State runs past a defender', focus: actionFor('5079720').focus }}
       />
       <div className="stars-main">

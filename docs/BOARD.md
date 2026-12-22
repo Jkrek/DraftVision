@@ -34,11 +34,18 @@ After a restart the board uses the prices the weekly job saved in `training_data
 
 Prices only say where a player will be picked. His chance of NFL success is the model's alone.
 
-## Player photos
+## Pictures: jerseys for players, photos for pages
 
-One table, [`src/lib/media.js`](../src/lib/media.js), feeds every page. To add a player, save his files under his ESPN id and add a line:
+Every player is drawn the same way, by [`PlayerArt`](../src/components/PlayerArt.js): his jersey in his school's colors with his name and number, and his ESPN headshot in front when there is one. That works for all 15,000. Photos and cutouts are only for page headers, banners and the recruits page, from the table in [`src/lib/media.js`](../src/lib/media.js). Record where each one came from in [IMAGE_SOURCES.md](IMAGE_SOURCES.md).
 
-- `public/images/players/<id>.webp`: background removed. He stands in the end zone and gets a large tile on College stars.
-- `public/images/action/<id>.webp`: the full photo, shown on his player page.
+- School colors: `src/lib/teams.json`, rebuilt by `python scripts/build_teams.py`.
+- Jersey numbers and each player's weekly line: `training_data/field.json`, rebuilt with the board.
 
-Everyone else gets his ESPN headshot. Record where each photo came from in [IMAGE_SOURCES.md](IMAGE_SOURCES.md).
+ESPN lists many players only as OL, DL or DB. `training_data/positions.json` holds the exact position for top prospects where outside boards agree. Add a player there when he shows up at the wrong spot on a depth chart. The models still use ESPN's label.
+
+## Mock draft
+
+`training_data/nfl_teams.json` has each NFL team's colors and the numbers its roster is wearing. The weekly job runs `python dv_nfl.py`, which keeps the old file if ESPN comes back incomplete. The rules are in [`rookie.js`](../src/components/pages/simulator/rookie.js):
+
+- **Number.** He keeps his college number if NFL rules allow it at his position and nobody on the roster has it. If not, he takes the nearest free one with the same last digit. Retired numbers are not checked.
+- **Depth chart.** He goes to the spot at his position whose starter's contract ends first. If that contract ends after this season he is listed first; otherwise he sits second.

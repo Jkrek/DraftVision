@@ -164,21 +164,21 @@
 /* One press runs him — a photo beats an empty box. */
 .predict-try { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; }
 .predict-try-card {
-  position: relative;
-  height: 330px;
+  display: flex;
+  flex-direction: column;
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-bottom: 6px solid var(--chalk);
-  background: var(--zone);
-  color: #FFFFFF;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--chalk);
   font: inherit;
   cursor: pointer;
 }
 .predict-try-card:hover { outline: 3px solid var(--chalk); }
-.predict-try-photo { position: absolute; left: 6%; bottom: 0; width: 88%; height: 90%; object-fit: contain; object-position: center bottom; }
-.predict-try-card span { position: absolute; left: 10px; bottom: 10px; padding: 7px 11px; border-radius: var(--radius-md); background: var(--panel); font-size: 15px; font-weight: 700; }
-@media (max-width: 860px) { .predict-try { grid-template-columns: 1fr 1fr; } .predict-try-card { height: 230px; } }
+.predict-try-art { width: 100%; height: 230px; }
+.predict-try-card b { padding: 14px 16px; font-size: 19px; font-weight: 780; text-align: left; }
+@media (max-width: 860px) { .predict-try { grid-template-columns: 1fr 1fr; } .predict-try-art { height: 150px; } .predict-try-card b { padding: 10px 12px; font-size: 16px; } }
 
 .predict-empty-meta {
   margin: 0;
@@ -275,7 +275,7 @@
 .report-hero-content {
   position: relative;
   z-index: 1;
-  padding: 58px 34px 0 34px;
+  padding: 40px 34px 0 34px;
   display: flex;
   flex-wrap: wrap;
   gap: 34px 44px;
@@ -285,9 +285,7 @@
 .report-identity { padding-bottom: 56px; }
 
 /* He stands on the card's bottom edge; an ESPN headshot is shorter. */
-.report-photo { flex: 0 0 auto; height: 270px; width: auto; max-width: 260px; margin-top: -36px; object-fit: contain; object-position: bottom center; }
-.report-photo-head { height: 180px; margin-top: 0; }
-.report-action { width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius-md); }
+.report-art { flex: 0 0 auto; width: 300px; height: 240px; align-self: center; }
 
 .report-identity { flex: 1 1 300px; }
 
