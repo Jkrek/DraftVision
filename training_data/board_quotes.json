@@ -1,0 +1,68 @@
+{
+  "as_of": "2026-12-22T21:03:04.836616+00:00",
+  "quotes": [
+    {
+      "draft_year": 2027,
+      "espn_id": "5079720",
+      "player": "Jeremiah Smith",
+      "n": 5,
+      "bid": 79,
+      "ask": 88,
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "draft_year": 2027,
+      "espn_id": "5079629",
+      "player": "Leonard Moore",
+      "n": 5,
+      "bid": 71,
+      "ask": 78,
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "draft_year": 2027,
+      "espn_id": "5079689",
+      "player": "Colin Simmons",
+      "n": 5,
+      "bid": 71,
+      "ask": 75,
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "draft_year": 2027,
+      "espn_id": "4870906",
+      "player": "Arch Manning",
+      "n": 5,
+      "bid": 6,
+      "ask": 8,
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "draft_year": 2027,
+      "espn_id": "5219834",
+      "player": "Drew Mestemaker",
+      "n": 5,
+      "bid": 78,
+      "ask": 89,
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "draft_year": 2027,
+      "espn_id": "5141684",
+      "player": "Austin Simmons",
+      "n": 5,
+      "bid": 31,
+      "ask": 39,
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    },
+    {
+      "draft_year": 2027,
+      "espn_id": "5121169",
+      "player": "Darian Mensah",
+      "n": 5,
+      "bid": 10,
+      "ask": 20,
+      "url": "https://kalshi.com/markets/kxnfldrafttop"
+    }
+  ]
+}

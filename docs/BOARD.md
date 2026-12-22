@@ -30,4 +30,10 @@ The market gets half the say until 30 days before the draft, rising to 90% two d
 
 Two months out the market was not better, so it does not get more than half. Re-run `python scripts/backtest_market_blend.py` after the 2027 draft before changing the weights.
 
+After a restart the board uses the prices the weekly job saved in `training_data/board_quotes.json` until live ones arrive, so the order does not jump. Saved prices older than 14 days are ignored.
+
 Prices only say where a player will be picked. His chance of NFL success is the model's alone.
+
+## Player photos on the home page
+
+Save the photo, background removed, as `public/images/players/<ESPN id>.webp` and add the id to `PHOTOS` in [`src/lib/board.js`](../src/lib/board.js). Everyone else gets his ESPN headshot. Record where the photo came from in [IMAGE_SOURCES.md](IMAGE_SOURCES.md).

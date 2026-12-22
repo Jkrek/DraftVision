@@ -5,7 +5,7 @@ import React, {
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { anonFetch } from '../lib/api';
-import { toggleTheme } from '../theme';
+import { NAV_PAGES } from '../lib/nav';
 import './CommandPalette.css';
 
 /*
@@ -28,19 +28,7 @@ const MAX_PLAYERS = 8;
 const DEBOUNCE_MS = 150;
 const COPIED_MS = 1200;
 
-const PAGES = [
-  { to: '/predict',      label: 'Predict',      hint: 'Run the model on any college player' },
-  { to: '/leaderboard',  label: 'Model Board',  hint: 'Every prospect the model has graded' },
-  { to: '/big-board',    label: 'Big Board',    hint: 'The board, ranked and filterable' },
-  { to: '/futures',      label: 'Futures',      hint: 'Live disagreements with the market' },
-  { to: '/hs-prospects', label: 'HS Prospects', hint: 'High-school recruits and star ratings' },
-  { to: '/compare',      label: 'Compare',      hint: 'Two prospects, one screen' },
-  { to: '/mock-draft',   label: 'Mock Draft',   hint: 'Build a round with the model' },
-  { to: '/draft-room', label: 'AI Draft Room', hint: 'Compare the board with a scouting panel' },
-  { to: '/team-needs',   label: 'Team Needs',   hint: 'NFL depth charts by contract year' },
-  { to: '/backtest',     label: 'Backtest',     hint: 'How the model scored past classes' },
-  { to: '/',             label: 'Home',         hint: 'Back to the front page' },
-];
+const PAGES = NAV_PAGES;
 
 // Shareable slug: "name-team" lowercased, spaces→'-', strip non-alnum except dash.
 function slugify(name, team) {
@@ -304,13 +292,6 @@ export default function CommandPalette() {
     }
     const rest = [
       {
-        key: 'action-theme',
-        kind: 'action',
-        name: 'Toggle theme',
-        sub: 'Switch between the light and dark ground',
-        run: () => { toggleTheme(); },
-      },
-      {
         key: 'action-copy',
         kind: 'action',
         name: 'Copy link to this page',
@@ -320,8 +301,8 @@ export default function CommandPalette() {
       {
         key: 'action-record',
         kind: 'action',
-        name: 'Go to the paper record',
-        sub: 'Every logged futures call, scored',
+        name: 'See the Kalshi record',
+        sub: 'Every recorded disagreement, scored after the draft',
         run: () => go('/futures#record'),
       },
     ].filter((a) => fuzzyMatch(q, `${a.name} ${a.sub}`));

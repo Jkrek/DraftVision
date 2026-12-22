@@ -153,6 +153,7 @@ def test_board_endpoint():
     import XGBOost as app
     import dv_edge
     c = app.app.test_client()
+    dv_edge.BOARD_QUOTES_PATH = "/nonexistent"
     d = c.get("/api/board?class=2027&limit=20").get_json()
     top = [p for p in d["players"] if p["board_rank"] <= 20]
     assert [p["board_rank"] for p in top] == list(range(1, 21))
@@ -173,6 +174,26 @@ def test_board_endpoint():
         dv_edge.top_n_quotes = real
     moved = next(p for p in d["players"] if p["name"] == who["name"])
     assert moved["board_rank"] < 10 and moved["model_rank"] == 20 and moved["market"]["chance"] == 92.0
+
+
+def test_saved_quotes_stand_in_until_live_prices_arrive():
+    import dv_edge
+    now = datetime.datetime.now(datetime.timezone.utc)
+    q = {"draft_year": 2027, "espn_id": "1", "n": 5, "bid": 40, "ask": 44, "url": "u"}
+    path = dv_edge.BOARD_QUOTES_PATH
+    with tempfile.TemporaryDirectory() as d:
+        dv_edge.BOARD_QUOTES_PATH = os.path.join(d, "q.json")
+        try:
+            assert dv_edge.top_n_quotes([], 2027) == ([], {"state": "warming", "as_of": None, "saved": False})
+            for age, kept in ((3, True), (30, False)):
+                as_of = (now - datetime.timedelta(days=age)).isoformat()
+                with open(dv_edge.BOARD_QUOTES_PATH, "w") as f:
+                    json.dump({"as_of": as_of, "quotes": [q, dict(q, draft_year=2028)]}, f)
+                quotes, info = dv_edge.top_n_quotes([], 2027)
+                assert (quotes == [q]) is kept and info["saved"] is kept, age
+                assert dv_edge.cache_control_for(info) == dv_edge.CACHE_CONTROL_NONE
+        finally:
+            dv_edge.BOARD_QUOTES_PATH = path
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@
   filter: saturate(1.15) contrast(1.04) brightness(0.97);
 }
 [data-theme="dark"] .bb-hero-media img {
-  filter: saturate(1.5) contrast(1.1) brightness(0.82);
+  filter: grayscale(1) contrast(1.1) brightness(0.82);
 }
 
 
@@ -822,4 +822,9 @@
     -webkit-backdrop-filter: none;
     background: color-mix(in srgb, var(--color-bg) 96%, transparent);
   }
+}
+
+/* Phones have the section bar at the bottom; the save bar sits on top of it. */
+@media (max-width: 760px) {
+  .bb-savebar { bottom: calc(63px + env(safe-area-inset-bottom)); padding: 12px 20px; }
 }

@@ -34,7 +34,7 @@
   filter: saturate(1.15) contrast(1.04) brightness(0.97);
 }
 [data-theme="dark"] .cmp-hero-media img {
-  filter: saturate(1.5) contrast(1.1) brightness(0.82);
+  filter: grayscale(1) contrast(1.1) brightness(0.82);
 }
 .cmp-hero-scrim-x {
   position: absolute;

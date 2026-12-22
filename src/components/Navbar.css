@@ -1,438 +1,191 @@
-/* ── Navbar — Nocturne ──────────────────────────────────────────────────────── */
+/* ── Header ──────────────────────────────────────────────────────────────── */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--color-divider);
-  transition: background 0.3s ease, box-shadow 0.3s ease;
+  background: var(--head);
 }
 
-.navbar-container {
-  max-width: 1280px;
+.navbar-row {
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0 32px;
-  height: 62px;
+  padding: 0 40px;
+  height: 72px;
   display: flex;
   align-items: center;
-  gap: 24px;
-  transition: height 0.3s ease;
+  gap: 40px;
 }
 
-.navbar-condensed .navbar-container {
-  height: 54px;
-}
-
-.navbar-condensed {
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-neutral-100) 14%, transparent);
-}
-
-/* ── Scroll progress line ── */
-.navbar-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-accent-500), var(--color-accent-300));
-  transform: scaleX(0);
-  transform-origin: left;
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* ── Logo ── */
 .navbar-logo {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
+  flex: none;
+  color: var(--chalk);
+  font-size: 21px;
+  font-weight: 800;
+  font-stretch: 112%;
   text-decoration: none;
-  cursor: pointer;
-  flex-shrink: 0;
 }
 
-.navbar-logo-mark {
-  display: block;
-  overflow: visible;
-}
+.nav-sections { display: flex; align-self: stretch; gap: 28px; }
 
-.navbar-logo-text {
-  font-size: 14.5px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
-}
-
-.navbar-logo-accent {
-  color: var(--color-accent-300);
-}
-
-/* ── Desktop links ── */
-.nav-menu-desktop {
+.nav-section {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 8px;
-}
-
-.nav-link {
-  padding: 7px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  color: var(--color-neutral-400);
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  color: var(--chalk);
+  font-size: 16px;
+  font-weight: 550;
   text-decoration: none;
-  transition: color 0.15s ease, background 0.15s ease;
   white-space: nowrap;
 }
+.nav-sections .nav-section { border-width: 4px 0; }
+.nav-section:hover { color: #FFFFFF; }
+.nav-section[aria-current] { font-weight: 750; }
+.nav-sections .nav-section[aria-current] { border-bottom-color: var(--brand-red); }
 
-.nav-link:hover {
-  color: var(--color-neutral-200);
-  background: color-mix(in srgb, var(--color-text) 5%, transparent);
-}
+.nav-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
 
-.nav-link-active,
-.nav-link-active:hover {
-  color: var(--color-accent-300);
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-}
-
-/* ── Grouped entries (disclosure menus) ── */
-.nav-group {
-  position: relative;
-}
-
-/* .nav-right styles bare buttons; this one lives in .nav-menu-desktop, so it
-   needs its own reset to look like the links beside it. */
-.nav-group-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: none;
-  font-family: var(--font-body);
-  line-height: inherit;
-  cursor: pointer;
-}
-
-.nav-caret {
-  width: 5px;
-  height: 5px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  opacity: 0.7;
-  transition: transform 0.15s ease;
-}
-.nav-group-btn[aria-expanded="true"] .nav-caret {
-  transform: translateY(1px) rotate(225deg);
-}
-
-.nav-drop {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  min-width: 250px;
-  padding: 6px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 70;
-}
-
-.nav-drop-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 9px 12px;
-  border-radius: 6px;
-  text-decoration: none;
-  transition: background 0.15s ease;
-}
-.nav-drop-item:hover,
-.nav-drop-item:focus-visible {
-  background: color-mix(in srgb, var(--color-text) 5%, transparent);
-}
-.nav-drop-label {
-  font-size: 13px;
-  color: var(--color-neutral-100);
-}
-.nav-drop-item-active .nav-drop-label {
-  color: var(--color-accent-300);
-}
-.nav-drop-hint {
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-/* Live dot — "there is at least one disagreement on the futures board".
-   6px accent, slow opacity pulse; static under reduced motion. */
-.nav-live-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  vertical-align: 1px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .nav-live-dot {
-    animation: navLivePulse 1.6s ease-in-out infinite;
-  }
-}
-@keyframes navLivePulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.45; }
-}
-
-/* ── Right side ── */
-.nav-right {
+.nav-find {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-left: auto;
-}
-
-/* AuthButton renders a bare <button> — style it here */
-.nav-right button,
-.nav-menu-mobile-auth button {
-  background: transparent;
-  border: none;
-  padding: 7px 4px;
-  font-family: var(--font-body);
-  font-size: 13px;
+  gap: 10px;
+  width: 230px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-md);
+  background: var(--panel);
   color: var(--color-text-muted);
+  font: inherit;
+  font-size: 15px;
   cursor: pointer;
-  transition: color 0.15s ease;
 }
+.nav-find:hover { border-color: var(--chalk); color: var(--chalk); }
+.nav-find .dv-icon { font-size: 18px; }
 
-.nav-right button:hover,
-.nav-menu-mobile-auth button:hover {
-  color: var(--color-neutral-200);
+/* ── Account ── */
+.nav-signin {
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--chalk);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
 }
+.nav-signin:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .nav-cta {
-  padding: 7px 15px;
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  color: var(--color-accent-300);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 0.2s ease;
-}
-
-.nav-cta:hover {
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-}
-
-/* ── Theme toggle (sun/moon) ── */
-.theme-toggle,
-.nav-right .theme-toggle,
-.nav-menu-mobile-auth .theme-toggle {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  /* Fitts: ≥44px hit area */
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  background: transparent;
-  border: none;
+  height: 44px;
+  padding: 0 18px;
   border-radius: var(--radius-md);
+  background: #FFFFFF;
+  color: var(--ink);
   font-size: 15px;
-  color: var(--color-neutral-400);
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
-}
-
-.theme-toggle:hover,
-.nav-right .theme-toggle:hover,
-.nav-menu-mobile-auth .theme-toggle:hover {
-  color: var(--color-neutral-200);
-  background: color-mix(in srgb, var(--color-text) 6%, transparent);
-}
-
-/* ── Hamburger ── */
-.menu-icon {
-  display: none;
-  background: transparent;
-  border: none;
-  color: var(--color-neutral-300);
-  font-size: 18px;
-  padding: 8px;
-  /* Fitts: ≥44px hit area for the one control that opens everything */
-  min-width: 44px;
-  min-height: 44px;
-  cursor: pointer;
-  margin-left: auto;
-}
-
-/* ── Tight laptop band (961–1180px) ── */
-/* Compact the spacing in this band so the bar keeps its breathing room next
-   to the YouTube link, search, toggle, auth and CTA. */
-@media (min-width: 961px) and (max-width: 1180px) {
-  .navbar-container { gap: 14px; }
-  .nav-menu-desktop { gap: 0; margin-left: 0; }
-  .nav-link { padding: 7px 8px; font-size: 12.5px; }
-  .nav-right { gap: 10px; }
-  .nav-right .theme-toggle { min-width: 36px; }
-  .nav-cta { padding: 7px 11px; }
-}
-@media (min-width: 961px) and (max-width: 1100px) {
-  .navbar-container { gap: 12px; }
-  .nav-link { padding: 7px 7px; }
-  .nav-right { gap: 8px; }
-  .nav-cta { padding: 7px 10px; }
-}
-
-/* ── Mobile slide-down panel ── */
-.nav-menu-mobile {
-  display: none;
-}
-
-@media (max-width: 960px) {
-  .nav-menu-desktop,
-  .nav-right {
-    display: none;
-  }
-
-  .menu-icon {
-    display: block;
-  }
-
-  .nav-menu-mobile {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    overflow: hidden;
-    max-height: 0;
-    padding: 0 24px;
-    background: color-mix(in srgb, var(--color-bg) 97%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid transparent;
-    transition: max-height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.35s ease;
-  }
-
-  .nav-menu-mobile.open {
-    max-height: calc(100vh - 62px);
-    max-height: calc(100dvh - 62px);
-    padding: 12px 24px 20px;
-    border-bottom-color: var(--color-divider);
-  }
-
-  .nav-menu-mobile .nav-link {
-    padding: 12px 12px;
-    font-size: 14px;
-  }
-
-  .nav-mobile-group {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .nav-mobile-heading {
-    padding: 14px 12px 4px;
-    font-size: 11.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-text-faint);
-  }
-
-  /* an ungrouped link after a group is not part of that group */
-  .nav-mobile-group + .nav-link {
-    margin-top: 10px;
-  }
-
-  .nav-menu-mobile.open {
-    overflow-y: auto;
-  }
-
-  .nav-menu-mobile-auth {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 12px 4px;
-    border-top: 1px solid var(--color-divider);
-    margin-top: 8px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .navbar-container,
-  .nav-menu-mobile {
-    transition: none;
-  }
-}
-
-/* JK Football YouTube link — channel ties directly to the site */
-.nav-yt {
-  font-size: 12.5px;
-  color: var(--color-text-muted);
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s;
 }
-.nav-yt:hover {
-  color: var(--color-accent); /* the JK brand red, theme-tuned */
-}
+.nav-cta:hover { background: var(--color-neutral-200); color: var(--ink); }
 
-/* ── ⌘K hint — opens the command palette (desktop only; .nav-right is
-   already hidden ≤960px, this makes it explicit) ── */
-.nav-right .nav-palette {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 9px;
-  background: transparent;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--color-text-muted);
+.nav-account { position: relative; }
+.nav-account-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--chalk);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 750;
   cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
+.nav-account-btn:hover { border-color: var(--chalk); }
+.nav-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 210px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-lg);
+  font-size: 15px;
+}
+.nav-account-menu span { display: block; margin-bottom: 8px; overflow-wrap: anywhere; color: var(--color-text-muted); }
+.nav-account-menu .nav-signin { padding: 0; }
 
-.nav-right .nav-palette:hover {
-  color: var(--color-neutral-200);
-  border-color: var(--color-neutral-700);
-  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+/* ── The pages inside a section ── */
+.nav-pages { border-top: 1px solid var(--color-divider); border-bottom: 1px solid var(--color-divider); background: var(--panel); }
+.nav-pages-row {
+  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  gap: 26px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.nav-pages-row::-webkit-scrollbar { display: none; }
+.nav-page {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.nav-page:hover { color: var(--chalk); }
+.nav-page[aria-current] { color: var(--chalk); font-weight: 750; box-shadow: inset 0 -3px var(--chalk); }
+.nav-page:focus-visible, .nav-section:focus-visible { outline-offset: -2px; }
 
-.nav-palette-key {
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-@media (min-width: 961px) and (max-width: 1180px) {
-  .nav-right .nav-palette { padding: 5px 7px; gap: 5px; }
-}
+/* ── Phone: sections move to the bottom, search becomes an icon ── */
+.nav-bottom { display: none; }
 
 @media (max-width: 960px) {
-  .nav-palette { display: none; }
+  .navbar-row { padding: 0 24px; gap: 24px; }
+  .nav-pages-row { padding: 0 24px; }
+  .nav-sections { gap: 20px; }
+  .nav-find { width: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; color: var(--chalk); }
+  .nav-find span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nav-find .dv-icon { font-size: 22px; }
 }
 
-/* Glassmorphism, sparingly: the sticky bar blurs the page on every scroll
-   frame. Phones drop the blur for a more opaque ground (the mobile panel is
-   97% opaque already, so its blur was pure cost). */
-@media (max-width: 640px) {
-  .navbar {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+@media (max-width: 760px) {
+  .navbar-row { height: 58px; padding: 0 12px 0 20px; }
+  .navbar-logo { font-size: 18px; }
+  .navbar-logo .logo-mark { height: 34px; width: auto; }
+  .nav-right { gap: 4px; }
+  .nav-signin { padding: 0 8px; }
+  .nav-signin + .nav-cta { display: none; } /* signing in also joins the list */
+  .nav-right .nav-cta { height: 40px; padding: 0 14px; }
+  .nav-pages-row { padding: 0 20px; gap: 22px; }
+  .nav-sections { display: none; }
+  .nav-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0 8px env(safe-area-inset-bottom);
+    background: var(--head);
+    border-top: 1px solid var(--color-divider);
   }
-  .nav-menu-mobile {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+  .nav-bottom .nav-section { justify-content: center; min-height: 58px; border-top-width: 4px; }
+  .nav-bottom .nav-section[aria-current] { border-top-color: var(--brand-red); }
+  body { padding-bottom: calc(63px + env(safe-area-inset-bottom)); }
 }

@@ -7,14 +7,16 @@ replaced before the site is promoted more widely.
 
 | File | Used on | Source | Licence / permission |
 |---|---|---|---|
-| `public/videos/hero-bg.mp4`, `hero-poster.jpg` | Home hero (desktop) | | |
-| `public/images/CFB Content/action-1.jpg` | Home hero, Compare | | |
-| `public/images/CFB Content/img-1.jpeg` | Home photo strip | | |
-| `public/images/CFB Content/malachi-toney.webp` | Home photo strip, Big Board | | |
-| `public/images/CFB Content/5000.avif` | Home photo strip | | |
-| `public/images/CFB Content/ahmad-hardy.webp` | Home photo strip, HS Prospects | | |
-| `public/images/CFB Content/usc.jpeg` | Home "Under the hood" | | |
-| `public/images/CFB Content/lamar.png` | Home call-to-action band, Mock Draft | | |
+| `public/images/players/5079629.webp` | Home, Leonard Moore, background removed | Supplied by Jared, original source not recorded | |
+| `public/images/players/5079689.webp` | Home, Colin Simmons, background removed | Supplied by Jared, original source not recorded | |
+| `public/images/players/4870906.webp` | Home, Arch Manning, background removed | Supplied by Jared, original source not recorded | |
+| `public/images/players/5219834.webp` | Home, Drew Mestemaker, background removed | Supplied by Jared, original source not recorded | |
+| `public/images/players/5141684.webp` | Home, Austin Simmons, background removed | Supplied by Jared, original source not recorded | |
+| `public/images/players/5197065.webp` | Home, Ahmad Hardy, background removed | Supplied by Jared, original source not recorded | |
+| `public/images/CFB Content/action-1.jpg` | Compare | | |
+| `public/images/CFB Content/malachi-toney.webp` | Big Board | | |
+| `public/images/CFB Content/ahmad-hardy.webp` | HS Prospects | | |
+| `public/images/CFB Content/lamar.png` | Mock Draft | | |
 | `public/images/CFB Content/cfbstars2.jpeg` | Futures | | |
 | `public/images/CFB Content/zion.webp` | Model Board | | |
 | `public/images/CFB Content/img-0.jpeg`, `img-2.jpeg` | Predict report | | |

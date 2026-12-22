@@ -134,7 +134,7 @@ jobs:
       - name: Record Kalshi paper ledger
         continue-on-error: true
         run: |
-          python dv_edge.py --record-ledger
+          python dv_edge.py --record-ledger --save-quotes
           python dv_edge.py --score-ledger
           python dv_edge.py --sync-history https://draft.jkrek.com
 
@@ -168,6 +168,7 @@ jobs:
                   training_data/enrichment.json \
                   training_data/edge_ledger.json \
                   training_data/edge_history.json \
+                  training_data/board_quotes.json \
                   training_data/draft_order.json \
                   training_data/pick_trades.json \
                   training_data/team_needs.json \

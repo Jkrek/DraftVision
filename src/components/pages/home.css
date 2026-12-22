@@ -1,0 +1,243 @@
+/* The draft board, drawn as a field. Tokens are in nocturne.css. */
+.home { --gutter: 40px; --wide: 1440px; }
+
+.home-top, .home-more, .home-error {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 30px var(--gutter) 26px;
+}
+
+/* ── Title strip ── */
+.home-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.home-top h1 { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 850; font-stretch: 114%; }
+.home-top p { margin: 8px 0 0; font-size: 17px; color: var(--color-text-muted); }
+
+.home-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+.home-controls select,
+.home-order button,
+.home-chips button {
+  height: 46px;
+  background: var(--panel);
+  color: var(--chalk);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 620;
+  cursor: pointer;
+}
+.home-controls select { padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--radius-md); }
+.home-order { display: flex; border: 1px solid var(--edge); border-radius: var(--radius-md); overflow: hidden; }
+.home-order button { height: 44px; padding: 0 18px; border: 0; }
+.home-order button[aria-pressed="true"],
+.home-chips button[aria-pressed="true"] { background: #FFFFFF; color: var(--ink); }
+.home-order button:focus-visible { outline-offset: -4px; }
+.home-order button[aria-pressed="true"]:focus-visible { outline-color: var(--ink); }
+
+/* ── End zone ── */
+.ez {
+  background: var(--zone);
+  border-top: 3px solid var(--chalk);
+  border-bottom: 8px solid var(--chalk);
+  color: #FFFFFF;
+  scroll-margin-top: 72px;
+}
+.ez-empty { height: 451px; }
+.ez-inner {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  gap: 0 36px;
+}
+.ez-words {
+  flex: 1 1 480px;
+  min-width: 0;
+  min-height: 440px;
+  padding: 34px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 22px;
+}
+.ez h2 {
+  margin: 0;
+  font-size: clamp(44px, 6vw, 88px);
+  line-height: 0.92;
+  font-weight: 880;
+  font-stretch: 120%;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.ez p { margin: 0; }
+.ez .ez-who { margin-top: -8px; font-size: 19px; font-weight: 500; }
+.ez dl { margin: 0; display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.ez-figure { display: flex; flex-direction: column-reverse; }
+.ez-figure dt { font-size: 15px; }
+.ez-figure dd { margin: 0; font-size: 33px; line-height: 1.1; font-weight: 780; font-stretch: 84%; }
+.ez-why { max-width: 62ch; font-size: 17px; }
+.ez-report {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.ez-report:hover { background: var(--color-neutral-200); }
+
+/* He stands on the goal line. */
+.ez-side { flex: 0 1 500px; min-width: 260px; position: relative; overflow: hidden; }
+.ez-photo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 97%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.ez-photo-head { height: 88%; }
+.ez-numeral {
+  position: absolute;
+  right: 0;
+  bottom: -34px;
+  font-size: 420px;
+  line-height: 0.86;
+  font-weight: 880;
+  font-stretch: 84%;
+  letter-spacing: -0.05em;
+  color: rgba(255, 255, 255, 0.16);
+}
+
+/* ── Ten yards ── */
+.band { border-bottom: 4px solid var(--chalk); background: var(--stripe, var(--turf)); }
+.band:nth-of-type(odd) { --stripe: var(--turf-stripe); }
+.band-inner {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 84px;
+}
+.side { position: relative; display: flex; flex-direction: column; justify-content: space-evenly; }
+.side i { width: 20px; height: 3px; background: var(--chalk); }
+.side b {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  padding-right: 6px;
+  background: var(--stripe, var(--turf));
+  font-size: 50px;
+  line-height: 0.86;
+  font-weight: 800;
+  font-stretch: 88%;
+}
+.side:last-child { align-items: flex-end; }
+.side:last-child b { left: auto; right: 0; padding: 0 0 0 6px; }
+
+.band-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(160px, 18%), 1fr));
+  gap: 10px;
+  padding: 24px 0;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--chalk);
+  font: inherit;
+  line-height: 1.15;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pick:hover { background: #06100A; }
+.pick:focus-visible { outline: 3px solid #FFFFFF; }
+.pick[aria-pressed="true"] { background: #FFFFFF; color: var(--ink); }
+.pick-empty { cursor: default; opacity: 0.6; }
+.is-out { opacity: 0.24; }
+
+.card-slot { flex: none; width: 36px; font-size: 32px; font-weight: 850; font-stretch: 78%; letter-spacing: -0.02em; }
+.card-who { min-width: 0; flex: 1; }
+.card-first { display: block; font-size: 14px; font-weight: 500; }
+.card-last, .card-where { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-last { font-size: 20px; line-height: 23px; font-weight: 780; font-stretch: 78%; }
+.card-last-long { font-size: 15px; }
+.card-where { margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--color-text-muted); }
+.pick[aria-pressed="true"] .card-where { color: #454B52; }
+
+/* ── Under the field ── */
+.home-more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; padding-block: 28px 44px; color: var(--color-text-muted); }
+.home-more p { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.home-more a { color: var(--chalk); font-weight: 650; }
+.home-error { min-height: 60vh; }
+.home-error p { color: var(--color-text-muted); font-size: 17px; }
+
+/* ── Middle widths ── */
+@media (max-width: 1100px) {
+  .home { --gutter: 24px; }
+  .band-inner { grid-template-columns: 58px minmax(0, 1fr) 58px; }
+  .side b { font-size: 34px; }
+  .side i { width: 14px; }
+}
+
+/* ── Phone: a list with yard lines ── */
+@media (max-width: 760px) {
+  .home { --gutter: 20px; }
+  .home-top { display: block; padding: 22px var(--gutter) 0; }
+  .home-top h1 { font-size: 32px; }
+  .home-top p { font-size: 16px; }
+  .home-controls { margin-top: 16px; flex-wrap: nowrap; }
+  .home-controls select { flex: 1 1 0; min-width: 0; }
+  .home-order { flex: 1.7 1 0; }
+  .home-order button { flex: 1 1 auto; padding: 0 6px; font-size: 14px; white-space: nowrap; }
+  .home-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(var(--gutter) * -1); padding: 14px var(--gutter); scrollbar-width: none; }
+  .home-chips button { flex: none; height: 44px; padding: 0 16px; border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+  .home-chips button[aria-pressed="true"] { border-color: #FFFFFF; }
+
+  .ez { border-bottom-width: 6px; }
+  .ez-empty { height: 410px; }
+  .ez-inner { position: relative; overflow: hidden; }
+  .ez-words { min-height: 330px; padding: 22px 0; gap: 16px; justify-content: flex-start; position: relative; z-index: 1; }
+  .ez h2 { font-size: 40px; max-width: 235px; overflow-wrap: anywhere; }
+  .ez .ez-who { margin: 0; max-width: 200px; font-size: 16px; }
+  .ez dl { flex-direction: column; gap: 10px; }
+  .ez-figure dd { font-size: 26px; }
+  .ez-figure dt { font-size: 14px; }
+  .ez-why { display: none; }
+  .ez-report { min-height: 44px; }
+  .ez-side { position: absolute; right: -14px; bottom: 0; width: 200px; min-width: 0; height: 300px; }
+  .ez-photo { height: 100%; object-position: right bottom; }
+  .ez-numeral { font-size: 240px; bottom: -16px; right: 14px; }
+
+  .band, .band:nth-of-type(odd) { --stripe: var(--turf); }
+  .band-inner { display: block; }
+  .side { display: none; }
+  .band-cards { display: block; padding: 0; }
+  .pick { min-height: 64px; padding: 8px 0; border-radius: 0; border-bottom: 1px solid var(--color-divider); background: none; }
+  .pick:last-child { border-bottom: 0; }
+  .pick:hover { background: none; }
+  .is-out { display: none; }
+  .card-slot { width: 42px; font-size: 30px; }
+  .card-first, .card-last { display: inline; font-size: 20px; font-weight: 780; font-stretch: 84%; line-height: 1.2; }
+  .card-where { font-size: 14px; }
+  .card-pct { font-size: 18px; font-weight: 700; }
+}

@@ -1,77 +1,29 @@
-/* ── Footer — Nocturne ──────────────────────────────────────────────────────── */
-.footer {
-  border-top: 1px solid var(--color-divider);
-  background: var(--color-bg);
-}
+.footer { background: var(--head); }
 
 .footer-inner {
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 44px 32px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  align-items: center;
-}
-
-.footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 260px;
-}
-
-.footer-logo {
-  display: block;
-  overflow: visible;
-  flex-shrink: 0;
-  /* Muted mark inherits this via currentColor */
-  color: var(--color-text-faint);
-}
-
-.footer-copy {
-  font-size: 12.5px;
-  color: var(--color-text-muted);
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
+  padding: 40px;
+  display: grid;
   gap: 24px;
+  font-size: 15px;
 }
 
+.footer-links { display: flex; flex-wrap: wrap; gap: 4px 26px; }
 .footer-link {
-  font-size: 12.5px;
-  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--chalk);
   text-decoration: none;
-  transition: color 0.15s ease;
 }
+.footer-link:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 4px; }
 
-.footer-link:hover {
-  color: var(--color-neutral-300);
-}
+.footer-brand { display: flex; align-items: center; gap: 12px; color: var(--color-text-muted); }
+.footer-disclaimer { color: var(--color-text-muted); max-width: 80ch; }
 
-.footer-disclaimer {
-  flex: 1 1 100%;
-  font-size: 12px;
-  color: var(--color-text-faint);
-}
-
-.footer-link-yt:hover {
-  color: var(--color-accent); /* JK brand red accent on hover */
-}
-
-/* Phones: comfortable tap targets for the link row + home-indicator room */
-@media (max-width: 560px) {
-  .footer-inner {
-    padding: 36px 20px calc(36px + env(safe-area-inset-bottom));
-  }
-  .footer-links {
-    gap: 4px 10px;
-  }
-  .footer-link {
-    display: inline-block;
-    padding: 10px 8px;
-    margin: -2px 0;
-  }
+@media (max-width: 760px) {
+  .footer-inner { padding: 32px 20px; }
+  .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .footer-link { min-height: 44px; }
 }

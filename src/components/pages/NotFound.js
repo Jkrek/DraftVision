@@ -15,11 +15,11 @@ export default function NotFound() {
           or the link may have been cut short.
         </p>
         <div className="nf-actions">
-          <Link className="dv-cta" to="/leaderboard">Browse the board</Link>
-          <Link className="dv-cta dv-cta-ghost" to="/">Go to the home page</Link>
+          <Link className="btn-primary" to="/">Go to the draft board</Link>
+          <Link className="btn-outline" to="/leaderboard">See every player</Link>
         </div>
         <p className="nf-hint">
-          Looking for a player? Press <kbd>Ctrl</kbd> <kbd>K</kbd> (or <kbd>⌘</kbd> <kbd>K</kbd>) and type a name.
+          Looking for a player? Use “Find a player” at the top of the page.
         </p>
       </div>
     </div>

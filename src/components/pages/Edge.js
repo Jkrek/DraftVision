@@ -458,9 +458,9 @@ function UnpricedGrid({ title, rows, reason }) {
       {rows.length === 0 ? (
         <p className="fut-muted">Nothing on this book right now.</p>
       ) : (
-        <div className="board-grid fut-ugrid">
+        <div className="fut-ugrid">
           {shown.map((r, i) => (
-            <div className="board-cell fut-ucell" key={r.ticker}>
+            <div className="fut-ucell" key={r.ticker}>
               <span className="fut-urank">{String(i + 1).padStart(2, '0')}</span>
               <Headshot espnId={r.matched_espn_id} teamId={r.matched_espn_team_id} size={36} />
               <span className="fut-uwho">

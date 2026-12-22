@@ -1,5 +1,5 @@
 {
-  "/": ["DraftVision — a machine-learned NFL draft board", "Every FBS prospect graded weekly by a model that publishes its own track record."],
+  "/": ["DraftVision — the 2027 NFL draft board", "The 2027 class in order: a model that publishes its track record, adjusted by what Kalshi traders are paying."],
   "/predict": ["Predict any prospect", "Run the model on any FBS player: success odds, projected pick, comps and the reasons behind the number."],
   "/leaderboard": ["Model Board — every FBS prospect ranked", "The model’s full board: 15,000 college players graded and ranked, refreshed every Tuesday."],
   "/big-board": ["2027 NFL Draft Big Board", "Class-by-class draft boards: the model’s ranking, a curated board, and one you build yourself."],

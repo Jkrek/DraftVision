@@ -23,15 +23,7 @@
 .nf-body { font-size: 15px; line-height: 1.6; color: var(--color-neutral-400); margin: 0 0 26px; }
 .nf-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
 .nf-hint { font-size: 13px; color: var(--color-text-muted, var(--color-neutral-400)); margin: 0; }
-.nf-hint kbd {
-  font-family: inherit;
-  font-size: 12px;
-  padding: 1px 6px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-}
 @media (max-width: 560px) {
   .nf-title { font-size: 28px; }
-  .nf-actions .dv-cta { width: 100%; text-align: center; }
+  .nf-actions a { width: 100%; }
 }

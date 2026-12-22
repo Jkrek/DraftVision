@@ -38,7 +38,7 @@
   filter: saturate(1.15) contrast(1.04) brightness(0.97);
 }
 [data-theme="dark"] .mock-hero-media img {
-  filter: saturate(1.5) contrast(1.1) brightness(0.8);
+  filter: grayscale(1) contrast(1.1) brightness(0.8);
 }
 
 

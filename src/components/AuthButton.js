@@ -1,8 +1,47 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import { isAuth0Enabled } from '../auth/config';
 
-// Renders bare elements on purpose — Navbar.css styles them.
+const GetAccess = () => <Link to="/sign-up" className="nav-cta">Get access</Link>;
+
+/* A round button with the person's initial; it opens to their name and
+   Sign out. Escape, a click elsewhere or tabbing away closes it. */
+function Account({ label, onSignOut }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+  return (
+    <div
+      className="nav-account"
+      ref={ref}
+      onBlur={(e) => { if (e.relatedTarget && !ref.current.contains(e.relatedTarget)) setOpen(false); }}
+      onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(false); ref.current.querySelector('button').focus(); } }}
+    >
+      <button
+        type="button"
+        className="nav-account-btn"
+        aria-expanded={open}
+        aria-label={`Account, signed in as ${label}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {label.trim().charAt(0).toUpperCase()}
+      </button>
+      {open && (
+        <div className="nav-account-menu">
+          <span>{label}</span>
+          <button type="button" className="nav-signin" onClick={onSignOut}>Sign out</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const AuthButtonInner = () => {
   const { loginWithRedirect, logout, isAuthenticated, isLoading, user } = useAuth0();
 
@@ -31,32 +70,25 @@ const AuthButtonInner = () => {
   if (isLoading) return null;
 
   if (!isAuthenticated) {
-    return <button onClick={() => loginWithRedirect()}>Sign in</button>;
+    return (
+      <>
+        <button type="button" className="nav-signin" onClick={() => loginWithRedirect()}>Sign in</button>
+        <GetAccess />
+      </>
+    );
   }
 
-  const label = user?.name || user?.email || 'Account';
   return (
-    <>
-      <span
-        title={user?.email || undefined}
-        style={{ fontSize: 13, color: 'var(--color-neutral-300)', whiteSpace: 'nowrap' }}
-      >
-        {label}
-      </span>
-      <button
-        onClick={() =>
-          logout({ logoutParams: { returnTo: window.location.origin } })
-        }
-      >
-        Sign out
-      </button>
-    </>
+    <Account
+      label={user?.name || user?.email || 'Account'}
+      onSignOut={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+    />
   );
 };
 
 const AuthButton = () => {
-  // Auth0 not configured: hide entirely, app works logged-out.
-  if (!isAuth0Enabled) return null;
+  // Auth0 not configured: nobody can sign in, but they can still ask for access.
+  if (!isAuth0Enabled) return <GetAccess />;
   return <AuthButtonInner />;
 };
 
