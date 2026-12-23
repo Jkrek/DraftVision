@@ -68,6 +68,9 @@ jobs:
       - name: Draft board — declarations and market prices
         run: python tests/test_board.py
 
+      - name: Identity — records, ratings and tiers belong to the right school
+        run: python tests/test_identity.py
+
       - name: Mock draft — NFL colors, numbers and depth charts
         run: python tests/test_nfl.py
 

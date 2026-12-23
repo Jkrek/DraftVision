@@ -6,6 +6,10 @@ import json
 from pathlib import Path
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dv_tiers import classify_college_tier
 
 
 def profile(board):
@@ -30,7 +34,15 @@ def profile(board):
     return stamp, scores, live
 
 
+def on_board_schools(board):
+    """The board without schools the tier table now leaves off, so taking a
+    school off on purpose does not read as losing its players."""
+    rows = [p for p in board.get("prospects", []) if classify_college_tier(p.get("team")) <= 8]
+    return dict(board, prospects=rows, total=len(rows)) if rows else board
+
+
 def compare(previous, proposed):
+    previous = on_board_schools(previous)
     old_time, old, old_live = profile(previous)
     new_time, new, new_live = profile(proposed)
     n, m = sum(old.values()), sum(new.values())

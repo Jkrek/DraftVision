@@ -91,6 +91,9 @@ ESPN_CFB_TEAMS_URL      = "https://site.api.espn.com/apis/site/v2/sports/footbal
 # (Oklahoma) and Whit Weeks (LSU) off every board built before 2026-12-22.
 ESPN_CFB_TEAM_ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster?limit=500"
 
+ESPN_CFB_STANDINGS_URL = "https://site.api.espn.com/apis/v2/sports/football/college-football/standings?group=80"
+MIN_FBS_TEAMS = 120  # there are 138; far fewer means ESPN sent something else
+
 GRADE_ORDER = {"A+": 0, "A": 1, "A-": 2, "B+": 3, "B": 4, "B-": 5, "C+": 6, "C": 7, "C-": 8, "D": 9}
 
 # A roster player whose /predict resolution comes back with an NFL team collided
@@ -145,6 +148,41 @@ def fetch_teams(max_teams=1000):
                 if team_id and team_name:
                     teams.append({"id": team_id, "name": team_name})
     return teams
+
+
+def fetch_fbs_ids():
+    """ESPN ids of the teams in this season's FBS standings; empty on failure."""
+    ids = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            team = node.get("team")
+            if isinstance(team, dict) and team.get("id"):
+                ids.add(str(team["id"]))
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(espn_get(ESPN_CFB_STANDINGS_URL))
+    return ids
+
+
+def fbs_only(teams, fbs_ids):
+    """The teams that belong on the board: ESPN's own division list, or the tier
+    table when that list is missing or implausibly short. Going by the table
+    alone put 33 small schools on the board with a bigger namesake's tier."""
+    from dv_tiers import classify_college_tier
+    if len(fbs_ids) >= MIN_FBS_TEAMS:
+        kept = [t for t in teams if t["id"] in fbs_ids]
+        no_tier = [t["name"] for t in kept if classify_college_tier(t["name"]) > MAX_CONFERENCE_TIER]
+        if no_tier:
+            print(f"  WARNING: FBS teams with no tier in dv_tiers.py, left off the board: {no_tier}")
+        teams = kept
+    else:
+        print(f"  WARNING: ESPN listed {len(fbs_ids)} FBS teams — using the tier table instead")
+    return [t for t in teams if classify_college_tier(t["name"]) <= MAX_CONFERENCE_TIER]
 
 
 def iter_athlete_nodes(node):
@@ -702,6 +740,10 @@ def main():
                              "overridden, board_history/ and board_movers.json "
                              "are written NEXT TO the override, so smoke runs "
                              "never touch the real board files.")
+    parser.add_argument("--rosters-only", metavar="FILE",
+                        help="Write every FBS roster to FILE and stop. "
+                             "scripts/build_enrichment.py needs this week's players "
+                             "BEFORE they are graded.")
     args = parser.parse_args()
 
     # Output override: redirect the snapshot/movers side-effects alongside it
@@ -734,12 +776,20 @@ def main():
 
     print("Fetching FBS teams from ESPN…")
     teams = fetch_teams(args.max_teams)
-    # Local pre-filter: ESPN's list interleaves every division; grading a
-    # sub-FBS roster costs ~90 pointless /predict round-trips per team.
-    from dv_tiers import classify_college_tier
+    # ESPN's list interleaves every division; keep the ones in FBS
     before = len(teams)
-    teams = [t for t in teams if classify_college_tier(t["name"]) <= MAX_CONFERENCE_TIER]
-    print(f"Found {before} teams; {len(teams)} classify as FBS (tier ≤ {MAX_CONFERENCE_TIER})\n")
+    teams = fbs_only(teams, fetch_fbs_ids())
+    print(f"Found {before} teams; {len(teams)} are FBS\n")
+
+    if args.rosters_only:
+        rows = [p for t in teams for p in fetch_roster(t["id"], t["name"])]
+        if len(teams) < MIN_FBS_TEAMS or len(rows) < 80 * len(teams):
+            print(f"✗ ABORT: {len(rows)} players on {len(teams)} teams is too few to be every roster")
+            sys.exit(1)
+        with open(args.rosters_only, "w") as f:
+            json.dump({"prospects": rows}, f)
+        print(f"✓ {len(rows)} players on {len(teams)} rosters → {args.rosters_only}")
+        return
 
     all_prospects = []
     seen_names    = set()
