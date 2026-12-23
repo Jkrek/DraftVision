@@ -13,11 +13,12 @@ Mapping:  "Name|Team"  (prospect-cache identity: ESPN display name + ESPN team
 name, e.g. "Jeremiah Smith|Ohio State Buckeyes") →
   espn_id       — whose record this is; serving looks players up by it first,
   stars / rating / national_rank / recruit_year  — CFBD /recruiting/players,
-      classes 2022-2026,
-  sp_plus       — the team's latest SP+ rating (/ratings/sp, 2025 else 2024),
+      the last five classes,
+  sp_plus       — the team's SP+ rating for the latest finished season
+      (latest_season(), else the one before),
   prod_fs_raw / prod_car_raw / car_seasons / fs_season — production composites
       (dv_features.production_composite) from CFBD /stats/player/season for the
-      most recent recorded season (2025, else 2024) and the career to date.
+      latest finished season (else the one before) and the career to date.
       Raw values on purpose: serving z-scores them with the FROZEN training
       stats in models/feature_stats.json.
 
@@ -56,10 +57,25 @@ from dv_features import production_composite, _composite_group
 PROSPECT_CACHE_PATH = os.path.join(REPO_ROOT, "training_data", "prospect_cache.json")
 OUT_PATH = os.path.join(REPO_ROOT, "training_data", "enrichment.json")
 
-RECRUIT_CLASSES = range(2022, 2027)   # current rosters: 5th-years back to true FR
-STAT_SEASONS = range(2019, 2026)      # career window for anyone on a 2026 roster
-SP_SEASONS = (2025, 2024)             # latest completed season first
-MOST_RECENT_DRAFT_ANCHOR = 2026       # stats_for(D) uses seasons D-1 (2025), D-2
+
+
+def latest_season(today=None):
+    """The newest season whose regular season is over: this year's from
+    December on. The models learned a player's FINAL season (draft year - 1),
+    so the class being drafted next must be described by the season it just
+    played. A part-played season would read as a weak year and is not used."""
+    today = today or datetime.now(timezone.utc).date()
+    return today.year if today.month == 12 else today.year - 1
+
+
+SEASON = latest_season()
+RECRUIT_CLASSES = range(SEASON - 4, SEASON + 1)  # current rosters: 5th-years to true freshmen
+STAT_SEASONS = range(SEASON - 6, SEASON + 1)     # career window for anyone on a current roster
+SP_SEASONS = (SEASON, SEASON - 1)
+DRAFT_ANCHOR = SEASON + 1                        # stats_for(D) uses seasons D-1, then D-2
+# A finished season lists over 10,000 athletes. Far fewer means the source has
+# not published it, and reading that as "nobody produced" would sink everyone.
+MIN_SEASON_ATHLETES = 5000
 
 # Below this share of matching names, a source's athlete ids are not ESPN's.
 MIN_ID_AGREEMENT = 0.8
@@ -101,6 +117,10 @@ def load_stats():
                 continue
             row = out.setdefault(str(r["playerId"]), {}).setdefault(y, (r["player"], r["team"], {}))
             row[2][key] = row[2].get(key, 0.0) + v
+    n = sum(SEASON in seasons for seasons in out.values())
+    print(f"  {SEASON} season stats: {n} athletes")
+    if n < MIN_SEASON_ATHLETES:
+        raise SystemExit(f"✗ ABORT: too few athletes for a finished {SEASON} season — existing file kept")
     return out
 
 
@@ -110,6 +130,7 @@ def load_sp_latest():
         for r in btd._cfbd_get("/ratings/sp", {"year": y}):
             if r.get("team") and r.get("rating") is not None:
                 sp.setdefault(_norm(r["team"]), float(r["rating"]))
+        print(f"  SP+ {y}: {len(sp)} teams so far")
     return sp
 
 
@@ -245,7 +266,7 @@ def enrich(players, recruits, stats, sp, teams):
         # stats_for owns the final-season/career arithmetic the models trained
         # on; it gets this one athlete, already identified
         st = btd.stats_for({btd.norm_name(p["name"]): [(y, 0, "x") for y in seasons]},
-                           {0: {y: s[2] for y, s in seasons.items()}}, p["name"], "x", MOST_RECENT_DRAFT_ANCHOR)
+                           {0: {y: s[2] for y, s in seasons.items()}}, p["name"], "x", DRAFT_ANCHOR)
         grp = _composite_group(str(p.get("position") or "").upper())
         entry = {
             "stars":         _clean(btd._num(rec.get("stars"))) if rec else None,
@@ -257,8 +278,7 @@ def enrich(players, recruits, stats, sp, teams):
             "prod_fs_raw":   _clean(production_composite(grp, {k: st.get("fs_" + k) for k in btd.FS_STATS})),
             "prod_car_raw":  _clean(production_composite(grp, {k: st.get("car_" + k) for k in btd.FS_STATS})),
             "car_seasons":   _clean(st.get("car_seasons")),
-            # stats_for anchors at D=2026: final-season = 2025 with 2024 fallback
-            "fs_season":     "2025_or_2024" if math.isfinite(btd._num(st.get("fs_pass_yds"))) else None,
+            "fs_season":     f"{SEASON}_or_{SEASON - 1}" if math.isfinite(btd._num(st.get("fs_pass_yds"))) else None,
         }
         if all(entry[k] is None for k in ("stars", "rating", "national_rank", "sp_plus",
                                           "prod_fs_raw", "prod_car_raw", "car_seasons")):
@@ -280,8 +300,8 @@ def main() -> None:
     out = enrich(players, load_recruits(), load_stats(), load_sp_latest(), btd._cfbd_get("/teams", {}))
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": "CFBD recruiting 2022-2026, /stats/player/season 2019-2025, "
-                  "/ratings/sp 2025 (fallback 2024)",
+        "source": f"CFBD recruiting {RECRUIT_CLASSES[0]}-{RECRUIT_CLASSES[-1]}, /stats/player/season "
+                  f"{STAT_SEASONS[0]}-{SEASON}, /ratings/sp {SEASON} (fallback {SEASON - 1})",
         "key": "Name|Team (prospect-cache identity)",
         "players": out,
     }

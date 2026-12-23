@@ -107,6 +107,13 @@ jobs:
           fi
           python scripts/build_enrichment.py --players "$RUNNER_TEMP/rosters.json"
 
+      - name: Backtest — what a season-old stat line costs (dry run only)
+        if: inputs.dry_run
+        continue-on-error: true
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+        run: python scripts/backtest_stale_season.py
+
       - name: Rebuild board cache, history snapshot, and movers
         # 6 workers against localhost, paced by the builder's global ~10 req/s
         # ceiling (per-worker delay is redundant under the limiter → --delay 0).

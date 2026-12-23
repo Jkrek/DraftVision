@@ -76,9 +76,26 @@ def test_the_athlete_id_follows_a_transfer():
     recs = [_rec("John Henry Daley", "BYU", 2022, 3, 900, athlete="77")] + [
         _rec(f"P {i}", "Utah", 2024, 3, i, athlete=str(1000 + i)) for i in range(5)]
     others = [_p(f"P {i}", "Utah Utes", 254, 1000 + i) for i in range(5)]
-    stats = {"77": {2025: ("John Henry Daley", "Utah", dict.fromkeys(be.btd.FS_STATS, 1.0))}}
+    stats = {"77": {be.SEASON: ("John Henry Daley", "Utah", dict.fromkeys(be.btd.FS_STATS, 1.0))}}
     e = be.enrich([p] + others, recs, stats, SP, TEAMS)["John Henry Daley|Michigan Wolverines"]
     assert e["match_type"] == "id" and e["stars"] == 3 and e["car_seasons"] == 1 and e["prod_fs_raw"] is not None
+
+
+def test_the_season_rolls_over_when_it_is_finished():
+    from datetime import date
+    for day, season in ((date(2026, 11, 30), 2025), (date(2026, 12, 1), 2026), (date(2027, 1, 5), 2026),
+                        (date(2027, 4, 29), 2026), (date(2027, 9, 7), 2026)):
+        assert be.latest_season(day) == season
+    assert (be.DRAFT_ANCHOR, be.STAT_SEASONS[-1], be.SP_SEASONS[0]) == (be.SEASON + 1, be.SEASON, be.SEASON)
+
+
+def test_a_new_season_becomes_the_final_season():
+    p = [_p("Pat Rush", "Michigan Wolverines", 130, 5)]
+    line = lambda s: ("Pat Rush", "Michigan", dict(dict.fromkeys(be.btd.FS_STATS, 0.0), sacks=s))
+    e = be.enrich(p, [], {"5": {be.SEASON - 1: line(2.0), be.SEASON: line(10.0)}}, SP, TEAMS)["Pat Rush|Michigan Wolverines"]
+    assert (e["prod_fs_raw"], e["prod_car_raw"], e["car_seasons"]) == (80.0, 96.0, 2)
+    hurt = be.enrich(p, [], {"5": {be.SEASON - 1: line(2.0)}}, SP, TEAMS)["Pat Rush|Michigan Wolverines"]
+    assert hurt["prod_fs_raw"] == 16.0, "a missed season falls back to the one before"
 
 
 def test_serving_never_takes_another_schools_record():
@@ -101,6 +118,18 @@ def test_serving_never_takes_another_schools_record():
         finally:
             X.ENRICHMENT_PATH = old
             X.load_enrichment()
+
+
+def test_predict_and_the_board_show_the_same_pick():
+    import XGBOost as X
+    from unittest import mock
+    row = next(p for p in X._PROSPECT_CACHE if p["draft_class"] == 2027 and p["projected_pick"] == 6)
+    me = dict(name=row["name"], team=row["team"], position=row["position"], draft_class=2027, espn_id=row["espn_id"],
+              production_score=50.0, games_played=6)
+    with mock.patch.object(X, "fetch_player_data", return_value=(me, "espn_live")), \
+            mock.patch.object(X, "predict_draft_pick", return_value=row["model_pick"] + 0.04):
+        got = X.app.test_client().post("/predict", json={"name": row["name"]}).get_json()
+    assert got["projected_pick"] == 6
 
 
 def test_small_schools_do_not_inherit_a_tier_and_fbs_schools_have_one():
