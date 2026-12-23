@@ -2,7 +2,7 @@ import React from 'react';
 import {MemoryRouter} from 'react-router-dom';
 import {fireEvent,render,screen} from '@testing-library/react';
 import {anonFetch} from '../../lib/api';
-import DraftRoom from './DraftRoom';
+import {BoardRoom} from './DraftRoom';
 
 jest.mock('../../lib/api', () => ({anonFetch:jest.fn()}));
 
@@ -16,7 +16,7 @@ test('the displayed leader and margin use the same score after a preference chan
   anonFetch.mockImplementation(async path => ({
     ok:true,json:async()=>path.endsWith('/teams') ? {teams:{NO:'Saints'}} : room
   }));
-  render(<MemoryRouter><DraftRoom/></MemoryRouter>);
+  render(<MemoryRouter><BoardRoom/></MemoryRouter>);
   await screen.findByText(/Board leader leads Team fit by 10.3 scenario points/);
   fireEvent.change(screen.getByRole('slider'),{target:{value:'25'}});
   expect(screen.getByText(/Team fit leads Other by 2.3 scenario points/)).toBeTruthy();

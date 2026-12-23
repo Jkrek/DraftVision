@@ -71,6 +71,9 @@ jobs:
       - name: Mock draft — NFL colors, numbers and depth charts
         run: python tests/test_nfl.py
 
+      - name: You vs. the agents
+        run: python tests/test_game.py
+
       - uses: actions/setup-node@v4
         with:
           node-version: '18'

@@ -3805,6 +3805,8 @@ dv_tools.configure(board=_tools_board)
 
 import dv_room
 dv_room.install(app)
+import dv_game
+dv_game.install(app)
 
 
 @app.get("/api/tools")
