@@ -21,7 +21,7 @@ export const SECTIONS = [
     to: '/mock-draft',
     pages: [
       { to: '/mock-draft', label: 'Mock draft', hint: 'Play out draft night' },
-      { to: '/draft-room', label: 'AI Draft Room', hint: 'Compare the board with a scouting panel' },
+      { to: '/draft-room', label: 'AI Draft Room', hint: 'Out-draft the AI on real past picks' },
       { to: '/team-needs', label: 'Team needs', hint: 'NFL depth charts by contract year' },
     ],
   },

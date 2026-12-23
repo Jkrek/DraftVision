@@ -1,0 +1,95 @@
+/* You vs. the agents. Tokens are in nocturne.css. */
+.game { --side: max(40px, calc((100vw - 1440px) / 2 + 40px)); padding-bottom: 34px; }
+.game-top { padding: 32px var(--side) 24px; }
+.game h1 { margin: 0; font-size: clamp(36px, 5vw, 72px); line-height: 0.95; font-weight: 880; font-stretch: 118%; letter-spacing: -0.03em; text-wrap: balance; }
+.game-top p { max-width: 66ch; margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: var(--color-text-muted); }
+.game h2 { margin: 0; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.04; font-weight: 850; font-stretch: 112%; letter-spacing: -0.02em; text-wrap: balance; }
+.game h2:focus { outline: none; }
+.game-wait, .game-failed { padding: 20px var(--side); min-height: 420px; font-size: 17px; }
+
+.game-round { scroll-margin-top: 118px; padding: 24px var(--side) 30px; background: var(--head); border-block: 4px solid var(--chalk); }
+.game-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; min-height: 52px; margin-bottom: 20px; }
+.game-looks { display: flex; flex-wrap: wrap; gap: 8px; }
+.game button { height: 46px; padding: 0 16px; border: 1px solid var(--edge); border-radius: var(--radius-md); background: var(--panel); color: var(--chalk); font: inherit; font-size: 15px; font-weight: 680; cursor: pointer; }
+.game button:hover:not(:disabled) { background: #2B2F37; }
+.game button:disabled { opacity: 0.42; cursor: default; }
+.game .game-looks button[aria-pressed="true"], .game .game-looks button[aria-pressed="true"]:hover { background: var(--chalk); border-color: var(--chalk); color: var(--ink); cursor: default; }
+.game .game-next, .game .mystery-pick { background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
+.game .game-next:hover:not(:disabled), .game .mystery-pick:hover:not(:disabled) { background: #FFFFFF; filter: brightness(0.9); }
+.game .game-next { height: 54px; padding: 0 28px; font-size: 18px; }
+
+.mysteries { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mystery { position: relative; display: flex; flex-direction: column; padding: 20px 18px 18px; border-radius: var(--radius-lg); background: linear-gradient(#1B1E24, var(--panel)); transition: background-color 0.4s; }
+.mystery.is-known { background: var(--team); color: var(--on); }
+.mystery.is-picked { outline: 4px solid var(--chalk); outline-offset: 2px; }
+.mystery-art svg { display: block; width: min(210px, 82%); margin: 0 auto 16px; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.4)); }
+.mystery h3 { margin: 0; font-size: 25px; line-height: 1.04; font-weight: 850; font-stretch: 106%; }
+.mystery p { margin: 6px 0 0; font-size: 16px; line-height: 1.35; }
+.mystery-pick { width: 100%; margin-top: 14px; }
+.mystery-school { display: flex; align-items: center; gap: 8px; }
+.mystery-school img { width: 28px; height: 28px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; object-fit: contain; }
+.mystery .mystery-result { margin-top: 12px; }
+.mystery-result b { display: block; width: max-content; margin-bottom: 6px; padding: 3px 12px; border-radius: var(--radius-md); font-size: 19px; font-weight: 820; }
+.is-hit .mystery-result b, .agents .is-hit b { background: var(--color-up); color: #0B2414; }
+.is-miss .mystery-result b, .agents .is-miss b { background: #0C0D10; color: var(--chalk); }
+.mystery .mystery-yours { position: absolute; right: 12px; top: 0; padding: 4px 10px; background: var(--chalk); color: var(--ink); font-size: 14px; font-weight: 750; }
+.mystery-letter { position: absolute; left: 16px; top: 12px; font-size: 24px; line-height: 1; font-weight: 880; opacity: 0.8; }
+.mystery dl { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.mystery dl div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 15px; line-height: 1.35; }
+.mystery dt { opacity: 0.85; }
+.mystery dd { margin: 0; font-weight: 720; text-align: right; }
+.game-note { max-width: 90ch; margin: 18px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+.agents { padding: 36px var(--side) 8px; }
+.agents ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.agents li { display: flex; gap: 20px; padding: 20px; border-radius: var(--radius-lg); background: var(--panel); }
+.agents li > svg { flex: none; width: 104px; height: 119px; }
+.agents h3 { margin: 0; font-size: 22px; line-height: 1.1; font-weight: 820; font-stretch: 106%; }
+.agents p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
+.agents .agents-what { margin-top: 2px; color: var(--color-text-muted); }
+.agents .agents-pick { margin-top: 12px; font-size: 17px; font-weight: 650; }
+.agents b { margin-right: 6px; padding: 2px 9px; border-radius: var(--radius-md); font-weight: 800; }
+.agents .is-miss b { background: var(--color-divider); }
+.agents blockquote { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--color-text-muted); }
+
+.tally { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px 60px; align-items: start; padding: 40px var(--side) 20px; }
+.tally p { max-width: 56ch; margin: 12px 0 0; font-size: 17px; line-height: 1.5; color: var(--color-text-muted); }
+.tally a { color: var(--chalk); }
+.tally table { width: 100%; border-collapse: collapse; font-size: 17px; }
+.tally th, .tally td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--color-divider); text-align: left; font-weight: 500; }
+.tally thead th { font-size: 15px; color: var(--color-text-muted); }
+.tally tbody th { font-weight: 700; }
+.tally td:last-child { position: relative; width: 40%; }
+.tally-bar { position: absolute; left: 0; bottom: 6px; height: 4px; max-width: 100%; background: var(--edge); }
+.tally .is-you th, .tally .is-you td { font-size: 20px; font-weight: 820; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mystery.is-known .mystery-art { animation: unmask 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.1) both; }
+  .mystery:nth-child(2) .mystery-art { animation-delay: 0.1s; }
+  .mystery:nth-child(3) .mystery-art { animation-delay: 0.2s; }
+  .mystery:nth-child(4) .mystery-art { animation-delay: 0.3s; }
+  .mystery dl { animation: factsIn 0.3s ease-out; }
+}
+@keyframes unmask { from { transform: perspective(700px) rotateY(180deg); opacity: 0.2; } }
+@keyframes factsIn { from { transform: translateY(-8px); opacity: 0; } }
+
+@media (max-width: 1000px) {
+  .game { --side: 24px; }
+  .mysteries { grid-template-columns: 1fr 1fr; }
+  .agents ol, .tally { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .game { --side: 20px; }
+  .game-top { padding: 22px 20px 18px; }
+  .game-top p { font-size: 16px; }
+  .game-round { padding: 18px 14px 22px; }
+  .game-looks button { height: 44px; padding: 0 12px; }
+  .game .game-next { width: 100%; }
+  .mysteries { gap: 8px; }
+  .mystery { padding: 14px 12px; }
+  .mystery h3 { font-size: 20px; }
+  .mystery p { font-size: 15px; }
+  .mystery dl div { font-size: 14px; }
+  .agents li { gap: 14px; padding: 16px; }
+  .agents li > svg { width: 72px; height: 82px; }
+}

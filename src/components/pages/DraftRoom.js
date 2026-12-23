@@ -3,9 +3,8 @@ import {Link} from 'react-router-dom';
 import {anonFetch} from '../../lib/api';
 import {panelAvailable, runPanel} from '../../lib/localPanel';
 import {roomScore} from '../../lib/roomScore';
-import PageHero from '../PageHero';
+import AgentGame from './room/AgentGame';
 import PlayerArt from '../PlayerArt';
-import {actionFor} from '../../lib/media';
 import {teamLook} from '../../lib/jersey';
 import './DraftRoom.css';
 
@@ -92,7 +91,8 @@ function Dossier({room, available}) {
   </>;
 }
 
-export default function DraftRoom() {
+/* The older tool: this year's board for one team and pick. */
+export function BoardRoom() {
   const [teams,setTeams] = useState({NO:'New Orleans Saints',CIN:'Cincinnati Bengals'});
   const [team,setTeam] = useState('NO');
   const [pick,setPick] = useState(7);
@@ -118,9 +118,7 @@ export default function DraftRoom() {
     anonFetch('/api/draft-room/teams').then(r=>r.json()).then(d=>{if(d.teams)setTeams(d.teams);}).catch(()=>{});
     return ()=>pending.current?.abort();
   },[]);
-  return <><PageHero title="AI Draft Room" lede="Put a team on the clock, then see where the model and a panel of AI scouts split."
-    photo={{...actionFor('5079689'), alt: 'Colin Simmons of Texas celebrates'}}/>
-  <div className="dr-room">
+  return <div className="dr-room">
     <form onSubmit={e=>{e.preventDefault();load(team,pick);}}>
       <label>Franchise<select value={team} onChange={e=>setTeam(e.target.value)}>{Object.entries(teams).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label>Pick<input type="number" min="1" max="32" required value={pick} onChange={e=>setPick(e.target.value)}/></label>
@@ -128,5 +126,16 @@ export default function DraftRoom() {
     </form>
     <div className="dr-examples">Panel replays <button onClick={()=>load('NO',7,true)}>Saints #7</button> <button onClick={()=>load('CIN',12,true)}>Bengals #12</button></div>
     {room ? <Dossier room={room} available={available}/> : <p role="status">{error || 'Reading board…'}</p>}
-  </div></>;
+  </div>;
+}
+
+export default function DraftRoom() {
+  const [open,setOpen] = useState(false);
+  return <>
+    <AgentGame/>
+    <details className="dr-more" onToggle={e=>setOpen(e.currentTarget.open)}>
+      <summary>Put a team on the clock with this year’s board</summary>
+      {open && <BoardRoom/>}
+    </details>
+  </>;
 }

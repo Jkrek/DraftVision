@@ -1,3 +1,13 @@
+# The AI Draft Room
+
+The page is a game: [out-draft the agents](https://draft.jkrek.com/draft-room). Four real prospects from a 2010 to 2021 draft, names hidden, three lookups, one pick. The agents' picks are recordings of the published Claude Haiku 5.5 run in [agentic-draft-room](https://github.com/Jkrek/agentic-draft-room), so playing never calls a model.
+
+To refresh it after a new run there: `python scripts/build_agent_game.py path/to/agentic-draft-room`, which rewrites `training_data/agent_game.json`.
+
+Everything below is about the older panel, which still answers "put a team on the clock" at the bottom of the page.
+
+---
+
 # Does a scouting panel make better picks?
 
 [Open the Draft Room](https://draft.jkrek.com/draft-room) · [Recorded cases](../models/room_examples.json) · [Historical outcomes](room_eval.json) · [Order audit](room_order.json)
