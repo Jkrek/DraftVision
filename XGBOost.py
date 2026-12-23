@@ -4344,7 +4344,10 @@ def predict():
     # when models absent
     _draft_cls = player_data.get("draft_class") or _guess_draft_class(player_data)
     raw_model_pick = predict_draft_pick(player_data)
-    projected_pick = nominal_draft_pick(raw_model_pick, _draft_cls)
+    # rounded like the board's own column: an unrounded 21.04 ranks behind the
+    # stored 21.0 — the player's own row — and shows him one pick too low
+    projected_pick = nominal_draft_pick(
+        round(raw_model_pick, 1) if raw_model_pick is not None else None, _draft_cls)
     draft_grade_label_str = (projection_label(draft_grade_class, success_probability,
                                               projected_pick)
                              or draft_grade_label_str)

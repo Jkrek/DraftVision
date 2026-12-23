@@ -120,6 +120,18 @@ def test_serving_never_takes_another_schools_record():
             X.load_enrichment()
 
 
+def test_predict_and_the_board_show_the_same_pick():
+    import XGBOost as X
+    from unittest import mock
+    row = next(p for p in X._PROSPECT_CACHE if p["draft_class"] == 2027 and p["projected_pick"] == 6)
+    me = dict(name=row["name"], team=row["team"], position=row["position"], draft_class=2027, espn_id=row["espn_id"],
+              production_score=50.0, games_played=6)
+    with mock.patch.object(X, "fetch_player_data", return_value=(me, "espn_live")), \
+            mock.patch.object(X, "predict_draft_pick", return_value=row["model_pick"] + 0.04):
+        got = X.app.test_client().post("/predict", json={"name": row["name"]}).get_json()
+    assert got["projected_pick"] == 6
+
+
 def test_small_schools_do_not_inherit_a_tier_and_fbs_schools_have_one():
     for t in ("Michigan Tech Huskies", "Arkansas Tech Wonder Boys", "Wisconsin Oshkosh Titans",
               "Northwestern State Demons", "Buffalo State Bengals", "Washington and Lee Generals"):
