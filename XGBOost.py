@@ -1434,11 +1434,13 @@ def fetch_player_data(player_name: str, fallback_position: str = "Unknown", fall
             # it (that leak put 1-tackle DBs atop the board on fake speed).
             if not profile.get("combine_forty"):
                 profile["combine_speed_score"] = float("nan")
+            profile["espn_id"] = espn_id
             return profile, "espn_live"
 
         # No real ESPN stats — try combine measurables anyway
         result = generate_estimated_profile(name=name, position=position, team=team, jersey=jersey)
         if espn_id:
+            result["espn_id"] = espn_id
             ath_info = _espn_resolve_athlete_info(espn_id)
             combine_data = fetch_combine_measurables(espn_id, position)
             if combine_data:
@@ -1513,13 +1515,6 @@ def _enrich_norm_name(name: str) -> str:
     return " ".join(w for w in n.split() if w not in _NAME_SUFFIXES)
 
 
-def _enrich_teams_compatible(a: str, b: str) -> bool:
-    if not a or not b:
-        return False
-    return (a == b or a.startswith(b + " ") or b.startswith(a + " ")
-            or a in b or b in a)
-
-
 def load_enrichment() -> None:
     global _ENRICHMENT_INDEX, _ENRICHMENT_MTIME
     try:
@@ -1553,22 +1548,32 @@ def _maybe_reload_enrichment() -> None:
         load_enrichment()
 
 
-def enrichment_for(name: str, team: str) -> Optional[dict]:
-    """Entry for this player, or None. Team disambiguates same-named players;
-    a unique name match is accepted even when team spellings disagree."""
+def enrichment_for(name: str, team: str, espn_id: str = "") -> Optional[dict]:
+    """This player's own entry, or None.
+
+    ESPN id first, then name + school. A name alone is enough only when the
+    school is unknown: it used to be enough always, which gave South Carolina's
+    Dylan Stewart the recruiting record of Delaware's."""
     _maybe_reload_enrichment()
     cands = _ENRICHMENT_INDEX.get(_enrich_norm_name(name))
     if not cands:
         return None
+    eid = str(espn_id or "").strip()
+    if eid:
+        for _, entry in cands:
+            if str(entry.get("espn_id") or "") == eid:
+                return entry
+        # someone else's record, however similar the school looks
+        cands = [c for c in cands if not c[1].get("espn_id")]
     t = _normalize_team(team)
     for ct, entry in cands:
         if ct == t:
             return entry
+    if t in ("", "unknown"):
+        return cands[0][1] if len(cands) == 1 else None
     for ct, entry in cands:
-        if _enrich_teams_compatible(ct, t):
+        if ct.startswith(t + " ") or t.startswith(ct + " "):
             return entry
-    if len(cands) == 1:
-        return cands[0][1]
     return None
 
 
@@ -1672,7 +1677,7 @@ def build_success_features(player_stats: Dict[str, object]) -> pd.DataFrame:
         row[c + "_z"] = measurable_z(pos_group, c, raw_meas[c])
 
     # ── CFBD enrichment (recruiting / age proxy / production / SP+) ──────────
-    e = enrichment_for(name, team) or {}
+    e = enrichment_for(name, team, player_stats.get("espn_id")) or {}
     row["rec_stars"]   = _pos_float(e.get("stars"))
     row["rec_rating"]  = _pos_float(e.get("rating"))
     row["rec_ranking"] = _pos_float(e.get("national_rank"))
@@ -3582,7 +3587,7 @@ def find_historical_comps(player_stats: Dict[str, object], n: int = 3) -> list:
 
     name = str(player_stats.get("name") or "")
     team = str(player_stats.get("team") or "")
-    enr = enrichment_for(name, team) or {}
+    enr = enrichment_for(name, team, player_stats.get("espn_id")) or {}
     phys_real = bool(player_stats.get("physical_is_real"))
     me = {
         "production": _num(player_stats.get("production_score")),

@@ -18,7 +18,12 @@ on:
   schedule:
     # Tuesdays 09:00 UTC during the CFB season (Aug–Jan)
     - cron: "0 9 * 8-12,1 2"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build the board and keep it as an artifact, without committing or deploying"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,7 +40,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: main
+          # main on schedule; a dry run can be started from any branch
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -81,6 +87,13 @@ jobs:
           tail -100 "$RUNNER_TEMP/gunicorn.log"
           exit 1
 
+      - name: Fetch this week's rosters
+        # Before enrichment, so newly listed players get their own record. It
+        # used to read last week's board, which left 2,198 players with none.
+        run: |
+          python build_prospect_cache.py --api-url http://127.0.0.1:5001 \
+            --rosters-only "$RUNNER_TEMP/rosters.json"
+
       - name: Refresh enrichment (optional — needs CFBD_API_KEY secret)
         # Best-effort: on any failure (or when the secret is absent) the
         # committed training_data/enrichment.json keeps serving the features.
@@ -92,7 +105,7 @@ jobs:
             echo "CFBD_API_KEY secret not configured — skipping enrichment refresh."
             exit 0
           fi
-          python scripts/build_enrichment.py
+          python scripts/build_enrichment.py --players "$RUNNER_TEMP/rosters.json"
 
       - name: Rebuild board cache, history snapshot, and movers
         # 6 workers against localhost, paced by the builder's global ~10 req/s
@@ -122,7 +135,17 @@ jobs:
           path: board-quality.json
           retention-days: 30
 
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.dry_run
+        with:
+          name: dry-run-board
+          path: |
+            training_data/prospect_cache.json
+            training_data/enrichment.json
+          retention-days: 7
+
       - name: Generate weekly YouTube recap
+        if: ${{ !inputs.dry_run }}
         run: python scripts/generate_weekly_recap.py
 
       # The Kalshi paper ledger is written HERE and nowhere else: one public
@@ -132,6 +155,7 @@ jobs:
       # syncs in a row found nothing.) Serving a page never writes it.
       # Best-effort; public GETs only, never an order endpoint.
       - name: Record Kalshi paper ledger
+        if: ${{ !inputs.dry_run }}
         continue-on-error: true
         run: |
           python dv_edge.py --record-ledger --save-quotes
@@ -143,6 +167,7 @@ jobs:
       # the committed files keep serving. pyarrow is needed only here (to read
       # the parquet releases), so it is not in requirements.txt.
       - name: Refresh draft order and team needs
+        if: ${{ !inputs.dry_run }}
         continue-on-error: true
         run: |
           pip install "pyarrow==17.0.0"
@@ -160,6 +185,7 @@ jobs:
       - name: Commit refreshed board back to main
         # No `if: always()` here on purpose: any failure above skips this step,
         # so a broken run commits NOTHING and the old board stays live.
+        if: ${{ !inputs.dry_run && github.ref_name == 'main' }}
         run: |
           git config user.name  "draftvision-board-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -189,6 +215,7 @@ jobs:
         # FLY_API_TOKEN) the fresh board goes live immediately; otherwise it
         # ships on the next manual `fly deploy`. Best-effort: a deploy hiccup
         # must not fail the (already committed) refresh.
+        if: ${{ !inputs.dry_run && github.ref_name == 'main' }}
         continue-on-error: true
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

@@ -11,35 +11,44 @@ whatever it can see — exactly how unmatched players look in training.
 
 Mapping:  "Name|Team"  (prospect-cache identity: ESPN display name + ESPN team
 name, e.g. "Jeremiah Smith|Ohio State Buckeyes") →
+  espn_id       — whose record this is; serving looks players up by it first,
   stars / rating / national_rank / recruit_year  — CFBD /recruiting/players,
-      classes 2022-2026, matched by normalized name + committed school
-      (falls back to name + position group for transfers; same matcher the
-      training build uses),
+      classes 2022-2026,
   sp_plus       — the team's latest SP+ rating (/ratings/sp, 2025 else 2024),
   prod_fs_raw / prod_car_raw / car_seasons / fs_season — production composites
       (dv_features.production_composite) from CFBD /stats/player/season for the
-      most recent recorded season (2025, else 2024) and the career to date,
-      matched by normalized name + school. Raw values on purpose: serving
-      z-scores them with the FROZEN training stats in models/feature_stats.json.
+      most recent recorded season (2025, else 2024) and the career to date.
+      Raw values on purpose: serving z-scores them with the FROZEN training
+      stats in models/feature_stats.json.
 
-Player universe: training_data/prospect_cache.json (the current FBS board).
+How records are joined. CFBD and ESPN share athlete and team ids, so ids come
+first. Schools are never matched by one name containing another: until
+2026-12-23 that gave Eastern Michigan Michigan's rating, Miami (OH) Miami's and
+Colorado's Buffaloes Buffalo's. Without an id a player needs the same name AND
+the same school, or (transfers) the same name and position group with nobody
+else on a roster sharing that name. A record belongs to one player only.
+
+Player universe: --players FILE (rosters from build_prospect_cache.py
+--rosters-only), else the current board. The weekly job passes the rosters:
+reading last week's board left every newly listed player with no record.
 CFBD responses are cached under /tmp/dv_training_cache/cfbd/; the API key is
 read from .env at runtime and never stored.
 
-Run: .venv/bin/python scripts/build_enrichment.py
+Run: .venv/bin/python scripts/build_enrichment.py [--players rosters.json]
 """
 
+import argparse
 import json
 import math
 import os
 import sys
+from collections import Counter
+from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(HERE)
 sys.path.insert(0, REPO_ROOT)
 sys.path.insert(0, HERE)
-
-import numpy as np
 
 import build_training_data as btd
 from dv_features import production_composite, _composite_group
@@ -52,9 +61,8 @@ STAT_SEASONS = range(2019, 2026)      # career window for anyone on a 2026 roste
 SP_SEASONS = (2025, 2024)             # latest completed season first
 MOST_RECENT_DRAFT_ANCHOR = 2026       # stats_for(D) uses seasons D-1 (2025), D-2
 
-# match_recruit windows candidates to [dy-7, dy-3]; anchor 2029 makes that
-# window exactly RECRUIT_CLASSES (2022-2026) without duplicating the matcher.
-RECRUIT_MATCH_ANCHOR = 2029
+# Below this share of matching names, a source's athlete ids are not ESPN's.
+MIN_ID_AGREEMENT = 0.8
 
 
 def _clean(v):
@@ -70,23 +78,30 @@ def _clean(v):
     return round(f, 4)
 
 
-def load_recruiting_current():
-    idx = btd.defaultdict(list)
-    for y in RECRUIT_CLASSES:
-        for r in btd._cfbd_get("/recruiting/players", {"year": y}):
-            nm = btd.norm_name(r.get("name"))
-            if not nm:
+_norm = btd._normalize_team
+
+
+def _last(name):
+    return (btd.norm_name(name).split() or [""])[-1]
+
+
+# ── Loading ───────────────────────────────────────────────────────────────────
+def load_recruits():
+    return [r for y in RECRUIT_CLASSES for r in btd._cfbd_get("/recruiting/players", {"year": y})]
+
+
+def load_stats():
+    """{athlete id: {season: (name, school, {stat: value})}}"""
+    out = {}
+    for y in STAT_SEASONS:
+        for r in btd._cfbd_get("/stats/player/season", {"year": y}):
+            key = btd._STAT_KEY.get((r["category"], r["statType"]))
+            v = btd._num(r["stat"])
+            if key is None or not math.isfinite(v):
                 continue
-            idx[nm].append({
-                "year": int(r["year"]),
-                "committed": btd._normalize_team(r.get("committedTo") or ""),
-                "pos_group": btd._REC_POS_GROUP.get((r.get("position") or "").upper(), "OTHER"),
-                "hs": (r.get("recruitType") == "HighSchool"),
-                "stars": btd._num(r.get("stars")),
-                "rating": btd._num(r.get("rating")),
-                "ranking": btd._num(r.get("ranking")),
-            })
-    return idx
+            row = out.setdefault(str(r["playerId"]), {}).setdefault(y, (r["player"], r["team"], {}))
+            row[2][key] = row[2].get(key, 0.0) + v
+    return out
 
 
 def load_sp_latest():
@@ -94,101 +109,195 @@ def load_sp_latest():
     for y in SP_SEASONS:
         for r in btd._cfbd_get("/ratings/sp", {"year": y}):
             if r.get("team") and r.get("rating") is not None:
-                sp.setdefault(btd._normalize_team(r["team"]), float(r["rating"]))
+                sp.setdefault(_norm(r["team"]), float(r["rating"]))
     return sp
 
 
-def sp_latest_for(sp, team):
-    t = btd._normalize_team(btd.clean_school(team))
-    if not t:
-        return None
-    if t in sp:
-        return sp[t]
-    for k, v in sp.items():
-        if btd._team_compatible(k, t):
-            return v
-    return None
+# ── Joining ───────────────────────────────────────────────────────────────────
+def school_finder(teams):
+    """(ESPN team name, ESPN team id) -> CFBD school name, normalized, or None.
+
+    ESPN's name is the school plus a mascot ("Michigan State Spartans"), so the
+    school is the LONGEST CFBD name it starts with. The list has every division,
+    so "Michigan Tech" beats "Michigan". An id wins only if its school fits."""
+    by_id = {str(t["id"]): _norm(t["school"]) for t in teams if t.get("school")}
+    names = sorted(set(by_id.values()), key=len, reverse=True)
+
+    def find(team, team_id=None):
+        t = _norm(team)
+        fits = [n for n in names if t == n or t.startswith(n + " ")]
+        mine = by_id.get(str(team_id)) if team_id else None
+        if mine and mine in fits:
+            return mine
+        if fits:
+            return fits[0]
+        # spelled differently in the two sources ("UL Monroe" / "Louisiana Monroe")
+        return mine if mine and set(mine.split()) & set(t.split()) else None
+
+    return find
+
+
+def ids_are_espns(pairs, label):
+    """Do the ids shared by both sources carry the same names?"""
+    if not pairs:
+        print(f"  {label}: no shared athlete ids — joining on name and school")
+        return False
+    same = sum(_last(a) == _last(b) for a, b in pairs) / len(pairs)
+    print(f"  {label}: {len(pairs)} shared athlete ids, {same:.1%} with the same last name")
+    return same >= MIN_ID_AGREEMENT
+
+
+def match_recruits(players, schools, recruits):
+    """{player index: (recruit, how)}; every recruit goes to one player at most."""
+    by_name, by_athlete = btd.defaultdict(list), {}
+    for i, r in enumerate(recruits):
+        by_name[btd.norm_name(r.get("name"))].append(i)
+        if r.get("athleteId"):
+            by_athlete.setdefault(str(r["athleteId"]), []).append(i)
+    names = {str(p["espn_id"]): p["name"] for p in players if p.get("espn_id")}
+    use_ids = ids_are_espns([(names[a], recruits[i]["name"]) for a, idx in by_athlete.items()
+                             if a in names for i in idx], "recruiting")
+
+    def best(idx):  # high-school record first, then the higher rating
+        return min(idx, key=lambda i: (recruits[i].get("recruitType") != "HighSchool",
+                                       -(btd._num(recruits[i].get("rating")) or 0)))
+
+    out, taken = {}, set()
+
+    def give(n, idx, how):
+        out[n] = (recruits[best(idx)], how)
+        taken.update(idx)
+
+    if use_ids:
+        for n, p in enumerate(players):
+            idx = [i for i in by_athlete.get(str(p.get("espn_id") or ""), [])
+                   if _last(recruits[i]["name"]) == _last(p["name"])]
+            if idx:
+                give(n, idx, "id")
+
+    def free(p):
+        """Same-named records that are nobody else's."""
+        return [i for i in by_name.get(btd.norm_name(p["name"]), []) if i not in taken
+                and not (use_ids and str(recruits[i].get("athleteId") or "") in names
+                         and str(recruits[i]["athleteId"]) != str(p.get("espn_id") or ""))]
+
+    for n, p in enumerate(players):
+        if n not in out and schools[n]:
+            idx = [i for i in free(p) if _norm(recruits[i].get("committedTo") or "") == schools[n]]
+            if idx:
+                give(n, idx, "school")
+
+    left = btd.defaultdict(list)
+    for n, p in enumerate(players):
+        if n not in out:
+            left[btd.norm_name(p["name"])].append(n)
+    namesakes = {btd.norm_name(p["name"]) for n, p in enumerate(players) if n in out}
+    for nm, ns in left.items():
+        if len(ns) != 1 or nm in namesakes:
+            continue  # two players, one name: a guess would be wrong half the time
+        n, p = ns[0], players[ns[0]]
+        grp = btd._DRAFT_POS_GROUP.get(str(p.get("position") or "").upper())
+        idx = [i for i in free(p) if grp and btd._REC_POS_GROUP.get(
+            str(recruits[i].get("position") or "").upper(), "OTHER") in (grp, "ATH")]
+        if idx and sum(recruits[i].get("recruitType") == "HighSchool" for i in idx) <= 1:
+            give(n, idx, "pos")
+    return out
+
+
+def match_stats(players, schools, stats):
+    """{player index: athlete id in stats}"""
+    names = {str(p["espn_id"]): p["name"] for p in players if p.get("espn_id")}
+    use_ids = ids_are_espns([(names[a], next(iter(s.values()))[0]) for a, s in stats.items() if a in names],
+                            "season stats")
+    by_key = btd.defaultdict(set)
+    for a, seasons in stats.items():
+        for nm, school, _ in seasons.values():
+            by_key[(btd.norm_name(nm), _norm(school))].add(a)
+    out = {}
+    for n, p in enumerate(players):
+        eid = str(p.get("espn_id") or "")
+        if use_ids and eid in stats and _last(next(iter(stats[eid].values()))[0]) == _last(p["name"]):
+            out[n] = eid
+            continue
+        hits = [a for a in by_key.get((btd.norm_name(p["name"]), schools[n]), ())
+                if not (use_ids and a in names)]
+        if len(hits) == 1:
+            out[n] = hits[0]
+    return out
+
+
+def enrich(players, recruits, stats, sp, teams):
+    """{"Name|Team": entry} for every player with anything to add."""
+    find = school_finder(teams)
+    schools = [find(p["team"], p.get("team_id") or p.get("espn_team_id")) for p in players]
+    unknown = sorted({p["team"] for p, s in zip(players, schools) if not s})
+    if unknown:
+        print(f"  schools not found: {unknown}")
+    recs, stat_ids = match_recruits(players, schools, recruits), match_stats(players, schools, stats)
+
+    out = {}
+    for n, p in enumerate(players):
+        key = f"{p['name']}|{p['team']}"
+        if key in out:
+            continue
+        rec, how = recs.get(n, (None, "none"))
+        seasons = stats.get(stat_ids.get(n), {})
+        # stats_for owns the final-season/career arithmetic the models trained
+        # on; it gets this one athlete, already identified
+        st = btd.stats_for({btd.norm_name(p["name"]): [(y, 0, "x") for y in seasons]},
+                           {0: {y: s[2] for y, s in seasons.items()}}, p["name"], "x", MOST_RECENT_DRAFT_ANCHOR)
+        grp = _composite_group(str(p.get("position") or "").upper())
+        entry = {
+            "stars":         _clean(btd._num(rec.get("stars"))) if rec else None,
+            "rating":        _clean(btd._num(rec.get("rating"))) if rec else None,
+            "national_rank": _clean(btd._num(rec.get("ranking"))) if rec else None,
+            "recruit_year":  int(rec["year"]) if rec else None,
+            "match_type":    how,
+            "sp_plus":       _clean(sp.get(schools[n])),
+            "prod_fs_raw":   _clean(production_composite(grp, {k: st.get("fs_" + k) for k in btd.FS_STATS})),
+            "prod_car_raw":  _clean(production_composite(grp, {k: st.get("car_" + k) for k in btd.FS_STATS})),
+            "car_seasons":   _clean(st.get("car_seasons")),
+            # stats_for anchors at D=2026: final-season = 2025 with 2024 fallback
+            "fs_season":     "2025_or_2024" if math.isfinite(btd._num(st.get("fs_pass_yds"))) else None,
+        }
+        if all(entry[k] is None for k in ("stars", "rating", "national_rank", "sp_plus",
+                                          "prod_fs_raw", "prod_car_raw", "car_seasons")):
+            continue  # nothing to enrich — omit so lookups stay honest NaN
+        entry["espn_id"] = str(p.get("espn_id") or "") or None
+        out[key] = entry
+    return out
 
 
 def main() -> None:
-    with open(PROSPECT_CACHE_PATH) as fh:
-        prospects = json.load(fh).get("prospects", [])
-    print(f"Prospect universe: {len(prospects)} players ({PROSPECT_CACHE_PATH})")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--players", default=PROSPECT_CACHE_PATH,
+                    help="rosters from build_prospect_cache.py --rosters-only (default: the current board)")
+    args = ap.parse_args()
+    with open(args.players) as fh:
+        players = [p for p in json.load(fh)["prospects"] if p.get("name") and p.get("team")]
+    print(f"Player universe: {len(players)} ({args.players})")
 
-    print("Loading CFBD recruiting 2022-2026 / season stats 2019-2025 / SP+ (cached)…")
-    rec_idx = load_recruiting_current()
-    st_by_name, st_by_pid = btd.load_stats(seasons=STAT_SEASONS)
-    sp = load_sp_latest()
-    print(f"  recruiting names: {len(rec_idx)}; stat names: {len(st_by_name)}; "
-          f"sp teams: {len(sp)}")
-
-    out = {}
-    n_rec = n_prod = n_sp = 0
-    for p in prospects:
-        name = str(p.get("name") or "").strip()
-        team = str(p.get("team") or "").strip()
-        pos = str(p.get("position") or "").strip().upper()
-        if not name or not team:
-            continue
-        key = f"{name}|{team}"
-        if key in out:
-            continue
-
-        rec, mtype = btd.match_recruit(rec_idx, name, team, pos, RECRUIT_MATCH_ANCHOR)
-
-        st = btd.stats_for(st_by_name, st_by_pid, name, team, MOST_RECENT_DRAFT_ANCHOR)
-        grp = _composite_group(pos)
-        fs_raw = production_composite(grp, {k: st.get("fs_" + k) for k in btd.FS_STATS})
-        car_raw = production_composite(grp, {k: st.get("car_" + k) for k in btd.FS_STATS})
-        car_seasons = st.get("car_seasons")
-        # stats_for anchors at D=2026: final-season = 2025 with 2024 fallback
-        fs_season = "2025_or_2024" if math.isfinite(btd._num(st.get("fs_pass_yds"))) else None
-
-        sp_plus = sp_latest_for(sp, team)
-
-        entry = {
-            "stars":         _clean(rec["stars"]) if rec else None,
-            "rating":        _clean(rec["rating"]) if rec else None,
-            "national_rank": _clean(rec["ranking"]) if rec else None,
-            "recruit_year":  int(rec["year"]) if rec else None,
-            "match_type":    mtype,
-            "sp_plus":       _clean(sp_plus),
-            "prod_fs_raw":   _clean(fs_raw),
-            "prod_car_raw":  _clean(car_raw),
-            "car_seasons":   _clean(car_seasons),
-            "fs_season":     fs_season,
-        }
-        if all(entry[k] is None for k in
-               ("stars", "rating", "national_rank", "sp_plus", "prod_fs_raw",
-                "prod_car_raw", "car_seasons")):
-            continue  # nothing to enrich — omit so lookups stay honest NaN
-        out[key] = entry
-        n_rec += rec is not None
-        n_prod += entry["prod_fs_raw"] is not None or entry["prod_car_raw"] is not None
-        n_sp += entry["sp_plus"] is not None
-
+    out = enrich(players, load_recruits(), load_stats(), load_sp_latest(), btd._cfbd_get("/teams", {}))
     payload = {
-        "generated_at": __import__("datetime").datetime.now(
-            __import__("datetime").timezone.utc).isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "CFBD recruiting 2022-2026, /stats/player/season 2019-2025, "
                   "/ratings/sp 2025 (fallback 2024)",
         "key": "Name|Team (prospect-cache identity)",
         "players": out,
     }
-    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     tmp = OUT_PATH + ".tmp"
     with open(tmp, "w") as fh:
         json.dump(payload, fh, separators=(",", ":"))
     os.replace(tmp, OUT_PATH)
 
-    n = len(out)
-    print(f"\nWrote {OUT_PATH}: {n} enriched of {len(prospects)} prospects")
-    print(f"  recruiting matched: {n_rec} ({n_rec / max(n,1) * 100:.1f}% of enriched)")
-    print(f"  production matched: {n_prod} ({n_prod / max(n,1) * 100:.1f}%)")
-    print(f"  sp+ matched:        {n_sp} ({n_sp / max(n,1) * 100:.1f}%)")
-    for probe in ("Jeremiah Smith|Ohio State Buckeyes",
-                  "Colin Simmons|Texas Longhorns",
-                  "Arch Manning|Texas Longhorns"):
+    n = max(len(out), 1)
+    print(f"\nWrote {OUT_PATH}: {len(out)} enriched of {len(players)} players")
+    print(f"  recruiting: {dict(Counter(e['match_type'] for e in out.values()))}")
+    for label, k in (("production", "prod_car_raw"), ("sp+", "sp_plus")):
+        hit = sum(e[k] is not None for e in out.values())
+        print(f"  {label}: {hit} ({hit / n:.1%})")
+    for probe in ("Jeremiah Smith|Ohio State Buckeyes", "Dylan Stewart|South Carolina Gamecocks",
+                  "David Stone|Oklahoma Sooners"):
         print(f"  {probe}: {json.dumps(out.get(probe))}")
 
 

@@ -44,7 +44,7 @@ _TIER_SCHOOLS = {
         "michigan state", "nebraska", "oklahoma state", "baylor", "tcu", "arkansas",
         "ole miss", "mississippi state", "south carolina", "stanford", "utah",
         "arizona state", "colorado", "georgia tech"},
-    4: {"west virginia", "kansas state", "iowa state", "texas tech", "kentucky",
+    4: {"west virginia", "kansas", "kansas state", "iowa state", "texas tech", "kentucky",
         "vanderbilt", "missouri", "arizona", "cal", "california", "oregon state",
         "washington state", "indiana", "purdue", "illinois", "minnesota",
         "maryland", "rutgers", "louisville", "virginia", "nc state", "duke",
@@ -65,9 +65,11 @@ _TIER_SCHOOLS = {
         "southern miss", "south alabama", "akron", "bowling green", "umass",
         "jacksonville state", "sam houston", "kennesaw state", "missouri state",
         "arkansas state", "georgia southern", "georgia state", "texas state",
-        "florida atlantic", "fiu", "florida international", "unlv", "delaware"},
-    9: {"north dakota state", "montana", "south dakota state", "furman",
-        "villanova", "richmond", "sacramento state",
+        "florida atlantic", "fiu", "florida international", "unlv", "delaware",
+        # also missing until 2026-12-23, with Kansas (tier 4)
+        "massachusetts", "ul monroe", "sacramento state", "north dakota state"},
+    9: {"montana", "south dakota state", "furman",
+        "villanova", "richmond",
         "central arkansas", "cal poly"},
     # Prefix-collision guards: sub-FBS schools whose names START WITH a power
     # school's name inherit its tier without these ("north carolina a&t" ->
@@ -80,7 +82,19 @@ _TIER_SCHOOLS = {
          "tennessee state", "tennessee tech", "tennessee martin",
          "illinois state", "indiana state", "virginia state", "virginia union",
          "arkansas pine bluff", "utah tech", "minnesota state",
-         "mississippi valley state", "delaware state"},
+         "mississippi valley state", "delaware state",
+         # on the board until 2026-12-23 with a namesake's tier. The builder
+         # now takes ESPN's own division list; these cover direct lookups.
+         "michigan tech", "texas a&m-kingsville", "texas a&m-commerce", "oklahoma baptist",
+         "washington and lee", "washington & jefferson", "colorado mesa",
+         "colorado school of mines", "nebraska kearney", "north carolina wesleyan",
+         "arkansas monticello", "arkansas baptist", "arkansas tech", "wisconsin oshkosh",
+         "wisconsin whitewater", "wisconsin stevens point", "wisconsin river falls",
+         "wisconsin la crosse", "california (pa)", "west virginia state",
+         "west virginia wesleyan", "missouri s&t", "missouri western", "missouri southern",
+         "kentucky state", "kentucky wesleyan", "minnesota duluth", "virginia lynchburg",
+         "northwestern state", "northwestern (ok)", "new mexico highlands",
+         "ohio dominican", "ohio northern", "buffalo state"},
 }
 
 _SCHOOL_TIERS: Dict[str, int] = {
