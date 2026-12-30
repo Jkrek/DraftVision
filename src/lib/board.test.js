@@ -64,7 +64,8 @@ test('photos: ours when we have one, ESPN otherwise', () => {
 test('every page belongs to the section the menu highlights', () => {
   expect(sectionFor('/').label).toBe('Board');
   expect(sectionFor('/player/arch-manning-texas-longhorns').label).toBe('Board');
-  expect(sectionFor('/team-needs/MIA').label).toBe('Mock draft');
+  expect(sectionFor('/team-needs/MIA').label).toBe('Depth charts');
+  expect(sectionFor('/draft-room').label).toBe('AI Draft Room');
   expect(sectionFor('/futures').label).toBe('Track record');
   expect(sectionFor('/sign-up')).toBeNull();
   NAV_PAGES.forEach((p) => expect(sectionFor(p.to)).not.toBeNull());

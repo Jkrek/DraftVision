@@ -4,8 +4,9 @@ import { anonFetch } from '../../lib/api';
 import {
   GROUPS, fromBoard, fromField, positionGroup, slugOf,
 } from '../../lib/board';
-import { teamLook } from '../../lib/jersey';
+import { lookOf, teamLook } from '../../lib/jersey';
 import { actionFor, image } from '../../lib/media';
+import { NFL_TEAMS } from '../nflTeams';
 import Headshot from '../Headshot';
 import Jersey from '../Jersey';
 import PlayerField from '../PlayerField';
@@ -14,9 +15,10 @@ import SchoolLogo from '../SchoolLogo';
 import './home.css';
 
 /*
- * Home. Four things, top to bottom:
+ * Home. Five things, top to bottom:
  *   the field      every player at his chance of NFL success (/api/field)
  *   the stage      one of them, in his school's color
+ *   the doors      the AI Draft Room and the NFL depth charts
  *   the lockers    the draft board in order (/api/board)
  *   who goes first a guessing game against the board
  */
@@ -69,6 +71,36 @@ function Locker({ player: p, slot, selected, onPick }) {
       <Jersey className="locker-jersey" name={p.name} number={p.jersey} position={p.position} teamId={p.teamId} team={p.team} />
       <span className="locker-foot"><SchoolLogo teamId={p.teamId} lazy />{p.position}, {look.school}</span>
     </button>
+  );
+}
+
+/* The two things to do here besides read the board. */
+const BLANK = lookOf('2e323a', '6f757f');
+function Doors() {
+  return (
+    <div className="doors">
+      <section className="door door-ai" aria-labelledby="door-ai">
+        <div className="door-jerseys" aria-hidden="true">
+          {['A', 'B', 'C', 'D'].map((l) => <Jersey key={l} name="" number={l} look={BLANK} />)}
+        </div>
+        <h2 id="door-ai">Can you beat the AI?</h2>
+        <p>Four real prospects from a past draft, names hidden. Our AI agents have made their picks. Make yours.</p>
+        <Link className="door-go" to="/draft-room">Play a round</Link>
+      </section>
+      <section className="door door-teams" aria-labelledby="door-teams">
+        <h2 id="door-teams">Who does your team need?</h2>
+        <p>Pick a team to see its depth chart and whose contract is running out.</p>
+        <ul>
+          {NFL_TEAMS.map((t) => (
+            <li key={t.chart}>
+              <Link to={`/team-needs/${t.chart}`} aria-label={`${t.name} depth chart`} title={t.name}>
+                <img src={t.logo} alt="" loading="lazy" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 
@@ -240,6 +272,8 @@ export default function Home() {
           <button type="button" className="btn-primary" onClick={() => { field.retry(); boardReq.retry(); }}>Try again</button>
         </div>
       )}
+
+      <Doors />
 
       {board && (
         <section className="lockers" aria-labelledby="lockers-title">

@@ -19,6 +19,9 @@ Options:
     --years         Comma-separated class years (default: 2027,2028 = current HS)
     --min-stars     Minimum star rating to include (default: 3)
     --output        Output file path (default: training_data/hs_prospect_cache.json)
+    --refresh       What the weekly job runs. Re-reads the classes the site takes
+                    from ESPN (no key needed) and leaves the rest of the file
+                    alone. A class that comes back short keeps its old rows.
 """
 
 import argparse
@@ -213,8 +216,12 @@ def fetch_recruits_espn(year: int, min_stars: int, team_names: dict) -> list:
     items, page = [], 1
     while True:
         try:
-            r = requests.get(ESPN_RECRUITING_URL.format(year=year),
-                             params={"limit": 200, "page": page}, timeout=20)
+            for attempt in range(5):  # this API answers 503 now and then
+                r = requests.get(ESPN_RECRUITING_URL.format(year=year),
+                                 params={"limit": 200, "page": page}, timeout=20)
+                if r.status_code < 500:
+                    break
+                time.sleep(3 * (attempt + 1))
             if not r.ok:
                 print(f"  ESPN {r.status_code} for class {year} page {page}")
                 break
@@ -284,6 +291,34 @@ def fetch_recruits_espn(year: int, min_stars: int, team_names: dict) -> list:
     return prospects
 
 
+def refresh(cache, team_names, min_stars=3, fetch=None):
+    """(new cache, classes updated). Only classes already read from ESPN."""
+    fetch = fetch or fetch_recruits_espn
+    old = {}
+    for p in cache["prospects"]:
+        old.setdefault(p["year"], []).append(p)
+    changed = []
+    for year, rows in old.items():
+        if not team_names or not all(p.get("source") == "espn" for p in rows):
+            continue
+        new, seen = [], set()
+        for p in fetch(year, min_stars, team_names):
+            if p["name"].lower() not in seen:
+                seen.add(p["name"].lower())
+                new.append(p)
+        commits = lambda ps: sum(bool(p["committed_to"]) for p in ps)
+        if len(new) < 0.8 * len(rows) or commits(new) < 0.8 * commits(rows):
+            print(f"  Year {year}: {len(new)} players, {commits(new)} committed, against {len(rows)} and "
+                  f"{commits(rows)} on file; keeping the old class")
+            continue
+        old[year] = new
+        changed.append(year)
+    rows = sorted((p for ps in old.values() for p in ps),
+                  key=lambda p: (-(p.get("year") or 0), p.get("ranking") or 9999))
+    return {**cache, "generated_at": datetime.now(timezone.utc).isoformat() if changed else cache["generated_at"],
+            "total": len(rows), "prospects": rows}, changed
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build HS prospect cache from CFBD API.")
     parser.add_argument("--years",      default="2026,2027,2028,2029,2030",
@@ -292,7 +327,22 @@ def main():
                         help="Minimum star rating to include (default: 3)")
     parser.add_argument("--output",     default=OUTPUT_FILE,
                         help=f"Output path (default: {OUTPUT_FILE})")
+    parser.add_argument("--refresh", action="store_true",
+                        help="Update the ESPN classes in place; no API key needed")
     args = parser.parse_args()
+
+    if args.refresh:
+        with open(args.output) as f:
+            cache = json.load(f)
+        cache, changed = refresh(cache, fetch_espn_team_names(), args.min_stars)
+        if not changed:
+            print("No class came back whole; file left unchanged")
+            return
+        with open(args.output + ".tmp", "w") as f:
+            json.dump(cache, f, separators=(",", ":"))
+        os.replace(args.output + ".tmp", args.output)
+        print(f"✓ {args.output}: classes {changed} updated, {cache['total']} players")
+        return
 
     api_key = os.environ.get("CFBD_API_KEY", "").strip()
     if not api_key:

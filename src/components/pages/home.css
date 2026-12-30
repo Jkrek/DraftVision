@@ -37,6 +37,24 @@
 }
 .stage-empty { height: 508px; background: var(--panel); }
 
+/* ── Doors to the AI Draft Room and the depth charts ── */
+.doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 34px var(--side); }
+.door { display: flex; flex-direction: column; align-items: flex-start; padding: 30px 32px 32px; border-radius: var(--radius-lg); background: var(--head); overflow: hidden; }
+.door h2 { margin: 0; font-size: clamp(28px, 3.2vw, 46px); line-height: 0.98; font-weight: 880; font-stretch: 116%; letter-spacing: -0.025em; text-wrap: balance; }
+.door p { max-width: 46ch; margin: 12px 0 0; font-size: 17px; line-height: 1.45; }
+.door-ai { background: var(--zone); color: #FFFFFF; }
+.door-jerseys { display: flex; width: 100%; margin-bottom: 24px; }
+.door-jerseys svg { flex: 1 1 0; min-width: 0; height: auto; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.4)); }
+.door-jerseys svg + svg { margin-left: -2%; }
+.door-go { display: inline-flex; align-items: center; height: 54px; margin-top: auto; padding: 0 28px; border-radius: var(--radius-md); background: #FFFFFF; color: var(--ink); font-size: 18px; font-weight: 760; text-decoration: none; }
+.door-go:hover { background: var(--color-neutral-200); color: var(--ink); }
+.door-ai p { margin-bottom: 22px; }
+.door-teams p { color: var(--color-text-muted); }
+.door-teams ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; width: 100%; margin: auto 0 0; padding: 24px 0 0; list-style: none; }
+.door-teams a { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--radius-md); background: var(--turf-stripe); }
+.door-teams a:hover { background: var(--chalk); }
+.door-teams img { width: 66%; height: 66%; object-fit: contain; filter: var(--halo-logo); }
+
 /* ── Lockers ── */
 .lockers { padding: 44px var(--side) 52px; background: var(--head); }
 .lockers-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 24px; }
@@ -143,6 +161,9 @@
   .locker-face { width: 48px; height: 44px; }
   .versus-art svg { width: 88%; }
   .versus-face { display: none; }
+  .doors { grid-template-columns: 1fr; padding-block: 24px; }
+  .door { padding: 22px 20px 24px; }
+  .door-teams ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .banner { min-height: 380px; }
   .tiles { grid-template-columns: 1fr; gap: 24px; }
   .tile img { height: 190px; }

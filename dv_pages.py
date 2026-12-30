@@ -33,7 +33,8 @@ NOT_FOUND = ("Page not found",
 _OTHER_ROUTES = {"/edge", "/insights"}
 
 _NAV = [("/leaderboard", "Model Board"), ("/big-board", "Big Board"), ("/predict", "Predict"),
-        ("/compare", "Compare"), ("/mock-draft", "Mock Draft"), ("/team-needs", "Team Needs"),
+        ("/compare", "Compare"), ("/mock-draft", "Mock Draft"), ("/draft-room", "AI Draft Room"),
+        ("/team-needs", "Depth charts"),
         ("/futures", "Futures"), ("/backtest", "Backtest")]
 
 _meta_cache = {"mtime": None, "meta": {}}

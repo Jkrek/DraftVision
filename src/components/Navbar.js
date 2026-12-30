@@ -9,14 +9,15 @@ import { SECTIONS, sectionFor } from '../lib/nav';
 
 const openSearch = () => window.dispatchEvent(new Event(PALETTE_OPEN_EVENT));
 
-/* The three sections. Once in the header, and again as the bar at the bottom
+/* The sections. Once in the header, and again as the bar at the bottom
    of a phone; CSS shows one of the two. */
 function Sections({ current, className, label }) {
   return (
     <nav className={className} aria-label={label}>
       {SECTIONS.map((s) => (
         <Link key={s.label} to={s.to} className="nav-section" aria-current={s === current ? 'true' : undefined}>
-          {s.label}
+          <span className="nav-long">{s.label}</span>
+          <span className="nav-short">{s.short || s.label}</span>
         </Link>
       ))}
     </nav>
@@ -53,7 +54,7 @@ function Navbar() {
         </div>
         {/* The home page is the board and nothing else; its section's other
             pages are linked under it. */}
-        {current && pathname !== '/' && (
+        {current && current.pages.length > 1 && pathname !== '/' && (
           <nav className="nav-pages" aria-label={`${current.label} pages`}>
             <div className="nav-pages-row">
               {current.pages.map((p) => {

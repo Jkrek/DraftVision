@@ -1,17 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
 import { nflLogoUrl } from '../nflTeams';
+import Icon from '../Icon';
+import Jersey from '../Jersey';
+import { nflLook, paint } from './simulator/nfl';
 import { playerSlug } from '../../lib/edgeData';
-import PageHero from '../PageHero';
+import { schoolName } from '../../lib/board';
 import './TeamNeeds.css';
 
 /*
- * Team Needs — one NFL depth chart at a time, drawn as a formation on a
- * field, every player coloured by the year his contract ends. The header
- * carries the team's projected first-round slot from the season simulation.
+ * Depth charts — one NFL team at a time, lined up in its own jerseys, every
+ * player tagged with the last season on his contract. The band on top carries
+ * the team's projected first-round slot from the season simulation.
  *
- * Colour is never the only signal: every name carries its end year ('26).
+ * Colour is never the only signal: every tag carries its year ('26).
  */
 
 const STATUS_LABEL = {
@@ -84,7 +87,6 @@ function lastName(name) {
 
 const yr = (ends) => (ends ? `’${String(ends).slice(-2)}` : '—');
 const money = (m) => (m == null ? '—' : m >= 1 ? `$${m.toFixed(1)}M` : `$${Math.round(m * 1000)}K`);
-const pct = (p) => (p >= 0.995 ? '99%+' : p < 0.005 ? '<1%' : `${Math.round(p * 100)}%`);
 
 function useNarrow(query = '(max-width: 760px)') {
   const get = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia(query).matches;
@@ -115,7 +117,7 @@ function indexSpots(spots) {
   return by;
 }
 
-function Spot({ k, spot, edge, style, narrow, season, selected, onSelect }) {
+function Spot({ k, spot, edge, style, narrow, season, look, selected, onSelect }) {
   if (!spot) return null;
   const [starter, ...rest] = spot.players;
   const backups = rest.slice(0, narrow ? 1 : 2);
@@ -132,7 +134,7 @@ function Spot({ k, spot, edge, style, narrow, season, selected, onSelect }) {
         aria-label={describe(starter)}
         aria-pressed={Boolean(isSel(starter))}
       >
-        <span className="tn-marker" aria-hidden="true" />
+        <Jersey className="tn-jersey" name="" number={starter.number} position={label} look={look} />
         <span className="tn-name">{narrow ? lastName(starter.name) : starter.name}</span>
         <span className="tn-yr">{yr(starter.contract.ends)}</span>
       </button>
@@ -192,23 +194,19 @@ function PickStat({ d, names }) {
   const sent = (d.sent_to || []).map((t) => (
     t.mode === 'own' ? name(t.team) : `${name(t.team)} (the ${t.mode} of its two picks)`
   ));
+  const range = (p) => (p.slot_p10 === p.slot_p90 ? `No. ${p.slot_p10}` : `${p.slot_p10} to ${p.slot_p90}`);
+  const only = picks.length === 1 ? picks[0] : null;
   return (
     <div className="tn-stat">
-      <div className="tn-stat-label">Projected first-round pick{picks.length > 1 ? 's' : ''}</div>
-      <div className="tn-stat-value">{picks.length ? `No. ${picks.map((p) => p.slot_p50).join(' · ')}` : 'None'}</div>
-      <div className="tn-stat-sub">
-        {picks.length === 1 && (
-          <>
-            likely between {picks[0].slot_p10} and {picks[0].slot_p90}
-            {picks[0].p_top10 >= 0.05 && ` · top 10: ${pct(picks[0].p_top10)}`}
-            {picks[0].p_top5 >= 0.05 && ` · top 5: ${pct(picks[0].p_top5)}`}
-          </>
-        )}
-        {picks.length > 1 && `likely ${picks.map((p) => `${p.slot_p10}–${p.slot_p90}`).join(', ')}`}
+      <b>{picks.length ? picks.map((p) => p.slot_p50).join(' and ') : 'None'}</b>
+      <span>Projected first-round pick{picks.length > 1 ? 's' : ''}</span>
+      <small>
+        {only && `Likely ${range(only)}`}
+        {picks.length > 1 && `Likely ${list(picks.map(range))}`}
         {!picks.length && `Its own pick projects at No. ${d.slot_p50}`}
-        {acquired.length > 0 && <div>Acquired from the {list(acquired)}</div>}
-        {sent.length > 0 && <div>Traded to the {list(sent)}</div>}
-      </div>
+        {acquired.length > 0 && `. One from the ${list(acquired)}`}
+        {sent.length > 0 && `. Traded to the ${list(sent)}`}
+      </small>
     </div>
   );
 }
@@ -223,17 +221,17 @@ function Fits({ fits, season, draftYear }) {
   if (!fits || !fits.length) return null;
   return (
     <section className="tn-fits" aria-label="Prospects in range">
-      <div className="tn-unit-label">Prospects in range</div>
+      <h2>Who could they draft?</h2>
       <p className="tn-fits-lede">
-        {draftYear} prospects the model board projects inside each pick’s likely range, at positions
-        where a starter’s contract is running out. An overlap of two lists, not a predicted selection.
+        {draftYear} prospects our board has inside each pick’s likely range, at a position where a
+        starter’s contract is running out. It’s where two lists overlap, not a predicted pick.
       </p>
       <div className="tn-fits-cols">
         {fits.map((f, i) => (
           <div className="tn-fit" key={i}>
             <div className="tn-fit-head">
               Pick No. {f.slot_p50}
-              <span>range {f.slot_p10}–{f.slot_p90}</span>
+              {f.slot_p10 !== f.slot_p90 && <span>Likely {f.slot_p10} to {f.slot_p90}</span>}
             </div>
             {f.prospects.length ? (
               <ol className="tn-fit-list">
@@ -242,7 +240,7 @@ function Fits({ fits, season, draftYear }) {
                     <span className="tn-fit-rank" title="Projected pick on the model board">{r.projected_pick}</span>
                     <span className="tn-fit-body">
                       <Link to={`/player/${playerSlug(r.name, r.college)}`}>{r.name}</Link>
-                      <span className="tn-fit-meta">{r.position} · {r.college}</span>
+                      <span className="tn-fit-meta">{r.position}, {schoolName(r.college)}</span>
                       <span className="tn-fit-why">{reason(r, season)}</span>
                     </span>
                   </li>
@@ -258,18 +256,17 @@ function Fits({ fits, season, draftYear }) {
   );
 }
 
-function PlayerCard({ player, season }) {
-  if (!player) {
-    return <div className="tn-card tn-card-empty">Select a player to see his contract.</div>;
-  }
+/* His contract, docked to the bottom of the screen while the chart is up. */
+function PlayerCard({ player, season, onClose }) {
+  if (!player) return null;
   const c = player.contract;
   const known = c.status !== 'unknown';
   return (
-    <div className={`tn-card tn-s-${c.status}`} aria-live="polite">
+    <div className={`tn-card tn-s-${c.status}`} role="status">
       <div className="tn-card-head">
         <span className="tn-card-name">{player.name}</span>
-        <span className="tn-card-pos">{player.pos} · {player.depth === 1 ? 'starter' : `No. ${player.depth} on the chart`}</span>
-        <span className="tn-chip"><span className="tn-tick" aria-hidden="true" />{STATUS_LABEL[c.status](season)}</span>
+        <span className="tn-card-pos">{player.pos}, {player.depth === 1 ? 'starter' : `No. ${player.depth} on the chart`}</span>
+        <button type="button" className="tn-card-close" onClick={onClose} aria-label="Close"><Icon name="times" /></button>
       </div>
       {known ? (
         <dl className="tn-card-facts">
@@ -277,13 +274,13 @@ function PlayerCard({ player, season }) {
           <div><dt>Average per year</dt><dd>{money(c.apy)}</dd></div>
           <div><dt>Guaranteed</dt><dd>{money(c.guaranteed)}</dd></div>
           <div><dt>{season + 1} cap charge</dt><dd>{c.cap_next ? money(c.cap_next) : '—'}</dd></div>
-          <div><dt>Signed</dt><dd>{c.signed || '—'}{c.rookie_deal ? ' · rookie deal' : c.type ? ` · ${c.type}` : ''}</dd></div>
+          <div><dt>Signed</dt><dd>{c.signed || '—'}{c.rookie_deal ? ', rookie deal' : ''}</dd></div>
         </dl>
       ) : (
         <p className="tn-card-note">No active contract was found for this player in the OverTheCap data.</p>
       )}
       {c.otc && (
-        <a className="tn-card-link" href={c.otc} target="_blank" rel="noreferrer">Full contract on OverTheCap ↗</a>
+        <a className="tn-card-link" href={c.otc} target="_blank" rel="noreferrer">Full contract on OverTheCap</a>
       )}
     </div>
   );
@@ -296,6 +293,7 @@ export default function TeamNeeds() {
   const [detail, setDetail] = useState(null);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState(null);
+  const here = useRef(null);
 
   useEffect(() => {
     let alive = true;
@@ -320,108 +318,107 @@ export default function TeamNeeds() {
     return () => { alive = false; };
   }, [abbr]);
 
+  // The strip of teams scrolls sideways when it doesn't fit; keep his in view.
+  useEffect(() => {
+    const el = here.current;
+    if (el && el.parentNode) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.clientWidth / 2;
+  }, [abbr, index]);
+
   const team = detail && detail.team && detail.team.team === abbr ? detail.team : null;
   const season = (detail && detail.season) || (index && index.season) || new Date().getFullYear();
   const by = useMemo(() => indexSpots(team && team.spots), [team]);
   const layout = narrow ? LAYOUT.narrow : LAYOUT.wide;
-  const openings = team ? team.groups.filter((g) => g.expiring > 0) : [];
+  const openings = team ? team.groups.filter((g) => g.expiring > 0).slice(0, 3) : [];
   const d = team && team.draft;
   const names = useMemo(
     () => Object.fromEntries(((index && index.teams) || []).map((t) => [t.team, t.name])),
     [index],
   );
   const firstPick = (t) => { const p = picksOf(t.draft)[0]; return p ? p.slot_p50 : null; };
-  const spotProps = { narrow, season, selected, onSelect: setSelected };
+  const look = nflLook(team && team.color, team && team.alt);
+  const spotProps = { narrow, season, look, selected, onSelect: setSelected };
 
   return (
     <div className="tn-page">
-      <PageHero
-        title="Team needs"
-        lede={`Every ${season} depth chart by the year each contract ends, next to the pick each team is heading for.`}
-      />
+      {index && (
+        <nav className="tn-picker" aria-label={`Teams, by first pick in the ${index.draft_year} draft`}>
+          <div className="tn-picker-strip">
+            {index.teams.map((t) => (
+              <Link
+                key={t.team}
+                to={`/team-needs/${t.team}`}
+                ref={t.team === abbr ? here : null}
+                className="tn-pick"
+                aria-current={t.team === abbr ? 'page' : undefined}
+                aria-label={firstPick(t) ? `${t.name}, projected pick ${firstPick(t)}` : `${t.name}, no first-round pick`}
+                title={t.name}
+              >
+                <img src={nflLogoUrl(t.name, '500-dark')} alt="" width="30" height="30" />
+                <span>{firstPick(t) || '–'}</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
 
-      <div className="tn-main">
-        {failed && !index && (
-          <p className="tn-error">Team data could not be loaded. Try again in a minute.</p>
-        )}
+      {failed && !index && (
+        <p className="tn-error">The depth charts didn’t load. Try again in a minute.</p>
+      )}
+      {!team && !failed && <div className="tn-loading" role="status">Loading depth chart</div>}
 
-        {index && (
-          <nav className="tn-picker" aria-label={`Teams, by first pick in the ${index.draft_year} draft`}>
-            <div className="tn-picker-label">Teams by projected first pick, {index.draft_year} draft</div>
-            <div className="tn-picker-strip">
-              {index.teams.map((t) => (
-                <Link
-                  key={t.team}
-                  to={`/team-needs/${t.team}`}
-                  className={t.team === abbr ? 'tn-pick tn-pick-active' : 'tn-pick'}
-                  aria-current={t.team === abbr ? 'page' : undefined}
-                  aria-label={firstPick(t) ? `${t.name}, projected pick ${firstPick(t)}` : `${t.name}, no first-round pick`}
-                >
-                  <span className="tn-pick-no">{firstPick(t) || '—'}</span>
-                  <img src={nflLogoUrl(t.name)} alt="" loading="lazy" width="30" height="30" />
-                  <span className="tn-pick-abbr">{t.team}</span>
-                </Link>
-              ))}
+      {team && (
+        <>
+          <header className="tn-band" style={paint(look)}>
+            <img className="tn-band-logo" src={nflLogoUrl(team.name)} alt="" />
+            <div className="tn-band-words">
+              <h1>{team.name} depth chart</h1>
+              <p>{d ? `${d.record} this season. ` : ''}Every tag is the last season on a player’s contract.</p>
+              <Link className="tn-band-go" to={`/mock-draft?team=${encodeURIComponent(team.name)}`}>Draft for the {nick(team.name)}</Link>
             </div>
-          </nav>
-        )}
-
-        {!team && !failed && <div className="tn-loading" aria-busy="true">Loading depth chart…</div>}
-
-        {team && (
-          <>
-            <section className="tn-summary" aria-label={`${team.name} summary`}>
-              <div className="tn-team">
-                <img src={nflLogoUrl(team.name)} alt="" width="56" height="56" />
-                <div>
-                  <h2 className="tn-team-name">{team.name}</h2>
-                  {d && <div className="tn-team-sub">{d.record} · projected {d.projected_wins} wins</div>}
-                </div>
-              </div>
+            <div className="tn-stats">
               {d && <PickStat d={d} names={names} />}
               <div className="tn-stat">
-                <div className="tn-stat-label">Starters with contracts ending after {season}</div>
-                <div className="tn-stat-value">{team.starters_expiring} of {team.starters}</div>
-                <div className="tn-stat-sub">
+                <b>{team.starters_expiring} of {team.starters}</b>
+                <span>Starters out of contract after {season}</span>
+                <small>
                   {openings.length
-                    ? openings.slice(0, 4).map((g) => `${g.label} ${g.expiring} of ${g.starters}`).join(' · ')
+                    ? `Most at ${list(openings.map((g) => g.label.toLowerCase()))}`
                     : 'Every starter is signed past this season'}
-                </div>
+                </small>
               </div>
-            </section>
+            </div>
+          </header>
 
-            <ul className="tn-legend" aria-label="Colour key">
+          <section className="tn-field" aria-label={`${team.name} depth chart`}>
+            <ul className="tn-legend" aria-label="What the tags mean">
               {STATUS_ORDER.map((s) => (
                 <li key={s} className={`tn-s-${s}`}>
-                  <span className="tn-marker" aria-hidden="true" />{STATUS_LABEL[s](season)}
+                  <span className="tn-yr">{{ expiring: yr(season), next: yr(season + 1), signed: `${yr(season + 2)}+`, unknown: '—' }[s]}</span>
+                  {STATUS_LABEL[s](season)}
                 </li>
               ))}
             </ul>
-
-            <section className="tn-field" aria-label={`${team.name} depth chart`}>
-              <div className="tn-unit tn-unit-def">
-                <div className="tn-unit-label">Defense · base {team.front}</div>
-                <Rows rows={layout.defense[team.front] || layout.defense['4-3']} by={by} {...spotProps} />
-              </div>
-              <div className="tn-los" aria-hidden="true"><span>Line of scrimmage</span></div>
-              <div className="tn-unit tn-unit-off">
-                {Array.isArray(layout.offense)
-                  ? <Rows rows={layout.offense} by={by} {...spotProps} />
-                  : <Grid grid={layout.offense} by={by} {...spotProps} />}
-                <div className="tn-unit-label">Offense</div>
-              </div>
-            </section>
-
-            <div className="tn-below">
-              <section className="tn-specialists" aria-label="Specialists">
-                <div className="tn-unit-label">Specialists</div>
-                <div className="tn-row">
-                  {SPECIALISTS.map((k) => <Spot key={k} k={k} spot={by[k]} {...spotProps} />)}
-                </div>
-              </section>
-              <PlayerCard player={selected} season={season} />
+            <div className="tn-unit tn-unit-def">
+              <h2>Defense <small>base {team.front}</small></h2>
+              <Rows rows={layout.defense[team.front] || layout.defense['4-3']} by={by} {...spotProps} />
             </div>
+            <div className="tn-los" aria-hidden="true" />
+            <div className="tn-unit tn-unit-off">
+              <h2>Offense</h2>
+              {Array.isArray(layout.offense)
+                ? <Rows rows={layout.offense} by={by} {...spotProps} />
+                : <Grid grid={layout.offense} by={by} {...spotProps} />}
+            </div>
+            <div className="tn-unit tn-specialists" aria-label="Specialists">
+              <h2>Specialists</h2>
+              <div className="tn-row">
+                {SPECIALISTS.map((k) => <Spot key={k} k={k} spot={by[k]} {...spotProps} />)}
+              </div>
+            </div>
+            <PlayerCard player={selected} season={season} onClose={() => setSelected(null)} />
+          </section>
 
+          <div className="tn-main">
             <Fits fits={detail.fits} season={season} draftYear={detail.draft_year} />
 
             <p className="tn-foot">
@@ -440,9 +437,9 @@ export default function TeamNeeds() {
               <a href="https://overthecap.com" target="_blank" rel="noreferrer">OverTheCap</a>, both via{' '}
               <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noreferrer">nflverse</a> (CC-BY 4.0).
             </p>
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
