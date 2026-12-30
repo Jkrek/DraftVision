@@ -1,3 +1,4 @@
+import { pct } from '../lib/board';
 import React, { useEffect, useRef, useState } from 'react';
 import FieldView from '../lib/fieldView';
 import { teamLook } from '../lib/jersey';
@@ -34,7 +35,7 @@ export default function PlayerField({ players, selectedId, onPick, label }) {
     v.still();
     setTip(hit && {
       name: hit.p.name,
-      sub: `${hit.p.position}, ${teamLook(hit.p.teamId, hit.p.team).school}, ${Math.round(hit.p.chance)}%`,
+      sub: `${hit.p.position}, ${teamLook(hit.p.teamId, hit.p.team).school}, ${pct(hit.p.chance)}`,
       left: Math.max(6, Math.min(v.w - 210, hit.x + 16)),
       top: Math.max(6, Math.min(v.h - 62, hit.y - 56)),
     });

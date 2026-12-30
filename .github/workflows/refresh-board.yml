@@ -24,6 +24,10 @@ on:
         description: "Build the board and keep it as an artifact, without committing or deploying"
         type: boolean
         default: false
+      population:
+        description: "Only build the past-rosters dataset (scripts/build_population.py) and keep it as an artifact"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,7 +37,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  population:
+    if: ${{ inputs.population }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+        run: python scripts/build_population.py population.csv.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: population
+          path: population.csv.gz
+          retention-days: 7
+
   refresh:
+    if: ${{ !inputs.population }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

@@ -37,6 +37,8 @@ import requests
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
+from dv_population import FIRST_BOARD
+
 
 def current_season_year(now=None):
     """College football season year: Aug-Dec belong to that year's season,
@@ -248,6 +250,7 @@ def call_predict(player, api_url, timeout=15):
                 "position": player.get("position", "Unknown"),
                 "team":     player.get("team", "Unknown"),
                 "espn_id":  player.get("espn_id", ""),
+                "class_year": player.get("class_year", ""),
             },
             timeout=timeout,
         )
@@ -700,6 +703,9 @@ def write_board_history(all_prospects, generated_at, rewrite=False, cache_path=N
     # against itself.
     prior     = load_latest_snapshot(before=date_str if rewrite else None)
     snap_path = write_snapshot(all_prospects, generated_at, date_str, cache_path)
+    # a board from before dv_population is on another scale
+    if prior and str(prior.get("snapshot_date") or "") < FIRST_BOARD:
+        prior = None
     movers    = compute_movers(all_prospects, prior, generated_at)
     with open(MOVERS_FILE, "w") as f:
         json.dump(movers, f, separators=(",", ":"))

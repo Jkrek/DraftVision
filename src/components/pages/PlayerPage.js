@@ -300,7 +300,7 @@ export default function PlayerPage() {
           <div className="pp-grade-cell">
             <div className="pp-cell-label">
               Success probability
-              <InfoTip text="The ML ensemble’s calibrated chance this player becomes an NFL success — defined in training as a Pro Bowl, 3+ seasons as a starter, or 30+ career Approximate Value." />
+              <InfoTip text="The chance he makes a Pro Bowl, starts for three seasons, or has similar career value. Most college players are under 1%, because most never reach the NFL." />
             </div>
             <div className="pp-prob">
               {sp != null ? (

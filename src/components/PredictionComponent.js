@@ -60,10 +60,8 @@ function AnimatedProb({ value, tier }) {
 // Metric explainers — these describe the ACTUAL calculations (see XGBOost.py)
 const TIP = {
   successProb:
-    'The ML ensemble’s calibrated estimate that this player becomes an NFL '
-    + '“success” — defined in training as making a Pro Bowl, starting 3+ '
-    + 'seasons, or reaching 30+ career Approximate Value. Built from 31 features: '
-    + 'production, athleticism, recruiting pedigree, scout consensus and competition level.',
+    'The chance he makes a Pro Bowl, starts for three seasons, or has similar '
+    + 'career value. It counts every college player, so most are under 1%.',
   projection:
     'Projected draft slot from two model heads blended: a pick-number '
     + 'regressor and the draft-round classifier. The pick shown is the '

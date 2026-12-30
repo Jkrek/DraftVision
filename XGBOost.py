@@ -331,6 +331,7 @@ import dv_ratelimit  # noqa: E402
 import dv_pages  # noqa: E402
 import dv_board  # noqa: E402
 import dv_field  # noqa: E402
+import dv_population  # noqa: E402
 dv_ratelimit.install(app)
 
 
@@ -2262,9 +2263,35 @@ def predict_success_with_model(player_stats: Dict[str, object]) -> Tuple[Optiona
             probability = _apply_binary_calibrator(success_calibrator, probability)
         except Exception as exc:
             print(f"Success calibration failed (serving raw ensemble mean): {exc}")
+    # 4. Those models only ever saw real prospects. The last step has seen every
+    #    college player, so it knows most of them never become one. An NFL
+    #    player already has, so he keeps the prospect answer.
+    raw = sum(probas) / len(probas)
+    try:
+        if is_nfl_franchise(str(player_stats.get("team") or "")):
+            probability = dv_population.prospect_chance(raw)
+        else:
+            pick = predict_draft_pick(player_stats)
+            if pick is not None:
+                probability = float(dv_population.chance(model_input, [raw], [pick], [_year_in_school(player_stats)])[0])
+    except Exception as exc:
+        print(f"Population step failed (serving the prospect-only chance): {exc}")
     label = "Success" if probability >= 0.5 else "No Success"
     confidence = round((probability if label == "Success" else 1.0 - probability) * 100.0, 1)
-    return label, confidence, round(probability * 100.0, 1), True
+    # two decimals: most players are under 1%, and one would tie thousands
+    return label, confidence, round(probability * 100.0, 2), True
+
+
+def _year_in_school(player_stats: Dict[str, object]) -> float:
+    """1 (true freshman) to 5, from his recruiting class and roster label."""
+    name, team = str(player_stats.get("name") or ""), str(player_stats.get("team") or "")
+    e = enrichment_for(name, team, player_stats.get("espn_id")) or {}
+    label = player_stats.get("class_year")
+    if not label:
+        rows = _cache_name_index().get(name.lower().strip(), [])
+        label = next((r.get("class_year") for r in rows
+                      if not team or _normalize_team(str(r.get("team") or "")) == _normalize_team(team)), None)
+    return dv_population.year_in_school(_upcoming_draft_year() - 1, e.get("recruit_year"), label)
 
 
 def determine_success_fallback(player_stats: Dict[str, object], projected_position: str) -> Tuple[str, float, str]:
@@ -3218,48 +3245,20 @@ def api_big_board_export():
 
 # ── Prospect grade ────────────────────────────────────────────────────────────
 
-def compute_prospect_grade(success_prob: Optional[float], draft_grade_class: Optional[int]) -> str:
-    """Map calibrated success probability (%) → letter grade A+…D.
+_GRADE_CUTS = {"key": None, "cuts": None}
 
-    Thresholds are EMPIRICAL PERCENTILES of the calibrated ensemble's success
-    probability over the LIVE 8,150-player FBS board (2026-08-17: ESPN
-    athlete-id passthrough gives 42% verified-stat coverage; players WITHOUT
-    verified stats feed the model NaN and grade on position/tier priors,
-    landing 11-25% — they no longer outrank verified stars on fabricated
-    numbers). Recompute these cutoffs whenever the board is rebuilt after a
-    model or feature change: sorted success_probability, value at each
-    percentile below.
-        A+ ≥ 98th (top 2%)   → p ≥ 41.9 (v3 model, 2026-08-19 board)
-        A  ≥ 95th            → p ≥ 30.6
-        A- ≥ 90th            → p ≥ 24.4
-        B+ ≥ 80th            → p ≥ 20.7
-        B  ≥ 70th            → p ≥ 19.8
-        B- ≥ 55th            → p ≥ 18.4
-        C+ ≥ 45th            → p ≥ 17.0   (C+/C straddle the median)
-        C  ≥ 35th            → p ≥ 14.8
-        C- ≥ 10th            → p ≥ 9.8
-        D  < 10th (bottom 10%)
-    draft_grade_class is intentionally NOT a gate anymore: the old
-    (p, class) AND-gates structurally locked whole position groups (0 of
-    1,556 OL could reach A-range). Grade caller passes class for API
-    stability; it feeds the separate draft_grade display field instead.
-    """
+
+def compute_prospect_grade(success_prob: Optional[float], draft_grade_class: Optional[int]) -> str:
+    """A player's letter: where his chance falls on the live board.
+
+    Read from the board itself, so a model change cannot leave the letters
+    behind. draft_grade_class is not used; callers still pass it."""
     if success_prob is None:
         return "D"  # fallback path with no calibrated probability
-    p = float(success_prob)
-    # Percentiles of the 2026-08-29 board (12,641 rows, v5 wave models —
-    # seed games_played fix) — recompute via scripts/postprocess_board.py
-    # after any model/feature change reshapes the probability distribution.
-    if p >= 40.9: return "A+"
-    if p >= 35.5: return "A"
-    if p >= 30.7: return "A-"
-    if p >= 25.2: return "B+"
-    if p >= 21.4: return "B"
-    if p >= 17.3: return "B-"
-    if p >= 14.9: return "C+"
-    if p >= 12.7: return "C"
-    if p >= 8.0:  return "C-"
-    return "D"
+    key = (_PROSPECT_CACHE_META or {}).get("generated_at"), len(_PROSPECT_CACHE or [])
+    if _GRADE_CUTS["key"] != key or _GRADE_CUTS["cuts"] is None:
+        _GRADE_CUTS.update(key=key, cuts=dv_board.grade_cutoffs(_PROSPECT_CACHE or []))
+    return next((g for g, cut in _GRADE_CUTS["cuts"] if float(success_prob) >= cut), "D")
 
 
 # ── Draft projection display ladder ──────────────────────────────────────────
@@ -4316,6 +4315,9 @@ def predict():
                                                  espn_id_hint=espn_id_hint)
     if not player_data:
         return jsonify({"error": "Unable to resolve player data."}), 404
+
+    if payload.get("class_year") and not player_data.get("class_year"):
+        player_data["class_year"] = str(payload["class_year"])[:4]
 
     # Use the position already resolved from ESPN/DB; the legacy position model
     # was trained on old NFL data and reliably returns None for current players.

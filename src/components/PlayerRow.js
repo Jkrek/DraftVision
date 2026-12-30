@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { positionName, slugOf } from '../lib/board';
+import { pct, positionName, slugOf } from '../lib/board';
 import { onTurf, teamLook } from '../lib/jersey';
 import Jersey from './Jersey';
 import './PlayerRow.css';
@@ -60,7 +60,7 @@ export default function PlayerRow({ p, rank, before, actions, showClass = false 
               <i style={{ width: `${chance || 0}%`, background: `#${onTurf(look.main)}` }} />
             </span>
             <span className="prow-chance">
-              {chance == null ? '–' : `${Math.round(chance)}%`}
+              {chance == null ? '–' : pct(chance)}
               <span className="sr-only"> chance of NFL success. </span>
               {trend && <small>{trend}</small>}
             </span>

@@ -10,9 +10,8 @@
    to pick_lo / pick_hi. The served pick_range lo/hi were ranked against the
    board the server had loaded — the previous week's — and are used only as
    a fallback when pick_range_raw is absent (caches built before the field).
-2. Grade cutoffs: recompute the letter-grade percentile cutoffs from the new
-   success-probability distribution (print them; XGBOost.py's
-   compute_prospect_grade constants must be updated to match).
+2. Grade cutoffs: the letter grades are percentiles of this board
+   (dv_board.grade_cutoffs, which the app also uses).
 3. Relabel every row: prospect grade from the new cutoffs, draft projection
    from the 11-bucket nominal-pick ladder (Generational = nominal <= 2 AND
    top-3 board success probability).
@@ -32,13 +31,9 @@ import dv_field  # noqa: E402
 from build_prospect_cache import write_board_history  # noqa: E402
 from dv_board import (  # noqa: E402,F401 — re-exported for the tests and tools
     MIN_CLASS_ROWS, apply_draft_status, apply_nominal_picks, class_pick_arrays,
-    generational_cut, ladder, load_status, nominal_rank)
+    generational_cut, grade_cutoffs, ladder, load_status, nominal_rank)
 
 CACHE = "training_data/prospect_cache.json"
-
-GRADE_PCTS = [("A+", 98), ("A", 95), ("A-", 90), ("B+", 80), ("B", 70),
-              ("B-", 55), ("C+", 45), ("C", 35), ("C-", 10)]
-
 
 def main() -> int:
     with open(CACHE) as f:
@@ -57,13 +52,9 @@ def main() -> int:
           f"({n_raw} re-ranked from pick_range_raw against the rebuilt board, "
           f"{n_bounds - n_raw} fell back to the served pick_range)")
 
-    # 2) grade cutoffs from the new sp distribution
-    sps = sorted((float(p.get("success_probability") or 0) for p in rows), reverse=True)
-    n = len(sps)
-    cuts = [(g, round(sps[min(n - 1, int(n * (100 - pct) / 100))], 1)) for g, pct in GRADE_PCTS]
-    print("NEW GRADE CUTOFFS (update compute_prospect_grade in XGBOost.py):")
-    for g, v in cuts:
-        print(f"    if p >= {v}: return \"{g}\"")
+    # 2) grade cutoffs from the new sp distribution (the app reads them the same way)
+    cuts = grade_cutoffs(rows)
+    print("grade cutoffs:", {g: round(v, 2) for g, v in cuts})
 
     def grade_of(sp):
         for g, v in cuts:
