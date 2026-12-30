@@ -1,5 +1,5 @@
 import {
-  inBands, marketText, positionGroup, rangeText, schoolName, splitName, statusText,
+  inBands, marketText, positionGroup, pct, rangeText, schoolName, splitName, statusText,
 } from './board';
 import {
   actionFor, hasPhoto, idForSlug, photoFor, recruitPhoto,
@@ -22,6 +22,7 @@ test('names split before the last name and keep the suffix', () => {
 
 test('a range never names a pick that does not exist', () => {
   expect(rangeText({ pick_lo: 1, pick_hi: 45, may_go_undrafted: false })).toBe('1 to 45');
+  expect(rangeText({ pick_lo: 10, pick_hi: 7126 })).toBe('10 to undrafted');
   expect(rangeText({ pick_lo: 5, pick_hi: null, may_go_undrafted: true })).toBe('5 to undrafted');
   expect(rangeText({ pick_lo: 900, pick_hi: null, may_go_undrafted: true })).toBe('Undrafted');
   expect(rangeText({ pick_lo: null, pick_hi: null, may_go_undrafted: false })).toBeNull();
@@ -69,4 +70,8 @@ test('every page belongs to the section the menu highlights', () => {
   expect(sectionFor('/futures').label).toBe('Track record');
   expect(sectionFor('/sign-up')).toBeNull();
   NAV_PAGES.forEach((p) => expect(sectionFor(p.to)).not.toBeNull());
+});
+
+test('a chance under 1% is never shown as 0% or 1%', () => {
+  expect([0.04, 0.99, 1, 49.6].map(pct)).toEqual(['<1%', '<1%', '1%', '50%']);
 });

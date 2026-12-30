@@ -6,7 +6,7 @@ import Headshot from '../Headshot';
 import Jersey from '../Jersey';
 import SchoolLogo from '../SchoolLogo';
 import { actionFor } from '../../lib/media';
-import { positionName, schoolName } from '../../lib/board';
+import { pct, positionName, schoolName } from '../../lib/board';
 import './MockDraft.css';
 import { nflLogoUrl } from '../nflTeams';
 import MockRow from './simulator/MockRow';
@@ -59,7 +59,7 @@ const DRAFT_YEARS = [2027, 2028, 2029];
 
 const fmtProb = (v) => {
   const n = Number(v);
-  return Number.isFinite(n) ? `${Math.round(n)}%` : '—';
+  return Number.isFinite(n) ? pct(n) : '—';
 };
 
 function newSeed() {

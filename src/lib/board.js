@@ -39,7 +39,7 @@ export function splitName(name) {
 
 export function rangeText(p) {
   if (p.pick_lo == null || p.pick_lo > 257) return p.may_go_undrafted ? 'Undrafted' : null;
-  if (p.may_go_undrafted) return `${p.pick_lo} to undrafted`;
+  if (p.may_go_undrafted || p.pick_hi > 257) return `${p.pick_lo} to undrafted`;
   return p.pick_lo === p.pick_hi ? String(p.pick_lo) : `${p.pick_lo} to ${p.pick_hi}`;
 }
 
@@ -89,6 +89,9 @@ export const fromBoard = (p) => ({
   jaredRank: p.jared_rank, market: p.market, status: p.status || p.draft_status, slug: p.slug,
   pick_lo: p.pick_lo, pick_hi: p.pick_hi, may_go_undrafted: p.may_go_undrafted,
 });
+
+/* "37%", and "<1%" for the thousands who would otherwise round to 0 or 1. */
+export const pct = (v) => (Number(v) < 1 ? '<1%' : `${Math.round(Number(v))}%`);
 
 export const slugOf = (name, team) => `${name}-${team}`.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 

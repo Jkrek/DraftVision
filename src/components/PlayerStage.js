@@ -3,7 +3,7 @@ import Headshot from './Headshot';
 import Jersey from './Jersey';
 import SchoolLogo from './SchoolLogo';
 import { teamLook } from '../lib/jersey';
-import { driveOf, marketText, positionName, rangeText, statusText } from '../lib/board';
+import { driveOf, marketText, pct, positionName, rangeText, statusText } from '../lib/board';
 import './PlayerStage.css';
 
 /*
@@ -31,7 +31,7 @@ export default function PlayerStage({ player: p, dates = [], heading: H = 'h2', 
   const look = teamLook(p.teamId, p.team);
   const range = rangeText(p);
   const figures = [
-    p.chance != null && ['Chance of NFL success', `${Math.round(p.chance)}%`],
+    p.chance != null && ['Chance of NFL success', p.chance < 1 ? 'Under 1%' : pct(p.chance)],
     p.rank && [`${p.draftClass} draft board`, `No. ${p.rank}`],
     range && ['Likely pick range', range],
     p.market && [`Kalshi odds, ${p.market.n === 32 ? 'first round' : `top ${p.market.n}`}`, `${p.market.chance < 1 ? 'Under 1' : Math.round(p.market.chance)}%`],

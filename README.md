@@ -62,6 +62,7 @@ flowchart LR
 
 - **Features** — production (final season and career), combine athleticism, recruiting pedigree, scout consensus rank, team strength, and an age proxy. In-season stats are shrunk toward the prior season so one big game doesn't move a player 9,000 spots.
 - **Models** — XGBoost and CatBoost members averaged, then calibrated on a separate year. A rule-based baseline has to lose on the holdout before the ensemble is allowed to serve.
+- **Everyone else** — those models only learn from real prospects, about 365 a draft. `dv_population.py` is a last step learned from every FBS player on the 2016–2019 rosters, so an ordinary player gets an ordinary player's chance. On held-out recruiting classes it expected 692 successes and 718 happened; without it, 5,807 (`scripts/train_population.py`).
 - **Pipeline** — a GitHub Action rebuilds the board every Tuesday: tests → boot the API → score every player → post-process → commit the snapshot → deploy. A broken test can't ship a board.
 - **Honesty guards** — leakage checks on every feature, a no-feature-only-on-seed-rows rule (that one bit us), and any model change must win across the six folds, not one.
 

@@ -21,6 +21,9 @@ import sys
 from datetime import date, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dv_population import FIRST_BOARD  # noqa: E402
+
 TRAINING = os.path.join(ROOT, "training_data")
 OUT_DIR = os.path.join(ROOT, "content", "recaps")
 
@@ -36,7 +39,9 @@ def load_json(path):
 
 
 def latest_snapshots(n=2):
-    paths = sorted(glob.glob(os.path.join(TRAINING, "board_history", "board_*.json")))
+    # boards from before FIRST_BOARD are on another scale
+    paths = sorted(p for p in glob.glob(os.path.join(TRAINING, "board_history", "board_*.json"))
+                   if os.path.basename(p) >= f"board_{FIRST_BOARD}")
     snaps = []
     for p in paths[-n:]:
         data = load_json(p)

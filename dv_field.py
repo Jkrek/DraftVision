@@ -14,6 +14,8 @@ import glob
 import json
 import os
 
+from dv_population import FIRST_BOARD
+
 FIELD_PATH = "training_data/field.json"
 HISTORY_GLOB = "training_data/board_history/board_*.json"
 MIN_MOVE = 3.0
@@ -22,6 +24,11 @@ MIN_MOVE = 3.0
 def encode(pct):
     """0-100 as one printable character; a space means he was not graded."""
     return " " if pct is None else chr(35 + min(90, max(0, round(float(pct) * 0.9))))
+
+
+def comparable(paths):
+    """Weekly boards graded on today's scale."""
+    return [p for p in paths if os.path.basename(p)[len("board_"):-len(".json")] >= FIRST_BOARD]
 
 
 def history_lines(paths):
@@ -49,7 +56,7 @@ def build(rows, path=FIELD_PATH, history=None):
         if p.get("espn_id") and p.get("jersey"):
             jersey[str(p["espn_id"])] = str(p["jersey"])
     on_board = {str(p["espn_id"]) for p in rows if p.get("espn_id")}
-    dates, lines = history_lines(glob.glob(HISTORY_GLOB) if history is None else history)
+    dates, lines = history_lines(comparable(glob.glob(HISTORY_GLOB)) if history is None else history)
     data = {"dates": dates,
             "jersey": {k: jersey[k] for k in sorted(jersey) if k in on_board},
             "lines": {k: lines[k] for k in sorted(lines) if k in on_board}}

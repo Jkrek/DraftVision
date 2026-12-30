@@ -114,6 +114,17 @@ def ladder(nominal, sp, gen_cut):
     return "Undrafted"
 
 
+GRADE_PCTS = [("A+", 98), ("A", 95), ("A-", 90), ("B+", 80), ("B", 70),
+              ("B-", 55), ("C+", 45), ("C", 35), ("C-", 10)]
+
+def grade_cutoffs(rows) -> list:
+    """[(grade, lowest chance)] so that A+ is the top 2% of `rows`, A the top
+    5%, and so on down to C-, everyone but the bottom 10%."""
+    sps = sorted((float(p.get("success_probability") or 0) for p in rows), reverse=True)
+    n = len(sps)
+    return [(g, sps[min(n - 1, int(n * (100 - pct) / 100))]) for g, pct in GRADE_PCTS] if n else []
+
+
 def generational_cut(rows):
     """Third-highest success probability on the whole board."""
     sps = sorted((float(p.get("success_probability") or 0) for p in rows), reverse=True)

@@ -142,24 +142,6 @@ function pickScoreboard(pk, c) {
   return `On slotting players into the draft order the two trade blows across ${items.length} metrics: ${parts.join('; ')}.`;
 }
 
-/* The middle of the scale, 30 to 70%, taken together: single rows there are
-   too thin to read. Then the players it was surest about. */
-function reliabilityNote(rel) {
-  const band = (lo, hi) => {
-    const rows = rel.filter((r) => { const at = Number(r.bin.slice(1).split(',')[0]); return r.count && at >= lo - 1e-9 && at < hi - 1e-9; });
-    const n = rows.reduce((t, r) => t + r.count, 0);
-    const mean = (k) => Math.round((rows.reduce((t, r) => t + r.count * r[k], 0) / n) * 100);
-    return n ? { n, said: mean('mean_predicted'), made: mean('fraction_positive') } : null;
-  };
-  const low = band(0, 0.3);
-  const mid = band(0.3, 0.7);
-  const high = band(0.7, 1);
-  if (!low || !mid || !high) return null;
-  const verdict = mid.said - mid.made > 5 ? 'It is too optimistic in the middle.' : 'It holds up in the middle.';
-  return `${verdict} It gave ${mid.n} players between 30 and 70%, ${mid.said}% on average, and ${mid.made}% of them made it. `
-    + `It does better at the ends: ${low.said}% against ${low.made}% for the long shots, and ${high.said}% against ${high.made}% for the ones it was surest about.`;
-}
-
 /* "[0.3,0.4)" -> "30 to 40%" */
 const binText = (bin) => {
   const [lo, hi] = bin.replace(/[[)\]]/g, '').split(',').map((v) => Math.round(Number(v) * 100));
@@ -213,6 +195,63 @@ function WhatItAdds({ data }) {
   );
 }
 
+/* Replayed on every FBS roster of four past seasons: public/data/population.json,
+   written by scripts/train_population.py. */
+function EveryPlayer({ data }) {
+  if (!data) return null;
+  const { after, before } = data;
+  const n = (v) => v.toLocaleString();
+  const share = (v) => (v < 0.01 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
+  const label = (b) => (b.from === 0 ? `Under ${Math.round(b.to * 100)}%`
+    : b.to === 1 ? `${Math.round(b.from * 100)}% or more` : `${Math.round(b.from * 100)} to ${Math.round(b.to * 100)}%`);
+  const high = after.bands.filter((b) => b.players >= 100 && b.said - b.made_it > 0.05);
+  return (
+    <section aria-labelledby="bt-every">
+      <h2 id="bt-every">Do the chances add up?</h2>
+      <p className="bt-say">
+        We went back to the {data.seasons[0]} to {data.seasons[1]} rosters and gave every FBS player a chance, using
+        only what was known before the next draft. Counting each player once a season, it expected {n(after.expected)} to
+        make it. {n(after.made_it)} did.
+      </p>
+      <div className="bt-metrics-wrap bt-metrics-wide">
+        <table className="bt-metrics bt-compact">
+          <thead>
+            <tr>
+              <th>It said</th>
+              <th className="bt-num-h">Players</th>
+              <th className="bt-num-h">Average</th>
+              <th className="bt-num-h">Made it</th>
+            </tr>
+          </thead>
+          <tbody>
+            {after.bands.map((b) => (
+              <tr key={b.from}>
+                <td className="bt-metric-label">{label(b)}</td>
+                <td className="bt-num">{n(b.players)}</td>
+                <td className="bt-num bt-num-model">{share(b.said)}</td>
+                <td className="bt-num">{share(b.made_it)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {high.map((b) => (
+        <p className="bt-say" key={b.from}>
+          It still runs high for players at {label(b)}: it said {share(b.said)}, and {share(b.made_it)} made it.
+        </p>
+      ))}
+      <p className="bt-say">
+        Until December 30, 2026 the site scored every player as if he were already a draft prospect. That version
+        would have expected {n(before.expected)}.
+      </p>
+      <p className="bt-metrics-foot">
+        {n(data.players)} players. Each recruiting class was scored by a model that never saw it. Players who arrived
+        after 2016 are left out, because their NFL careers are too young to judge.
+      </p>
+    </section>
+  );
+}
+
 /* 53 → "53rd" */
 function ordinal(n) {
   const teen = n % 100 >= 11 && n % 100 <= 13;
@@ -227,9 +266,14 @@ export default function Backtest() {
   const [sortDir, setSortDir] = useState('desc');
   const [page, setPage] = useState(0);
   const [adds, setAdds] = useState(null);
+  const [everyone, setEveryone] = useState(null);
 
   useEffect(() => {
     let alive = true;
+    fetch(`${PUBLIC}/data/population.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => { if (alive) setEveryone(json); })
+      .catch(() => {});
     fetch(`${PUBLIC}/data/model_vs_scouts.json`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => { if (alive) setAdds(json); })
@@ -469,11 +513,24 @@ export default function Backtest() {
           )}
         </section>
 
-        {/* ── Reliability ── */}
+        <EveryPlayer data={everyone} />
+
+        <details className="bt-details">
+          <summary>Every number and how we tested it</summary>
+          <p className="bt-lede">
+            The models here were trained on the 2000 to 2017 drafts and calibrated on 2018. The 2019 and
+            2020 classes were kept out completely. An AUC of {m.auc.toFixed(2)} means that, given one future
+            success and one bust, the model ranks the success higher about {Math.round(m.auc * 100)}% of the time.
+          </p>
+        {/* ── Reliability of the prospect-only stage ── */}
         {m.reliability && (
           <section aria-labelledby="bt-rel">
-            <h2 id="bt-rel">When it says 50%, is it 50%?</h2>
-            <p className="bt-say">{reliabilityNote(m.reliability)}</p>
+            <h3 id="bt-rel">The first stage by itself</h3>
+            <p>
+              Before the step that counts every college player, the models answer for real prospects only.
+              This is that answer on the 2019 and 2020 prospects, where it ran high in the middle. Over the
+              2012 to 2021 drafts together it did not.
+            </p>
             <div className="bt-metrics-wrap bt-metrics-wide">
               <table className="bt-metrics bt-compact">
                 <thead>
@@ -507,13 +564,6 @@ export default function Backtest() {
           </section>
         )}
 
-        <details className="bt-details">
-          <summary>Every number and how we tested it</summary>
-          <p className="bt-lede">
-            The models here were trained on the 2000 to 2017 drafts and calibrated on 2018. The 2019 and
-            2020 classes were kept out completely. An AUC of {m.auc.toFixed(2)} means that, given one future
-            success and one bust, the model ranks the success higher about {Math.round(m.auc * 100)}% of the time.
-          </p>
         {/* ── Headline: model vs the consensus big board ── */}
         <section aria-label="Model vs the consensus big board">
           <h3>The model against the consensus board, same {c ? c.n_auc : m.holdout_rows} players</h3>

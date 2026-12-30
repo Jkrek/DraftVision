@@ -1,0 +1,105 @@
+{
+ "players": 16057,
+ "player_seasons": 36544,
+ "seasons": [
+  2016,
+  2019
+ ],
+ "before": {
+  "auc": 0.7693,
+  "logloss": 0.19968,
+  "expected": 5807,
+  "made_it": 718,
+  "top_n": 718,
+  "top_n_made_it": 0.2061,
+  "bands": [
+   {
+    "from": 0.01,
+    "to": 0.03,
+    "players": 30,
+    "said": 0.0276,
+    "made_it": 0.0
+   },
+   {
+    "from": 0.03,
+    "to": 0.1,
+    "players": 10636,
+    "said": 0.0752,
+    "made_it": 0.0049
+   },
+   {
+    "from": 0.1,
+    "to": 0.2,
+    "players": 16055,
+    "said": 0.1441,
+    "made_it": 0.0124
+   },
+   {
+    "from": 0.2,
+    "to": 0.5,
+    "players": 9731,
+    "said": 0.2706,
+    "made_it": 0.0412
+   },
+   {
+    "from": 0.5,
+    "to": 1,
+    "players": 92,
+    "said": 0.6394,
+    "made_it": 0.7174
+   }
+  ]
+ },
+ "after": {
+  "auc": 0.8803,
+  "logloss": 0.06902,
+  "expected": 692,
+  "made_it": 718,
+  "top_n": 718,
+  "top_n_made_it": 0.3301,
+  "bands": [
+   {
+    "from": 0,
+    "to": 0.01,
+    "players": 25877,
+    "said": 0.0035,
+    "made_it": 0.0039
+   },
+   {
+    "from": 0.01,
+    "to": 0.03,
+    "players": 6333,
+    "said": 0.0172,
+    "made_it": 0.0204
+   },
+   {
+    "from": 0.03,
+    "to": 0.1,
+    "players": 3119,
+    "said": 0.0523,
+    "made_it": 0.0619
+   },
+   {
+    "from": 0.1,
+    "to": 0.2,
+    "players": 662,
+    "said": 0.1384,
+    "made_it": 0.1239
+   },
+   {
+    "from": 0.2,
+    "to": 0.5,
+    "players": 374,
+    "said": 0.3179,
+    "made_it": 0.2299
+   },
+   {
+    "from": 0.5,
+    "to": 1,
+    "players": 179,
+    "said": 0.6622,
+    "made_it": 0.7095
+   }
+  ]
+ }
+}

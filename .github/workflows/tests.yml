@@ -74,6 +74,9 @@ jobs:
       - name: Recruits — a bad fetch keeps the old class
         run: python tests/test_recruits.py
 
+      - name: Chances — ordinary players are not prospects
+        run: python tests/test_population.py
+
       - name: Mock draft — NFL colors, numbers and depth charts
         run: python tests/test_nfl.py
 
