@@ -24,6 +24,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(HERE, "models", "population_success.json")
+# Drafted this April, for the coming class; drafted ever, for younger ones.
+PICK_PATHS = {h: os.path.join(HERE, "models", f"population_{h}.json") for h in ("april", "ever")}
 META_PATH = os.path.join(HERE, "models", "population_success_meta.json")
 
 # From the feature row the success models read (dv_features.SUCCESS_FEATURES).
@@ -40,7 +42,7 @@ CLASS_YEARS = {"FR": 1, "SO": 2, "JR": 3, "SR": 4, "GR": 5}
 # movement from one of those to one of these is not movement.
 FIRST_BOARD = "2026-12-30"
 
-_loaded = {"booster": None, "meta": None}
+_loaded = {"booster": None, "meta": None, "picks": {}}
 
 
 def logit(p):
@@ -76,6 +78,9 @@ def load():
             _loaded["meta"] = json.load(fh)
         if _loaded["meta"]["features"] != FEATURES:
             raise RuntimeError("population model and dv_population.FEATURES disagree")
+        for head, path in PICK_PATHS.items():
+            _loaded["picks"][head] = xgb.Booster()
+            _loaded["picks"][head].load_model(path)
         _loaded["booster"] = booster
     return _loaded["booster"], _loaded["meta"]
 
@@ -97,6 +102,29 @@ def chance(rows, raw_success, raw_pick, year):
     crowd = load()[0].predict(xgb.DMatrix(matrix(rows, raw_success, raw_pick, year)))
     log_rank = rows["consensus_logrank"].to_numpy(dtype=float)
     return np.where(np.isfinite(log_rank), listed_chance(raw_success, log_rank), crowd)
+
+
+def draft_slot(rows, raw_success, raw_pick, year, coming):
+    """(pick, low, high, chance of being drafted) on the pick model's 1-300
+    scale, 300 meaning undrafted. A listed player keeps the pick model's own
+    answer and returns None for the rest. Everyone else gets the pick you would
+    expect from his chance of being drafted at all."""
+    import xgboost as xgb
+    _, meta = load()
+    X = xgb.DMatrix(matrix(rows, raw_success, raw_pick, year))
+    out = {h: _loaded["picks"][h].predict(X) for h in PICK_PATHS}
+    listed = np.isfinite(rows["consensus_logrank"].to_numpy(dtype=float))
+    slots = []
+    for i, (on_list, soon) in enumerate(zip(listed, coming)):
+        if on_list:
+            slots.append((float(raw_pick[i]), None, None, None))
+            continue
+        head = "april" if soon else "ever"
+        p, c = float(out[head][i]), meta["picks"][head]
+        band = next(b for b in reversed(c["bands"]) if p >= b["from"])
+        pick = math.exp(p * math.log(c["typical_pick"]) + (1 - p) * math.log(300.0))
+        slots.append((pick, min(band["low"], pick), max(band["high"], pick), p))
+    return slots
 
 
 def prospect_chance(raw_success):

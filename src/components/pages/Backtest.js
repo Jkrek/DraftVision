@@ -200,6 +200,8 @@ function WhatItAdds({ data }) {
 function EveryPlayer({ data }) {
   if (!data) return null;
   const { after, before } = data;
+  const picks = data.picks && data.picks.april.seasons;
+  const mean = (k) => picks.reduce((t, s) => t + s[k] * s.picks, 0) / picks.reduce((t, s) => t + s.picks, 0);
   const n = (v) => v.toLocaleString();
   const share = (v) => (v < 0.01 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
   const label = (b) => (b.from === 0 ? `Under ${Math.round(b.to * 100)}%`
@@ -240,6 +242,13 @@ function EveryPlayer({ data }) {
           It still runs high for players at {label(b)}: it said {share(b.said)}, and {share(b.made_it)} made it.
         </p>
       ))}
+      {picks && (
+        <p className="bt-say">
+          The order past the scouts’ list is harder. Of the players it would have picked after the scouts’ top 75,
+          about {Math.round(mean('after') * 100)}% were drafted that April. The version before it managed{' '}
+          {Math.round(mean('before') * 100)}%.
+        </p>
+      )}
       <p className="bt-say">
         Until December 30, 2026 the site scored every player as if he were already a draft prospect. That version
         would have expected {n(before.expected)}.

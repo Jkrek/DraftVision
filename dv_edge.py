@@ -215,9 +215,8 @@ LEDGER_EDGE_THRESHOLD = 10.0  # points of |edge| before a paper-ledger entry
 LEDGER_MIN_BID_CENTS = 2
 LEDGER_MAX_SPREAD_CENTS = 10
 
-# pick_range is in NOMINAL board-rank space (rank within the whole prospect
-# board, ~15k rows), so `hi` can sit far past the last real draft slot. Any
-# rank beyond ~260 means "undrafted"; the high tail is spread log-uniformly
+# pick_range is in draft picks (dv_board.pick_bounds), where 300 stands for
+# undrafted. Any value beyond ~260 means "undrafted"; the high tail is spread log-uniformly
 # up to this ceiling, which no draft-position question ever queries.
 _RANK_CEILING = 20000.0
 _DEFAULT_INTERVAL_COVERAGE = 0.8

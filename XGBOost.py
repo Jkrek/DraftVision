@@ -2282,6 +2282,26 @@ def predict_success_with_model(player_stats: Dict[str, object]) -> Tuple[Optiona
     return label, confidence, round(probability * 100.0, 2), True
 
 
+def predict_draft_slot(player_stats: Dict[str, object], draft_class: Optional[int]) -> Tuple[Optional[float], Optional[tuple]]:
+    """(raw pick, raw 80% range) counting every college player.
+
+    The pick models only saw prospects too. For anyone the scouts' list leaves
+    out, dv_population answers with the pick his chance of being drafted is
+    worth; listed players and NFL players keep the pick models' answer."""
+    pick, span = predict_draft_pick(player_stats), predict_pick_range(player_stats)
+    if pick is None or is_nfl_franchise(str(player_stats.get("team") or "")):
+        return pick, span
+    try:
+        X = build_success_features(player_stats)
+        raw = (float(success_model.predict_proba(X)[0][1]) + float(catboost_success_model.predict_proba(X.values)[0][1])) / 2
+        coming = draft_class is None or int(draft_class) <= _upcoming_draft_year()
+        slot, low, high, p = dv_population.draft_slot(X, [raw], [pick], [_year_in_school(player_stats)], [coming])[0]
+        return slot, (span if p is None else (low, high))
+    except Exception as exc:
+        print(f"Population pick failed (serving the prospect-only pick): {exc}")
+        return pick, span
+
+
 def _year_in_school(player_stats: Dict[str, object]) -> float:
     """1 (true freshman) to 5, from his recruiting class and roster label."""
     name, team = str(player_stats.get("name") or ""), str(player_stats.get("team") or "")
@@ -4344,8 +4364,12 @@ def predict():
     # Fine-grained projection: pick blend → nominal pick (rank within the
     # player's draft class on the board) → 11-bucket ladder; class ladder
     # when models absent
-    _draft_cls = player_data.get("draft_class") or _guess_draft_class(player_data)
-    raw_model_pick = predict_draft_pick(player_data)
+    _draft_cls = payload.get("draft_class") or player_data.get("draft_class") or _guess_draft_class(player_data)
+    try:
+        _draft_cls = int(_draft_cls) if _draft_cls else None
+    except (TypeError, ValueError):
+        _draft_cls = None
+    raw_model_pick, _range_raw = predict_draft_slot(player_data, _draft_cls)
     # rounded like the board's own column: an unrounded 21.04 ranks behind the
     # stored 21.0 — the player's own row — and shows him one pick too low
     projected_pick = nominal_draft_pick(
@@ -4354,16 +4378,12 @@ def predict():
                                               projected_pick)
                              or draft_grade_label_str)
     # v5 display heads: projected career AV + conformalized 80% pick range
-    # (range bounds pass through the same nominal-rank map the point pick uses)
     projected_career_av = predict_career_av(player_data)
-    _range_raw = predict_pick_range(player_data)
     pick_range = None
     if _range_raw is not None:
-        _lo_nom = nominal_draft_pick(_range_raw[0], _draft_cls)
-        _hi_nom = nominal_draft_pick(_range_raw[1], _draft_cls)
-        if _lo_nom is not None and _hi_nom is not None:
-            pick_range = {"lo": int(min(_lo_nom, _hi_nom)),
-                          "hi": int(max(_lo_nom, _hi_nom)),
+        _bounds = dv_board.pick_bounds({"lo": _range_raw[0], "hi": _range_raw[1]}, projected_pick)
+        if _bounds is not None:
+            pick_range = {"lo": _bounds[0], "hi": _bounds[1],
                           # nominal target is 0.80; report what the held-out
                           # drafts actually MEASURED so the UI never overclaims
                           "confidence": (_PICK_INTERVAL or {}).get("coverage_measured")

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""One-off, 2026-12-30: put the current board on dv_population's scale without
-asking ESPN about 15,000 players again.
+"""One-off, 2026-12-30: put a board from before dv_population on its scale,
+chances and picks, without asking ESPN about 15,000 players again.
 
 Every input the new step needs is already stored: the success models' raw
 answer (by undoing the old correction), the raw pick, the enrichment file and
 the scouts' list. Later boards get it from /predict and never need this.
 
-Run: python scripts/rescale_board.py && python scripts/postprocess_board.py
+Run: git show 80aa56a:training_data/prospect_cache.json > old.json
+     python scripts/rescale_board.py old.json && python scripts/postprocess_board.py
 """
 import json
 import math
@@ -35,7 +36,7 @@ def positive(v):
 
 
 def main():
-    with open(BOARD) as fh:
+    with open(sys.argv[1]) as fh:
         board = json.load(fh)
     if _snapshot_date_from_iso(board["generated_at"]) >= dp.FIRST_BOARD:
         raise SystemExit("this board is already on the new scale")
@@ -64,9 +65,14 @@ def main():
     old = joblib.load("success_calibrated_model.pkl")["model"]
     shown = np.array([p["success_probability"] for p in board["prospects"]]) / 100
     raw = 1 / (1 + np.exp(-(dp.logit(np.clip(shown, 5e-4, 1 - 5e-4)) - old.intercept_[0]) / old.coef_[0][0]))
-    new = dp.chance(pd.DataFrame(rows).astype(float), raw, [p["model_pick"] or 300 for p in board["prospects"]], years)
-    for p, chance in zip(board["prospects"], new):
+    X, picks = pd.DataFrame(rows).astype(float), [p["model_pick"] or 300 for p in board["prospects"]]
+    new = dp.chance(X, raw, picks, years)
+    slots = dp.draft_slot(X, raw, picks, years, [(p.get("draft_class") or 0) <= SEASON + 1 for p in board["prospects"]])
+    for p, chance, (pick, low, high, drafted) in zip(board["prospects"], new, slots):
         p["success_probability"] = round(float(chance) * 100, 2)
+        if drafted is not None:
+            p["model_pick"] = round(pick, 1)
+            p["pick_range_raw"] = {"lo": round(low, 2), "hi": round(high, 2)}
     board["prospects"].sort(key=lambda p: -p["success_probability"])
     board["generated_at"] = datetime.now(timezone.utc).isoformat()
     with open(BOARD, "w") as fh:
