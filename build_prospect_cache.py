@@ -251,6 +251,7 @@ def call_predict(player, api_url, timeout=15):
                 "team":     player.get("team", "Unknown"),
                 "espn_id":  player.get("espn_id", ""),
                 "class_year": player.get("class_year", ""),
+                "draft_class": projected_draft_class(player.get("class_year"), current_season_year()),
             },
             timeout=timeout,
         )
@@ -391,7 +392,7 @@ def row_pick_bounds(p):
     """(pick_lo, pick_hi) for a ledger row.
 
     Prefers the bounds scripts/postprocess_board.py writes onto the row
-    (pick_range_raw re-ranked against the REBUILT board); falls back to the
+    (pick_range_raw in real picks); falls back to the
     served nominal pick_range, whose lo/hi were ranked against whatever board
     the server had loaded at grading time — the previous week's."""
     lo, hi = p.get("pick_lo"), p.get("pick_hi")

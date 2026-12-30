@@ -45,6 +45,25 @@ class Population(unittest.TestCase):
                      [chance(raw=r, consensus_logrank=2.0) for r in np.linspace(.05, .98, 20)]):
             self.assertTrue(all(b >= a - 1e-9 for a, b in zip(vals, vals[1:])))
 
+    def test_picks_for_players_nobody_lists(self):
+        slot = lambda raw, soon=True, **kw: dp.draft_slot(row(**kw), [raw], [280.0], [4], [soon])[0]
+        deep, good = slot(0.1), slot(0.97, rec_rating=0.99, prod_fs_z=3.0, sp_rating=28.0, conference_tier=1.0)
+        self.assertGreater(deep[0], 280)
+        self.assertLess(good[0], deep[0])
+        self.assertLessEqual(good[1], good[0])
+        self.assertGreaterEqual(good[2], good[0])
+        self.assertEqual(slot(0.9, consensus_logrank=1.0), (280.0, None, None, None))  # the pick model's own answer
+
+    def test_pick_order_beats_the_old_one_in_every_season(self):
+        with open(dp.META_PATH) as fh:
+            for head in json.load(fh)["picks"].values():
+                self.assertTrue(all(s["after"] > s["before"] for s in head["seasons"]))
+
+    def test_ranges_are_in_real_picks(self):
+        self.assertEqual(dv_board.pick_bounds({"lo": 35.8, "hi": 132.2}, 60), (35, 133))
+        self.assertEqual(dv_board.pick_bounds({"lo": 80, "hi": 300}, 65), (65, 300))
+        self.assertIsNone(dv_board.pick_bounds(None, 5))
+
     def test_year_in_school(self):
         self.assertEqual(dp.year_in_school(2026, 2025, "FR"), 2)   # redshirt freshman
         self.assertEqual(dp.year_in_school(2026, None, "SR"), 4)

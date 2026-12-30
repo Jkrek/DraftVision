@@ -91,6 +91,28 @@ def fit(X, y):
         monotone_constraints=tuple(dp.MONOTONE.get(k, 0) for k in dp.FEATURES)).fit(X, y)
 
 
+def pick_report(head, y, p, pick, now, d, listed):
+    """How good is the order? Of the players nobody listed, take as many as the
+    draft has left after the list, best first: how many were picked?"""
+    rows = []
+    for season in sorted(d.season.unique()):
+        this = (d.season == season).to_numpy()
+        pool = np.where(this & ~listed & ((d.season - d.first_season).to_numpy() >= 2))[0]
+        n = 262 - int((this & listed).sum())
+        rows.append({"season": int(season), "picks": n,
+                     **{k: round(float(y[pool[np.argsort(v[pool], kind="stable")[:n]]].mean()), 3) for k, v in (("before", now), ("after", -p))}})
+    bands, off = [], ~listed
+    for lo, hi in ((0, .03), (.03, .06), (.06, .1), (.1, .2), (.2, .35), (.35, .5), (.5, 1.01)):
+        m = off & (p >= lo) & (p < hi)
+        bands.append({"from": lo, "players": int(m.sum()), "said": round(float(p[m].mean()), 3), "drafted": round(float(y[m].mean()), 3),
+                      "low": round(float(np.percentile(pick[m], 10)), 1), "high": round(float(np.percentile(pick[m], 90)), 1)})
+    print(head, rows)
+    for b in bands:
+        print("   ", b)
+    return {"auc": round(float(roc_auc_score(y[off], p[off])), 4), "typical_pick": round(float(np.exp(np.log(pick[off & (y == 1)]).mean())), 1),
+            "seasons": rows, "bands": bands}
+
+
 def report(y, p):
     q = np.clip(p, 1e-6, 1 - 1e-6)
     top = np.argsort(-p, kind="stable")[:int(y.sum())]
@@ -142,7 +164,16 @@ def main():
     a = past[past.listed]
     _, on_list = curve([dp.logit(a.p), a.consensus_logrank], a.y)
     _, prospect = curve([dp.logit(past.p)], past.y)
-    meta = {"features": dp.FEATURES, "players": int(d.espn_id.nunique()), "player_seasons": len(d),
+    drafted, picks = d.draft_pick.notna().to_numpy(), {}
+    for head, target in (("april", drafted & (d.draft_year == d.season + 1).to_numpy()), ("ever", drafted)):
+        target, p = target.astype(int), np.zeros(len(d))
+        for c in np.unique(cohort):
+            fold = (cohort != c) & ~listed
+            p[cohort == c] = fit(X[fold], target[fold]).predict_proba(X[cohort == c])[:, 1]
+        pick = np.where(target == 1, d.draft_pick.fillna(300), 300.0)
+        picks[head] = pick_report(head, target, p, pick, f.raw_pick.to_numpy(), d, listed)
+        fit(X[~listed], target[~listed]).get_booster().save_model(dp.PICK_PATHS[head])
+    meta = {"picks": picks, "features": dp.FEATURES, "players": int(d.espn_id.nunique()), "player_seasons": len(d),
             "seasons": [int(d.season.min()), int(d.season.max())], "held_out_by": "recruiting class",
             "before": report(y, before), "after": report(y, held),
             "listed_check": {"players": int(listed.sum()), "said": round(float(held[listed].mean()), 4), "made_it": round(float(y[listed].mean()), 4)},
@@ -153,7 +184,7 @@ def main():
     with open(dp.META_PATH, "w") as fh:
         json.dump(meta, fh, indent=1)
     with open(PAGE, "w") as fh:  # what the Track record page shows
-        json.dump({k: meta[k] for k in ("players", "player_seasons", "seasons", "before", "after")}, fh, indent=1)
+        json.dump({k: meta[k] for k in ("players", "player_seasons", "seasons", "before", "after", "picks")}, fh, indent=1)
     for k in ("before", "after"):
         print(k, {a: b for a, b in meta[k].items() if a != "bands"})
         for b in meta[k]["bands"]:

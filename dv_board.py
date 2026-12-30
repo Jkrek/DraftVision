@@ -64,35 +64,46 @@ def nominal_rank(arr, raw):
     return 1 + bisect.bisect_left(arr, float(raw))
 
 
-def apply_nominal_picks(rows, classes=None):
-    """Write projected_pick and pick_lo / pick_hi onto every row from the
-    per-class rank index of the rows themselves.
+def pick_bounds(raw, nominal):
+    """(low, high) for "likely pick range", in real draft picks, or None.
 
-    pick_lo / pick_hi come from pick_range_raw re-ranked through the same
-    index; when raw is absent or the class is unrankable they fall back to
-    the served nominal pick_range, and are left unset when neither exists —
-    slim_board then omits them. `classes` limits the work to those draft
-    classes. Returns the class index for callers that want to inspect it."""
+    The range was measured in picks, so it is shown in picks. It used to be
+    turned into a rank on the board, which squeezed the late end to nothing.
+    300 or so means he may not be drafted."""
+    if not isinstance(raw, dict) or raw.get("lo") is None or raw.get("hi") is None:
+        return None
+    lo, hi = sorted((float(raw["lo"]), float(raw["hi"])))
+    lo, hi = max(1, int(lo)), int(-(-hi // 1))
+    if nominal is not None:
+        lo, hi = min(lo, int(nominal)), max(hi, int(nominal))
+    return lo, max(lo, hi)
+
+
+def apply_nominal_picks(rows, classes=None):
+    """Write projected_pick and pick_lo / pick_hi onto every row.
+
+    projected_pick is his rank by raw model_pick within his draft class. The
+    range is pick_range_raw, or the served pick_range on a row from before that
+    field, and is left unset when neither exists — slim_board then omits it.
+    `classes` limits the work to those draft classes. Returns the class index
+    for callers that want to inspect it."""
     by_class = class_pick_arrays(rows)
     for p in rows:
         cls = int(p.get("draft_class") or 0)
         if classes is not None and cls not in classes:
             continue
-        arr = by_class.get(cls) or []
-        p["projected_pick"] = nominal_rank(arr, p.get("model_pick"))
-
-        raw = p.get("pick_range_raw")
-        raw = raw if isinstance(raw, dict) else {}
-        lo, hi = nominal_rank(arr, raw.get("lo")), nominal_rank(arr, raw.get("hi"))
-        if lo is None or hi is None:
-            served = p.get("pick_range")
-            served = served if isinstance(served, dict) else {}
-            lo, hi = served.get("lo"), served.get("hi")
-        if lo is None or hi is None:
+        p["projected_pick"] = nominal_rank(by_class.get(cls) or [], p.get("model_pick"))
+        served = p.get("pick_range") if isinstance(p.get("pick_range"), dict) else {}
+        bounds = pick_bounds(p.get("pick_range_raw"), p["projected_pick"])
+        if bounds is None and served.get("lo") is not None and served.get("hi") is not None:
+            bounds = served["lo"], served["hi"]
+        if bounds is None:
             p.pop("pick_lo", None)
             p.pop("pick_hi", None)
             continue
-        p["pick_lo"], p["pick_hi"] = min(lo, hi), max(lo, hi)
+        p["pick_lo"], p["pick_hi"] = bounds
+        if served:
+            p["pick_range"] = dict(served, lo=bounds[0], hi=bounds[1])
     return by_class
 
 

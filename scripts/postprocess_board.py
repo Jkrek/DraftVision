@@ -4,12 +4,8 @@
 0. Declarations: training_data/draft_status.json moves players who declared
    into the draft class and players who went back out of it (dv_board).
 1. Nominal picks: rank each row's raw model_pick within its draft class —
-   the class's #1-ordered player is its projected #1 pick. The conformal
-   interval gets the SAME treatment: pick_range_raw {lo, hi} (raw model-pick
-   floats from /predict) is re-ranked against the rebuilt board and written
-   to pick_lo / pick_hi. The served pick_range lo/hi were ranked against the
-   board the server had loaded — the previous week's — and are used only as
-   a fallback when pick_range_raw is absent (caches built before the field).
+   the class's #1-ordered player is its projected #1 pick. The likely range
+   is pick_range_raw in real picks (dv_board.pick_bounds).
 2. Grade cutoffs: the letter grades are percentiles of this board
    (dv_board.grade_cutoffs, which the app also uses).
 3. Relabel every row: prospect grade from the new cutoffs, draft projection
@@ -49,7 +45,7 @@ def main() -> int:
                 and isinstance(p.get("pick_range_raw"), dict)
                 and p.get("projected_pick") is not None)
     print(f"pick bounds: {n_bounds}/{len(rows)} rows "
-          f"({n_raw} re-ranked from pick_range_raw against the rebuilt board, "
+          f"({n_raw} from pick_range_raw, "
           f"{n_bounds - n_raw} fell back to the served pick_range)")
 
     # 2) grade cutoffs from the new sp distribution (the app reads them the same way)

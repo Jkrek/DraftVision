@@ -160,7 +160,7 @@ def _synthetic_rows():
     rows.append({"name": "no-bounds", "team": "T", "position": "RB", "grade": "C",
                  "success_probability": 30.0, "draft_class": 2027, "model_pick": 1001.0,
                  "data_source": "roster_hint", "projected_career_av": None})
-    # thin class: raw present but unrankable -> served fallback
+    # thin class: no rank, but the raw range still stands
     for i in range(5):
         rows.append({"name": f"thin-{i}", "team": "T", "position": "S", "grade": "C",
                      "success_probability": 30.0, "draft_class": 2030,
@@ -171,19 +171,18 @@ def _synthetic_rows():
 
 
 def check_rerank_path(fails):
-    """apply_nominal_picks must rank pick_range_raw through the rebuilt-board
-    index (never the served values), fall back to served only when raw is
-    absent/unrankable, and slim_board must carry the result with nulls
+    """apply_nominal_picks must rank model_pick through the rebuilt-board index,
+    take the range from pick_range_raw in real picks, fall back to the served
+    range only when raw is absent, and slim_board must carry the result with nulls
     omitted."""
     rows = _synthetic_rows()
     ppb.apply_nominal_picks(rows)
     by_name = {r["name"]: r for r in rows}
 
-    # class 2027 row i=10: raw 30 -> rank 11 (10 grid values below it);
-    # lo raw 25 -> rank 9 (bisect_left over 10,12,...: 10..24 = 8 values
-    # below, +1); hi raw 35 -> rank 14 (10..34 = 13 below, +1).
+    # class 2027 row i=10: raw 30 -> rank 11 (10 grid values below it). Its
+    # range is raw 25 to 35 in real picks, stretched to include that rank.
     r = by_name["p2027-10"]
-    exp = (11, 9, 14)
+    exp = (11, 11, 35)
     got = (r.get("projected_pick"), r.get("pick_lo"), r.get("pick_hi"))
     if got != exp:
         fails.append(f"rerank: p2027-10 (projected_pick, pick_lo, pick_hi) = {got}, expected {exp}")
@@ -191,7 +190,7 @@ def check_rerank_path(fails):
         fails.append("rerank: served pick_range used although pick_range_raw was present")
     # the same raw values rank identically in the other class (same spacing)
     r2 = by_name["p2028-10"]
-    if (r2.get("pick_lo"), r2.get("pick_hi")) != (9, 14):
+    if (r2.get("pick_lo"), r2.get("pick_hi")) != (11, 35):
         fails.append(f"rerank: class isolation broken — p2028-10 bounds {r2.get('pick_lo')},{r2.get('pick_hi')}")
     # served-only (raw 1000, behind the 120 grid rows) ranks 121st but keeps
     # its SERVED bounds because it has no pick_range_raw
@@ -202,20 +201,20 @@ def check_rerank_path(fails):
     if "pick_lo" in nb or "pick_hi" in nb:
         fails.append("rerank: bounds set on a row with neither raw nor served interval")
     t = by_name["thin-0"]
-    if t.get("projected_pick") is not None or (t.get("pick_lo"), t.get("pick_hi")) != (3, 9):
-        fails.append(f"rerank: thin class should be unrankable + served fallback, got "
+    if t.get("projected_pick") is not None or (t.get("pick_lo"), t.get("pick_hi")) != (40, 60):
+        fails.append(f"rerank: thin class should be unrankable and keep its raw range, got "
                      f"{t.get('projected_pick')},{t.get('pick_lo')},{t.get('pick_hi')}")
     # lo/hi ordering is enforced even if raw came in reversed (no model_pick,
     # so the row does not enter the class index)
     rev = {"name": "rev", "team": "T", "draft_class": 2027, "model_pick": None,
            "pick_range_raw": {"lo": 35.0, "hi": 25.0}}
     ppb.apply_nominal_picks(rows + [rev])
-    if (rev.get("pick_lo"), rev.get("pick_hi")) != (9, 14):
+    if (rev.get("pick_lo"), rev.get("pick_hi")) != (25, 35):
         fails.append(f"rerank: reversed raw bounds not normalised — {rev.get('pick_lo')},{rev.get('pick_hi')}")
 
     # ledger rows: bounds carried, nulls omitted, no nested blobs
     slim = {s["name"]: s for s in bpc.slim_board(rows)}
-    if (slim["p2027-10"].get("pick_lo"), slim["p2027-10"].get("pick_hi")) != (9, 14):
+    if (slim["p2027-10"].get("pick_lo"), slim["p2027-10"].get("pick_hi")) != (11, 35):
         fails.append("slim_board: re-ranked pick_lo/pick_hi not carried onto the ledger row")
     if (slim["served-only"].get("pick_lo"), slim["served-only"].get("pick_hi")) != (7, 40):
         fails.append("slim_board: served fallback bounds not carried onto the ledger row")

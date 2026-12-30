@@ -1,4 +1,182 @@
 {
+ "picks": {
+  "april": {
+   "auc": 0.9324,
+   "typical_pick": 148.3,
+   "seasons": [
+    {
+     "season": 2016,
+     "picks": 190,
+     "before": 0.011,
+     "after": 0.289
+    },
+    {
+     "season": 2017,
+     "picks": 193,
+     "before": 0.073,
+     "after": 0.264
+    },
+    {
+     "season": 2018,
+     "picks": 190,
+     "before": 0.105,
+     "after": 0.363
+    },
+    {
+     "season": 2019,
+     "picks": 225,
+     "before": 0.182,
+     "after": 0.311
+    }
+   ],
+   "bands": [
+    {
+     "from": 0,
+     "players": 32257,
+     "said": 0.004,
+     "drafted": 0.004,
+     "low": 300.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.03,
+     "players": 1645,
+     "said": 0.042,
+     "drafted": 0.049,
+     "low": 300.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.06,
+     "players": 815,
+     "said": 0.077,
+     "drafted": 0.074,
+     "low": 300.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.1,
+     "players": 848,
+     "said": 0.14,
+     "drafted": 0.16,
+     "low": 176.7,
+     "high": 300.0
+    },
+    {
+     "from": 0.2,
+     "players": 414,
+     "said": 0.258,
+     "drafted": 0.227,
+     "low": 150.6,
+     "high": 300.0
+    },
+    {
+     "from": 0.35,
+     "players": 191,
+     "said": 0.416,
+     "drafted": 0.361,
+     "low": 106.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.5,
+     "players": 124,
+     "said": 0.611,
+     "drafted": 0.548,
+     "low": 87.3,
+     "high": 300.0
+    }
+   ]
+  },
+  "ever": {
+   "auc": 0.8556,
+   "typical_pick": 119.8,
+   "seasons": [
+    {
+     "season": 2016,
+     "picks": 190,
+     "before": 0.205,
+     "after": 0.474
+    },
+    {
+     "season": 2017,
+     "picks": 193,
+     "before": 0.269,
+     "after": 0.487
+    },
+    {
+     "season": 2018,
+     "picks": 190,
+     "before": 0.321,
+     "after": 0.574
+    },
+    {
+     "season": 2019,
+     "picks": 225,
+     "before": 0.231,
+     "after": 0.418
+    }
+   ],
+   "bands": [
+    {
+     "from": 0,
+     "players": 22134,
+     "said": 0.012,
+     "drafted": 0.013,
+     "low": 300.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.03,
+     "players": 5730,
+     "said": 0.042,
+     "drafted": 0.047,
+     "low": 300.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.06,
+     "players": 3100,
+     "said": 0.077,
+     "drafted": 0.074,
+     "low": 300.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.1,
+     "players": 2760,
+     "said": 0.14,
+     "drafted": 0.149,
+     "low": 184.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.2,
+     "players": 1391,
+     "said": 0.261,
+     "drafted": 0.283,
+     "low": 115.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.35,
+     "players": 660,
+     "said": 0.418,
+     "drafted": 0.414,
+     "low": 71.0,
+     "high": 300.0
+    },
+    {
+     "from": 0.5,
+     "players": 519,
+     "said": 0.634,
+     "drafted": 0.593,
+     "low": 48.6,
+     "high": 300.0
+    }
+   ]
+  }
+ },
  "features": [
   "model_logit",
   "pick_log",
