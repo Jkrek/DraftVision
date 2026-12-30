@@ -1,0 +1,46 @@
+{
+ "players": 733,
+ "successes": 159,
+ "drafts": [
+  2019,
+  2020
+ ],
+ "rows": [
+  {
+   "key": "full",
+   "auc": 0.8134,
+   "edge": 0.0,
+   "edge_range": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "key": "scouts_and_position",
+   "auc": 0.8064,
+   "edge": 0.0069,
+   "edge_range": [
+    -0.0121,
+    0.0266
+   ]
+  },
+  {
+   "key": "scouts_alone",
+   "auc": 0.7762,
+   "edge": 0.0372,
+   "edge_range": [
+    0.0087,
+    0.0663
+   ]
+  },
+  {
+   "key": "no_scouts",
+   "auc": 0.7488,
+   "edge": 0.0646,
+   "edge_range": [
+    0.0297,
+    0.1003
+   ]
+  }
+ ]
+}
