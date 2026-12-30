@@ -1,5 +1,6 @@
-/* The site map the menu, the palette and the footer share. Three sections;
-   a new page joins one of them and does not become a fourth menu item. */
+/* The site map the menu, the palette and the footer share. Five sections is
+   what a phone's bottom bar holds; a new page joins one of them. `short` is
+   the label where room is tight. A section of one page has no second row. */
 export const SECTIONS = [
   {
     label: 'Board',
@@ -18,15 +19,25 @@ export const SECTIONS = [
   },
   {
     label: 'Mock draft',
+    short: 'Mock',
     to: '/mock-draft',
-    pages: [
-      { to: '/mock-draft', label: 'Mock draft', hint: 'Play out draft night' },
-      { to: '/draft-room', label: 'AI Draft Room', hint: 'Out-draft the AI on real past picks' },
-      { to: '/team-needs', label: 'Team needs', hint: 'NFL depth charts by contract year' },
-    ],
+    pages: [{ to: '/mock-draft', label: 'Mock draft', hint: 'Play out draft night' }],
+  },
+  {
+    label: 'AI Draft Room',
+    short: 'AI Room',
+    to: '/draft-room',
+    pages: [{ to: '/draft-room', label: 'AI Draft Room', hint: 'Out-draft the AI on real past picks' }],
+  },
+  {
+    label: 'Depth charts',
+    short: 'Depth',
+    to: '/team-needs',
+    pages: [{ to: '/team-needs', label: 'Depth charts', hint: 'Every NFL team, and whose contract is up' }],
   },
   {
     label: 'Track record',
+    short: 'Record',
     to: '/backtest',
     pages: [
       { to: '/backtest', label: 'Past drafts', hint: 'How the model did on classes it never saw' },

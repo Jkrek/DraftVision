@@ -31,6 +31,16 @@ def test_build_reads_every_team_and_skips_the_practice_squad():
     assert teams["New Orleans Saints"]["color"] == "eeeeee"  # they wear black, not gold
 
 
+def test_the_depth_chart_gets_colors_and_numbers():
+    for abbr in ("CIN", "LA", "WAS"):
+        plain = tn.team_payload(abbr)
+        out = dv_nfl.dress(plain)
+        starters = [s["players"][0] for s in out["team"]["spots"]]
+        assert out["team"]["color"] and sum(p["number"] is not None for p in starters) > len(starters) * 0.8
+        assert "number" not in plain["team"]["spots"][0]["players"][0], "the cached chart must not change"
+    assert dv_nfl.dress(None) is None
+
+
 def test_a_short_roster_is_refused():
     try:
         dv_nfl.build(fake_espn(short=True))

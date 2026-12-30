@@ -173,6 +173,12 @@ jobs:
       # years. Public nflverse release files only. Best-effort: on failure
       # the committed files keep serving. pyarrow is needed only here (to read
       # the parquet releases), so it is not in requirements.txt.
+      - name: Refresh high school recruits
+        # It had not run since August, so December signings were missing.
+        if: ${{ !inputs.dry_run }}
+        continue-on-error: true
+        run: python build_hs_prospect_cache.py --refresh
+
       - name: Refresh draft order and team needs
         if: ${{ !inputs.dry_run }}
         continue-on-error: true
@@ -208,6 +214,7 @@ jobs:
                   training_data/pick_trades.json \
                   training_data/team_needs.json \
                   training_data/nfl_teams.json \
+                  training_data/hs_prospect_cache.json \
                   content/recaps
           if git diff --cached --quiet; then
             echo "Board unchanged — nothing to commit."

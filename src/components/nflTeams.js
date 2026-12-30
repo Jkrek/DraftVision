@@ -53,3 +53,11 @@ export function nflLogoUrl(name, size = 500) {
   const abbr = nflTeamAbbr(name);
   return abbr ? `https://a.espncdn.com/i/teamlogos/nfl/${size}/${abbr}.png` : null;
 }
+
+/* Every team with its depth-chart address, in city order. */
+const CHART = { lar: 'LA', wsh: 'WAS' };
+export const NFL_TEAMS = TEAMS.map((t) => ({
+  chart: CHART[t.abbr] || t.abbr.toUpperCase(),
+  name: `${t.city} ${t.nick}`.replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace('49Ers', '49ers'),
+  logo: `https://a.espncdn.com/i/teamlogos/nfl/500-dark/${t.abbr}.png`,
+}));

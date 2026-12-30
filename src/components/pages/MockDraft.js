@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
 import PageHero from '../PageHero';
 import Headshot from '../Headshot';
@@ -164,7 +165,10 @@ const DEEP = 500;
 
 export default function MockDraft() {
   // phase: 'prompt' (saved sim found) | 'setup' | 'live' | 'done'
-  const [phase, setPhase] = useState(() => (loadSaved() ? 'prompt' : 'setup'));
+  // ?team=Miami Dolphins (from a depth chart) opens with that team chosen
+  const [params] = useSearchParams();
+  const asked = DRAFT_ORDER_2027.includes(params.get('team')) ? params.get('team') : null;
+  const [phase, setPhase] = useState(() => (!asked && loadSaved() ? 'prompt' : 'setup'));
   const [saved] = useState(loadSaved);
 
   // player pool — null while loading, [] on failure
@@ -180,7 +184,7 @@ export default function MockDraft() {
   // Default to the full 3-round experience: a 1-round default ended drafts
   // after the user's first pick and read as "the simulator broke".
   const [rounds, setRounds]         = useState(3);
-  const [userTeam, setUserTeam]     = useState(null);
+  const [userTeam, setUserTeam]     = useState(asked);
   const [controlAll, setControlAll] = useState(false);
   const [order, setOrder]           = useState(() => DRAFT_ORDER_2027.slice());
   // How CPU teams draft: 0..10 each (see DEFAULT_SETTINGS in the engine).

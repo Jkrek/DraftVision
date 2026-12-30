@@ -71,6 +71,9 @@ jobs:
       - name: Identity — records, ratings and tiers belong to the right school
         run: python tests/test_identity.py
 
+      - name: Recruits — a bad fetch keeps the old class
+        run: python tests/test_recruits.py
+
       - name: Mock draft — NFL colors, numbers and depth charts
         run: python tests/test_nfl.py
 

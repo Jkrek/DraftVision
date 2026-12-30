@@ -62,6 +62,19 @@ def mock_payload():
                           "spots": chart["teams"].get(n, [])} for n in sorted(names)}}
 
 
+def dress(payload):
+    """A copy of dv_team_needs.team_payload() with the team's jersey colors and
+    every listed player's number, for the depth chart page."""
+    if not payload:
+        return payload
+    team = payload["team"]
+    look = load().get(team["name"]) or {}
+    worn = {who: n for n, who in (look.get("numbers") or {}).items()}
+    spots = [{**s, "players": [{**p, "number": worn.get(p["name"])} for p in s["players"]]}
+             for s in team["spots"]]
+    return {**payload, "team": {**team, "color": look.get("color"), "alt": look.get("alt"), "spots": spots}}
+
+
 def main():
     import requests
 

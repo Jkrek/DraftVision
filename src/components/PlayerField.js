@@ -43,9 +43,9 @@ export default function PlayerField({ players, selectedId, onPick, label }) {
   const onClick = (e) => { const hit = view.current.at(e); if (hit) onPick(hit.p); };
 
   return (
-    <div className="field">
+    <div className="pfield">
       <canvas ref={canvas} role="img" aria-label={label} onPointerMove={onMove} onPointerLeave={onLeave} onClick={onClick} />
-      {tip && <div className="field-tip" style={{ left: tip.left, top: tip.top }}><b>{tip.name}</b>{tip.sub}</div>}
+      {tip && <div className="pfield-tip" style={{ left: tip.left, top: tip.top }}><b>{tip.name}</b>{tip.sub}</div>}
     </div>
   );
 }
