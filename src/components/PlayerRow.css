@@ -1,0 +1,60 @@
+/* A ranked list of players. Tokens are in nocturne.css. */
+.prows { --rank: 64px; --grid: 58px minmax(166px, 1.1fr) minmax(160px, 1.3fr) 110px 110px; }
+.prows ol { margin: 0; padding: 0; list-style: none; }
+.prow-head { display: grid; grid-template-columns: var(--grid); gap: 24px; padding: 0 20px 10px calc(var(--rank) + 20px); font-size: 15px; color: var(--color-text-muted); }
+.prow-head span:first-child { grid-column: 1 / 3; }
+.prow-head span:nth-child(2) { grid-column: 3 / 5; }
+.prow-head span:last-child { text-align: right; }
+.prow { display: flex; align-items: center; margin-bottom: 6px; padding-left: 20px; border-radius: var(--radius-lg); background: var(--panel); }
+.prow-rank { flex: 0 0 var(--rank); font-size: 28px; line-height: 1; font-weight: 880; font-stretch: 108%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.prow-link { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: var(--grid); align-items: center; column-gap: 24px; padding: 10px 20px 10px 0; color: var(--chalk); text-decoration: none; }
+.prow-link > .prow-who { margin-left: -8px; }
+.prow:hover { background: #17191F; }
+.prow-link:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.prow-link:focus-visible { outline-offset: -3px; }
+.prow-jersey { display: block; width: 58px; height: 66px; }
+.prow-who { min-width: 0; }
+.prow-who b { display: block; font-size: 20px; line-height: 1.12; font-weight: 800; font-stretch: 104%; }
+.prow-who span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.3; color: var(--color-text-muted); }
+
+/* his drive: the bar is his chance, the line is midfield */
+.prow-drive { position: relative; height: 14px; background: repeating-linear-gradient(90deg, #2A2E36 0 calc(10% - 1px), var(--panel) 0 10%); }
+.prow-drive i { position: absolute; inset: 0 auto 0 0; }
+.prow-drive::after { content: ''; position: absolute; left: calc(50% - 1px); top: -4px; bottom: -4px; width: 2px; background: var(--chalk); }
+.prow-chance { font-size: 24px; line-height: 1; font-weight: 820; font-variant-numeric: tabular-nums; }
+.prow-chance small { display: block; margin-top: 5px; font-size: 14px; font-weight: 500; color: var(--color-text-muted); }
+.prow-pick { font-size: 18px; font-weight: 680; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* editing a board: rank box, player, buttons */
+.is-editing .prow { gap: 16px; padding-right: 14px; }
+.is-editing .prow-link { grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; padding: 8px 0; }
+.is-editing .prow-link > .prow-who { margin-left: 0; }
+.is-editing .prow-jersey { width: 44px; height: 50px; }
+
+@media (max-width: 1000px) {
+  .prows { --rank: 52px; }
+  .prow-head { display: none; }
+  .prow-link { grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 18px; }
+  .prow-jersey { width: 52px; height: 59px; }
+  .prow-drive { grid-column: 2; grid-row: 2; height: 8px; margin: 8px 0 0 -8px; }
+  .prow-jersey { grid-row: 1 / 3; }
+  .prow-chance { grid-column: 3; grid-row: 1; text-align: right; }
+  .prow-pick { grid-column: 3; grid-row: 2; font-size: 15px; font-weight: 550; color: var(--color-text-muted); }
+  .prow-pick .sr-only { position: static; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; font-size: 0; }
+  .prow-pick .sr-only::after { content: 'Pick '; font-size: 15px; }
+  .is-editing .prow-link { grid-template-columns: 44px minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .prows { --rank: 40px; }
+  .prow { padding-left: 12px; }
+  .prow-rank { font-size: 21px; }
+  .prow-link { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 12px; padding-right: 12px; }
+  .prow-link > .prow-who, .prow-drive { margin-left: 0; }
+  .prow-jersey { width: 44px; height: 50px; }
+  .prow-who b { font-size: 18px; }
+  .prow-chance { font-size: 21px; }
+  .prow-chance small { display: none; }
+  .is-editing .prow { gap: 10px; padding-right: 8px; }
+  .is-editing .prow-link { grid-template-columns: 36px minmax(0, 1fr); padding-right: 0; }
+  .is-editing .prow-jersey { width: 36px; height: 41px; }
+}

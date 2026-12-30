@@ -17,32 +17,32 @@ const TABS = [
   {
     key: 'top20',
     label: 'Top 20',
-    blurb: "The model's 20 highest success probabilities across the whole 2019–20 holdout — its board, hits and misses together.",
+    blurb: "The 20 players it liked most in those two drafts, right or wrong.",
   },
   {
     key: 'hit',
     label: 'Hits',
-    blurb: 'High predicted probability, and the player actually hit — Pro Bowls or multiple seasons as a primary starter.',
+    blurb: 'It liked them and they made it.',
   },
   {
     key: 'miss',
     label: 'Misses',
-    blurb: 'The model was confident and wrong. These players got some of its highest probabilities and did not pan out.',
+    blurb: 'It was confident and wrong.',
   },
   {
     key: 'steal',
     label: 'Steals',
-    blurb: 'The model graded these players as Top-50 picks; the league let them slide to Day 2 or later — and they hit.',
+    blurb: 'It had them in the top 50. The league waited, and they made it.',
   },
   {
     key: 'fade',
     label: 'Fades',
-    blurb: 'The lowest probabilities the model handed out to players who indeed busted — correct thumbs-downs.',
+    blurb: 'It gave them almost no chance, and they didn’t make it.',
   },
   {
     key: 'all',
     label: 'All players',
-    blurb: 'Every scored holdout player, nothing curated. Click a column to sort; the CSV is the same rows.',
+    blurb: 'Everyone it was tested on. Pick a column to sort.',
   },
 ];
 
@@ -142,24 +142,75 @@ function pickScoreboard(pk, c) {
   return `On slotting players into the draft order the two trade blows across ${items.length} metrics: ${parts.join('; ')}.`;
 }
 
-/* The worst over-confident bin with enough players to mean anything, plus
-   any bin that misses by more than 5 points in the OTHER direction — the
-   "everything else tracks" sentence is computed on |gap|, not assumed. */
+/* The middle of the scale, 30 to 70%, taken together: single rows there are
+   too thin to read. Then the players it was surest about. */
 function reliabilityNote(rel) {
-  if (!rel) return null;
-  const solid = rel.filter((r) => r.count >= 20 && r.mean_predicted != null);
-  if (!solid.length) return null;
-  const gapOf = (r) => (r.fraction_positive - r.mean_predicted) * 100;
-  const binLabel = (r) => r.bin.replace(/[[)\]]/g, '').replace(',', '–');
-  const worst = solid.reduce((a, r) => (gapOf(r) < gapOf(a) ? r : a));
-  const gap = gapOf(worst);
-  if (gap > -5) return 'No bin with 20+ players is over-confident by more than 5 points.';
-  const over = solid.filter((r) => gapOf(r) < -5).map(binLabel);
-  const under = solid.filter((r) => gapOf(r) > 5);
-  const rest = under.length
-    ? `The ${under.map((r) => `${binLabel(r)} bin (+${gapOf(r).toFixed(0)} points, n=${r.count})`).join(' and ')} ${under.length === 1 ? 'misses' : 'miss'} the other way — under-confident — and every remaining bin with 20+ players tracks within 5 points.`
-    : 'Every other bin with 20+ players tracks within 5 points.';
-  return `The model is over-confident once it gets bullish: in the ${over.join(', ')} ranges, players hit ${Math.abs(gap).toFixed(0)} points less often than predicted at worst (${binLabel(worst)}, n=${worst.count}). ${rest} A mid-range call is closer to a coin flip than the number says.`;
+  const band = (lo, hi) => {
+    const rows = rel.filter((r) => { const at = Number(r.bin.slice(1).split(',')[0]); return r.count && at >= lo - 1e-9 && at < hi - 1e-9; });
+    const n = rows.reduce((t, r) => t + r.count, 0);
+    const mean = (k) => Math.round((rows.reduce((t, r) => t + r.count * r[k], 0) / n) * 100);
+    return n ? { n, said: mean('mean_predicted'), made: mean('fraction_positive') } : null;
+  };
+  const low = band(0, 0.3);
+  const mid = band(0.3, 0.7);
+  const high = band(0.7, 1);
+  if (!low || !mid || !high) return null;
+  const verdict = mid.said - mid.made > 5 ? 'It is too optimistic in the middle.' : 'It holds up in the middle.';
+  return `${verdict} It gave ${mid.n} players between 30 and 70%, ${mid.said}% on average, and ${mid.made}% of them made it. `
+    + `It does better at the ends: ${low.said}% against ${low.made}% for the long shots, and ${high.said}% against ${high.made}% for the ones it was surest about.`;
+}
+
+/* "[0.3,0.4)" -> "30 to 40%" */
+const binText = (bin) => {
+  const [lo, hi] = bin.replace(/[[)\]]/g, '').split(',').map((v) => Math.round(Number(v) * 100));
+  return `${lo} to ${hi}%`;
+};
+
+/* Four versions of the same test: public/data/model_vs_scouts.json, written by
+   scripts/model_vs_scouts.py. The words follow the numbers. */
+const VERSIONS = {
+  full: ['The full model', 'Scouts, stats, combine and recruiting'],
+  scouts_and_position: ['Our model with only the scouts', 'Their rank and his position'],
+  scouts_alone: ['The scouts’ rank by itself', 'No model'],
+  no_scouts: ['Our model without the scouts', 'Stats, combine and recruiting'],
+};
+function WhatItAdds({ data }) {
+  if (!data) return null;
+  const by = Object.fromEntries(data.rows.map((r) => [r.key, r]));
+  const real = (r) => r.edge_range[0] > 0;
+  const pts = (v) => Math.abs(v * 100).toFixed(1);
+  const scouts = by.scouts_alone;
+  const rest = by.scouts_and_position;
+  return (
+    <section aria-labelledby="bt-adds">
+      <h2 id="bt-adds">What does the model add to the scouts?</h2>
+      <p className="bt-say">
+        Take one player who made it and one who didn’t. How often does each version rank the right one
+        higher? A coin flip gets 50%.
+      </p>
+      <ol className="bt-bars">
+        {data.rows.map((r) => (
+          <li key={r.key} className={r.key === 'full' ? 'is-full' : undefined}>
+            <span><b>{VERSIONS[r.key][0]}</b>{VERSIONS[r.key][1]}</span>
+            <i aria-hidden="true"><i style={{ width: `${r.auc * 100}%` }} /></i>
+            <strong>{Math.round(r.auc * 100)}%</strong>
+          </li>
+        ))}
+      </ol>
+      <p className="bt-say">
+        {real(scouts)
+          ? `Turning the scouts’ rank into a model helps: ${pts(scouts.edge)} points better than the rank alone. `
+          : 'The full model is not clearly better than the scouts’ rank alone. '}
+        {real(rest)
+          ? `Stats, combine and recruiting add another ${pts(rest.edge)} points.`
+          : `Stats, combine and recruiting add only ${pts(rest.edge)} points on top of that, small enough to be luck. Most of what the model knows, it learned from scouts.`}
+      </p>
+      <p className="bt-metrics-foot">
+        {data.players} players from the {data.drafts.join(' and ')} drafts, {data.successes} of whom made it: a Pro Bowl,
+        three seasons as a starter, or similar career value.
+      </p>
+    </section>
+  );
 }
 
 /* 53 → "53rd" */
@@ -175,9 +226,14 @@ export default function Backtest() {
   const [sortKey, setSortKey] = useState('prob');
   const [sortDir, setSortDir] = useState('desc');
   const [page, setPage] = useState(0);
+  const [adds, setAdds] = useState(null);
 
   useEffect(() => {
     let alive = true;
+    fetch(`${PUBLIC}/data/model_vs_scouts.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => { if (alive) setAdds(json); })
+      .catch(() => { /* the rest of the page stands without it */ });
     fetch(`${PUBLIC}/data/backtest.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -226,8 +282,8 @@ export default function Backtest() {
     return (
       <div className="bt-page">
         <div className="bt-main">
-          <h1 className="bt-title">Backtest</h1>
-          <p className="bt-lede">Could not load backtest data ({error}). Run scripts/generate_backtest.py to produce public/data/backtest.json.</p>
+          <h1 className="bt-title">Track record</h1>
+          <p className="bt-lede">The record didn’t load. Check your connection and reload the page.</p>
         </div>
       </div>
     );
@@ -236,7 +292,7 @@ export default function Backtest() {
   if (!data) {
     return (
       <div className="bt-page">
-        <div className="bt-main"><p className="bt-lede">Loading receipts&hellip;</p></div>
+        <div className="bt-main"><p className="bt-lede">Loading the record</p></div>
       </div>
     );
   }
@@ -257,13 +313,13 @@ export default function Backtest() {
   const ledgerHeaders = [
     { label: 'Player',        cls: 'bt-c-name',   sort: 'name' },
     { label: 'Class',         cls: 'bt-c-year',   sort: 'year' },
-    { label: 'Pred. success', cls: 'bt-c-prob',   sort: 'prob' },
-    { label: 'Pred. bucket',  cls: 'bt-c-bucket', sort: null },
-    { label: 'Pred. pick',    cls: 'bt-c-range',  sort: 'pred_pick',
+    { label: 'Chance it gave', cls: 'bt-c-prob',   sort: 'prob' },
+    { label: 'It expected',  cls: 'bt-c-bucket', sort: null },
+    { label: 'Its pick',    cls: 'bt-c-range',  sort: 'pred_pick',
       tip: 'The served pick projection, with its 80% range underneath — the conformal interval from the same eval-phase recipe train_models.py reports. The point comes from the blended pick regressor and the range from separate q10/q90 quantile heads, so for a handful of players the range does not contain the point — that is a real disagreement between the heads, shown as-is. Undrafted is written as 300+.' },
-    { label: 'Consensus',     cls: 'bt-c-pick',   sort: 'consensus',
+    { label: 'Scouts',     cls: 'bt-c-pick',   sort: 'consensus',
       tip: 'Rank on the consensus big board (WideLeft/ESPN staged boards) before the draft. A dash means the boards passed on the player.' },
-    { label: 'Actual',        cls: 'bt-c-pick',   sort: 'actual' },
+    { label: 'Drafted',        cls: 'bt-c-pick',   sort: 'actual' },
     { label: 'Outcome',       cls: 'bt-c-outcome', sort: null },
     { label: 'Career AV',     cls: 'bt-c-av',     sort: 'av',
       tip: 'Pro-Football-Reference Approximate Value accumulated in the NFL — the continuous career-value label the career head is trained on.' },
@@ -284,36 +340,183 @@ export default function Backtest() {
         )}
       </PageHero>
 
-      <div className="bt-main bt-main-intro">
-        <div className="bt-lede-block">
-          <p className="bt-lede">
-            A <strong>holdout</strong> is data the model was never allowed to learn from.
-            These models were trained on the 2000&ndash;2017 draft classes and calibrated
-            on 2018; the <strong>2019 and 2020 classes were kept completely out of
-            training</strong>. Everything below is the model meeting those {m.holdout_rows} players
-            cold, scored with the exact training recipe behind the models running in
-            production today &mdash; then compared against how their careers actually went.
-          </p>
-          <p className="bt-lede">
-            The misses are shown on purpose, and so is the comparison that matters: not
-            a hand-written heuristic, but the <strong>consensus big board</strong> the
-            scouting industry published before those drafts. Every row scored is in
-            the downloadable ledger, so nothing here has to be taken on trust.
-          </p>
-          <p className="bt-lede bt-lede-honest">
-            Honest read on the headline number: an AUC of {m.auc.toFixed(2)} means that if
-            you hand the model one eventual NFL success and one bust at random, it ranks
-            the success higher about {Math.round(m.auc * 100)}% of the time &mdash; meaningfully
-            better than a coin flip at 50%, and a long way from certainty. Draft outcomes
-            are mostly noise; treat every probability here as a lean, not a verdict.
-          </p>
-        </div>
-      </div>
-
       <div className="bt-main">
+        <WhatItAdds data={adds} />
+
+        {/* ── Receipts ── */}
+        <section aria-labelledby="bt-calls">
+          <h2 id="bt-calls">The calls it made</h2>
+
+          <div className="bt-tabbar">
+            <div className="bt-tabs" role="tablist" aria-label="Call categories">
+              {TABS.map((t) => (
+                <button
+                  key={t.key}
+                  role="tab"
+                  aria-selected={tab === t.key}
+                  className={`bt-tab${tab === t.key ? ' bt-tab-active' : ''}`}
+                  onClick={() => { setTab(t.key); setPage(0); }}
+                >
+                  {t.key === 'all' && data.ledger ? `All ${data.ledger.length}` : t.label}
+                </button>
+              ))}
+            </div>
+            <a className="bt-btn" href={csvHref} download="backtest_predictions.csv">
+              Download every row (CSV)
+            </a>
+          </div>
+          <p className="bt-tab-blurb">{active.blurb}</p>
+
+          {tab !== 'all' ? (
+            <div className="bt-table" role="table">
+              <div className="bt-row bt-row-head" role="row">
+                <span className="bt-c-name">Player</span>
+                <span className="bt-c-year">Class</span>
+                <span className="bt-c-prob">Chance it gave</span>
+                <span className="bt-c-bucket">It expected</span>
+                <span className="bt-c-pick">Its pick</span>
+                <span className="bt-c-bucket">Drafted</span>
+                <span className="bt-c-outcome">Outcome</span>
+                <span className="bt-c-note">Career</span>
+              </div>
+              {rows.map((p) => (
+                <div className="bt-row" role="row" key={`${p.name}-${p.draft_year}`}>
+                  <span className="bt-c-name">
+                    <span className="bt-name">{p.name}</span>
+                    <span className="bt-sub">{p.position}{p.college ? `, ${p.college}` : ''}</span>
+                  </span>
+                  <span className="bt-c-year">{p.draft_year}</span>
+                  <span className="bt-c-prob">{fmtPct(p.pred_success_prob)}</span>
+                  <span className="bt-c-bucket">{p.pred_grade_bucket}</span>
+                  <span className="bt-c-pick">{p.pred_pick ? Math.round(p.pred_pick) : '—'}</span>
+                  <span className="bt-c-bucket">
+                    {p.actual_round_bucket}
+                    {p.actual_round ? (
+                      <span className="bt-sub"> (Rd {p.actual_round}{p.actual_pick ? `, #${p.actual_pick}` : ''})</span>
+                    ) : null}
+                  </span>
+                  <span className={`bt-c-outcome ${p.actual_success ? 'bt-hit' : 'bt-bust'}`}>
+                    {p.actual_success ? 'Hit' : 'Bust'}
+                  </span>
+                  <span className="bt-c-note">{p.career_note}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="bt-table" role="table">
+                <div className="bt-row bt-row-head" role="row">
+                  {ledgerHeaders.map((h) => (
+                    <span
+                      key={h.label}
+                      className={`${h.cls} bt-thc`}
+                      role="columnheader"
+                      aria-sort={h.sort ? (sortKey === h.sort ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
+                    >
+                      {h.sort ? (
+                        <button
+                          type="button"
+                          className={`bt-th${sortKey === h.sort ? ' active' : ''}`}
+                          onClick={() => onSort(h.sort)}
+                        >
+                          {h.label}{sortKey === h.sort ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                        </button>
+                      ) : (
+                        <span>{h.label}</span>
+                      )}
+                      {h.tip && <InfoTip text={h.tip} place="bottom-left" />}
+                    </span>
+                  ))}
+                </div>
+                {pageRows.map((p) => (
+                  <div className="bt-row" role="row" key={`${p.name}-${p.draft_year}-${p.position}`}>
+                    <span className="bt-c-name">
+                      <span className="bt-name">{p.name}</span>
+                      <span className="bt-sub">{p.position}{p.college ? `, ${p.college}` : ''}</span>
+                    </span>
+                    <span className="bt-c-year">{p.draft_year}</span>
+                    <span className="bt-c-prob">{fmtPct(p.pred_success_prob)}</span>
+                    <span className="bt-c-bucket">{p.pred_grade_bucket}</span>
+                    <span className="bt-c-range">
+                      {p.pred_pick >= 299.5 ? 'UDFA' : Math.round(p.pred_pick)}
+                      <span className="bt-sub">
+                        {Math.round(p.pick_lo)}–{p.pick_hi >= 299.5 ? '300+' : Math.round(p.pick_hi)}
+                      </span>
+                    </span>
+                    <span className="bt-c-pick">{p.consensus_rank ? `#${p.consensus_rank}` : '—'}</span>
+                    <span className="bt-c-pick">
+                      {p.actual_pick ? `#${p.actual_pick}` : 'UDFA'}
+                      {p.actual_round ? <span className="bt-sub"> Rd {p.actual_round}</span> : null}
+                    </span>
+                    <span className={`bt-c-outcome ${p.actual_success ? 'bt-hit' : 'bt-bust'}`}>
+                      {p.actual_success ? 'Hit' : 'Bust'}
+                    </span>
+                    <span className="bt-c-av">{p.career_av == null ? '—' : p.career_av}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="bt-pager">
+                <span className="bt-pager-status">
+                  Showing {ledger.length ? page * PAGE_SIZE + 1 : 0}&ndash;{Math.min((page + 1) * PAGE_SIZE, ledger.length)} of {ledger.length}
+                </span>
+                <div className="bt-pager-btns">
+                  <button type="button" className="bt-btn bt-btn-quiet" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+                  <span className="bt-pager-status">Page {page + 1} / {pageCount}</span>
+                  <button type="button" className="bt-btn bt-btn-quiet" disabled={page >= pageCount - 1} onClick={() => setPage(page + 1)}>Next</button>
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* ── Reliability ── */}
+        {m.reliability && (
+          <section aria-labelledby="bt-rel">
+            <h2 id="bt-rel">When it says 50%, is it 50%?</h2>
+            <p className="bt-say">{reliabilityNote(m.reliability)}</p>
+            <div className="bt-metrics-wrap bt-metrics-wide">
+              <table className="bt-metrics bt-compact">
+                <thead>
+                  <tr>
+                    <th>It said</th>
+                    <th className="bt-num-h">Players</th>
+                    <th className="bt-num-h">Average it gave</th>
+                    <th className="bt-num-h">Made it</th>
+                    <th className="bt-num-h">Difference</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {m.reliability.map((r) => {
+                    const gap = r.count ? r.fraction_positive - r.mean_predicted : null;
+                    return (
+                      <tr key={r.bin} className={r.count < 20 ? 'bt-thin' : ''}>
+                        <td className="bt-metric-label">{binText(r.bin)}</td>
+                        <td className="bt-num">{r.count}</td>
+                        <td className="bt-num bt-num-model">{r.count ? fmtPct(r.mean_predicted) : '—'}</td>
+                        <td className="bt-num">{r.count ? fmtPct(r.fraction_positive) : '—'}</td>
+                        <td className={`bt-num ${gap == null ? '' : gap < 0 ? 'bt-bust' : 'bt-hit'}`}>
+                          {gap == null ? '—' : `${gap >= 0 ? '+' : ''}${(gap * 100).toFixed(1)}`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <p className="bt-metrics-foot">Difference is in percentage points. Rows with fewer than 20 players are dimmed because one or two careers swing them.</p>
+            </div>
+          </section>
+        )}
+
+        <details className="bt-details">
+          <summary>Every number and how we tested it</summary>
+          <p className="bt-lede">
+            The models here were trained on the 2000 to 2017 drafts and calibrated on 2018. The 2019 and
+            2020 classes were kept out completely. An AUC of {m.auc.toFixed(2)} means that, given one future
+            success and one bust, the model ranks the success higher about {Math.round(m.auc * 100)}% of the time.
+          </p>
         {/* ── Headline: model vs the consensus big board ── */}
         <section aria-label="Model vs the consensus big board">
-          <div className="bt-divider">Model vs the consensus big board &mdash; same {c ? c.n_auc : m.holdout_rows} holdout players</div>
+          <h3>The model against the consensus board, same {c ? c.n_auc : m.holdout_rows} players</h3>
           <div className="bt-metrics-wrap bt-metrics-wide">
             <table className="bt-metrics">
               <thead>
@@ -421,52 +624,10 @@ export default function Backtest() {
           </div>
         </section>
 
-        {/* ── Reliability ── */}
-        {m.reliability && (
-          <section aria-label="Reliability">
-            <div className="bt-divider">Does 30% mean 30%? &mdash; reliability on the holdout</div>
-            <div className="bt-metrics-wrap bt-metrics-wide">
-              <table className="bt-metrics bt-compact">
-                <thead>
-                  <tr>
-                    <th>Predicted range</th>
-                    <th className="bt-num-h">Players</th>
-                    <th className="bt-num-h">Mean predicted</th>
-                    <th className="bt-num-h">Actually hit</th>
-                    <th className="bt-num-h">Gap</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {m.reliability.map((r) => {
-                    const gap = r.count ? r.fraction_positive - r.mean_predicted : null;
-                    return (
-                      <tr key={r.bin} className={r.count < 20 ? 'bt-thin' : ''}>
-                        <td className="bt-metric-label">{r.bin.replace(/[[)\]]/g, '').replace(',', ' – ')}</td>
-                        <td className="bt-num">{r.count}</td>
-                        <td className="bt-num bt-num-model">{r.count ? fmtPct(r.mean_predicted) : '—'}</td>
-                        <td className="bt-num">{r.count ? fmtPct(r.fraction_positive) : '—'}</td>
-                        <td className={`bt-num ${gap == null ? '' : gap < 0 ? 'bt-bust' : 'bt-hit'}`}>
-                          {gap == null ? '—' : `${gap >= 0 ? '+' : ''}${(gap * 100).toFixed(1)} pts`}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <p className="bt-metrics-foot">
-                Players are binned by the probability the model gave them; a well-calibrated model
-                sees &ldquo;actually hit&rdquo; track &ldquo;mean predicted&rdquo;. A negative gap means the
-                model was over-confident in that range. Bins with fewer than 20 players are dimmed &mdash;
-                their observed rates are mostly noise. {reliabilityNote(m.reliability)}
-              </p>
-            </div>
-          </section>
-        )}
-
         {/* ── Rolling-origin CV ── */}
         {rc && rc.folds && rc.folds.length > 0 && (
           <section aria-label="Rolling-origin cross-validation">
-            <div className="bt-divider">Six drafts, not one</div>
+            <h3>Six drafts, not one</h3>
             <p className="bt-tab-blurb">
               One holdout is one roll of the dice, so the same training recipe was re-run as a
               rolling-origin CV with a fresh set of models per fold: for each test year Y, retrain on
@@ -527,7 +688,7 @@ export default function Backtest() {
 
         {/* ── Forward-looking disclosure ── */}
         <section aria-label="What to expect going forward">
-          <div className="bt-divider">What to expect going forward</div>
+          <h3>What to expect for the next draft</h3>
           <div className="bt-disclosure">
             {fwd ? (
               <>
@@ -559,131 +720,7 @@ export default function Backtest() {
           </div>
         </section>
 
-        {/* ── Receipts ── */}
-        <section aria-label="Notable calls">
-          <div className="bt-divider">The receipts</div>
-
-          <div className="bt-tabbar">
-            <div className="bt-tabs" role="tablist" aria-label="Call categories">
-              {TABS.map((t) => (
-                <button
-                  key={t.key}
-                  role="tab"
-                  aria-selected={tab === t.key}
-                  className={`bt-tab${tab === t.key ? ' bt-tab-active' : ''}`}
-                  onClick={() => { setTab(t.key); setPage(0); }}
-                >
-                  {t.key === 'all' && data.ledger ? `All ${data.ledger.length}` : t.label}
-                </button>
-              ))}
-            </div>
-            <a className="bt-btn" href={csvHref} download="backtest_predictions.csv">
-              Download the ledger (CSV)
-            </a>
-          </div>
-          <p className="bt-tab-blurb">{active.blurb}</p>
-
-          {tab !== 'all' ? (
-            <div className="bt-table" role="table">
-              <div className="bt-row bt-row-head" role="row">
-                <span className="bt-c-name">Player</span>
-                <span className="bt-c-year">Class</span>
-                <span className="bt-c-prob">Pred. success</span>
-                <span className="bt-c-bucket">Pred. bucket</span>
-                <span className="bt-c-pick">Pred. pick</span>
-                <span className="bt-c-bucket">Actual draft slot</span>
-                <span className="bt-c-outcome">Outcome</span>
-                <span className="bt-c-note">Career</span>
-              </div>
-              {rows.map((p) => (
-                <div className="bt-row" role="row" key={`${p.name}-${p.draft_year}`}>
-                  <span className="bt-c-name">
-                    <span className="bt-name">{p.name}</span>
-                    <span className="bt-sub">{p.position}{p.college ? ` · ${p.college}` : ''}</span>
-                  </span>
-                  <span className="bt-c-year">{p.draft_year}</span>
-                  <span className="bt-c-prob">{fmtPct(p.pred_success_prob)}</span>
-                  <span className="bt-c-bucket">{p.pred_grade_bucket}</span>
-                  <span className="bt-c-pick">{p.pred_pick ? `~#${Math.round(p.pred_pick)}` : '—'}</span>
-                  <span className="bt-c-bucket">
-                    {p.actual_round_bucket}
-                    {p.actual_round ? (
-                      <span className="bt-sub"> (Rd {p.actual_round}{p.actual_pick ? `, #${p.actual_pick}` : ''})</span>
-                    ) : null}
-                  </span>
-                  <span className={`bt-c-outcome ${p.actual_success ? 'bt-hit' : 'bt-bust'}`}>
-                    {p.actual_success ? 'Hit' : 'Bust'}
-                  </span>
-                  <span className="bt-c-note">{p.career_note}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <>
-              <div className="bt-table" role="table">
-                <div className="bt-row bt-row-head" role="row">
-                  {ledgerHeaders.map((h) => (
-                    <span
-                      key={h.label}
-                      className={`${h.cls} bt-thc`}
-                      role="columnheader"
-                      aria-sort={h.sort ? (sortKey === h.sort ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
-                    >
-                      {h.sort ? (
-                        <button
-                          type="button"
-                          className={`bt-th${sortKey === h.sort ? ' active' : ''}`}
-                          onClick={() => onSort(h.sort)}
-                        >
-                          {h.label}{sortKey === h.sort ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
-                        </button>
-                      ) : (
-                        <span>{h.label}</span>
-                      )}
-                      {h.tip && <InfoTip text={h.tip} place="bottom-left" />}
-                    </span>
-                  ))}
-                </div>
-                {pageRows.map((p) => (
-                  <div className="bt-row" role="row" key={`${p.name}-${p.draft_year}-${p.position}`}>
-                    <span className="bt-c-name">
-                      <span className="bt-name">{p.name}</span>
-                      <span className="bt-sub">{p.position}{p.college ? ` · ${p.college}` : ''}</span>
-                    </span>
-                    <span className="bt-c-year">{p.draft_year}</span>
-                    <span className="bt-c-prob">{fmtPct(p.pred_success_prob)}</span>
-                    <span className="bt-c-bucket">{p.pred_grade_bucket}</span>
-                    <span className="bt-c-range">
-                      {p.pred_pick >= 299.5 ? 'UDFA' : `~#${Math.round(p.pred_pick)}`}
-                      <span className="bt-sub">
-                        {Math.round(p.pick_lo)}–{p.pick_hi >= 299.5 ? '300+' : Math.round(p.pick_hi)}
-                      </span>
-                    </span>
-                    <span className="bt-c-pick">{p.consensus_rank ? `#${p.consensus_rank}` : '—'}</span>
-                    <span className="bt-c-pick">
-                      {p.actual_pick ? `#${p.actual_pick}` : 'UDFA'}
-                      {p.actual_round ? <span className="bt-sub"> Rd {p.actual_round}</span> : null}
-                    </span>
-                    <span className={`bt-c-outcome ${p.actual_success ? 'bt-hit' : 'bt-bust'}`}>
-                      {p.actual_success ? 'Hit' : 'Bust'}
-                    </span>
-                    <span className="bt-c-av">{p.career_av == null ? '—' : p.career_av}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="bt-pager">
-                <span className="bt-pager-status">
-                  Showing {ledger.length ? page * PAGE_SIZE + 1 : 0}&ndash;{Math.min((page + 1) * PAGE_SIZE, ledger.length)} of {ledger.length}
-                </span>
-                <div className="bt-pager-btns">
-                  <button type="button" className="bt-btn bt-btn-quiet" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
-                  <span className="bt-pager-status">Page {page + 1} / {pageCount}</span>
-                  <button type="button" className="bt-btn bt-btn-quiet" disabled={page >= pageCount - 1} onClick={() => setPage(page + 1)}>Next</button>
-                </div>
-              </div>
-            </>
-          )}
-        </section>
+        </details>
 
         <p className="bt-foot">
           Generated {new Date(data.generated_at).toLocaleDateString()}. {data.holdout_note}{' '}

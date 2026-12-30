@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
 import PageHero from '../PageHero';
+import PlayerRow, { PlayerRows } from '../PlayerRow';
 import { actionFor } from '../../lib/media';
 import './BigBoard.css';
 
 // Owner-curated big board per draft class. Reads GET /api/big-board?class=YYYY
 // ({class, board, rest, missing, updated_at}); when that endpoint is absent
-// (backend not deployed yet) it degrades to the model ranking from
+// it degrades to the model ranking from
 // /api/prospects?draft_class=YYYY. Owner editing POSTs {class, board:["Name|Team"]}
 // with the analytics key (same sessionStorage slot as /insights).
 
@@ -17,29 +17,15 @@ const PAGE_SIZE = 100;
 
 const GRADE_ORDER = { 'A+': 0, 'A': 1, 'A-': 2, 'B+': 3, 'B': 4, 'B-': 5, 'C+': 6, 'C': 7, 'C-': 8, 'D': 9 };
 
-// Grade letter -> tier class for the pill tinting (a/b/c/d).
-function gradeTier(grade) {
-  const c = (grade || '').charAt(0).toUpperCase();
-  return c === 'A' ? 'a' : c === 'B' ? 'b' : c === 'C' ? 'c' : c === 'D' ? 'd' : '';
-}
-
 const keyOf = (p) => `${p.name}|${p.team || ''}`;
 const mirrorKey = (year) => `dv_big_board_${year}`;
 const myBoardKey = (year) => `dv_my_board_${year}`;
 
 const VIEWS = [
-  { id: 'jared', label: 'Jared’s Board' },
-  { id: 'my', label: 'My Board' },
-  { id: 'model', label: 'Model' },
+  { id: 'jared', label: 'Jared’s board' },
+  { id: 'my', label: 'Your board' },
+  { id: 'model', label: 'The model' },
 ];
-
-// "Malachi Toney|Miami" -> "malachi-toney-miami" (player-page slug).
-const slugOf = (p) =>
-  `${p.name || ''}-${p.team || ''}`
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-    .replace(/^-+|-+$/g, '');
 
 // Same default ordering the leaderboard uses — "model ranked".
 function modelSort(list) {
@@ -97,52 +83,67 @@ function writeMyBoard(year, keys) {
   }
 }
 
-function BoardRow({ p, rank, curated, onOpen }) {
-  const sp = p.success_probability;
+/* A ranked player being moved around: type a rank, or use the arrows. */
+function EditRow({ p, i, count, onRank, onMove, onRemove, from }) {
   return (
-    <div
-      className={`bb-row${curated ? ' bb-curated' : ''}${curated && rank === 1 ? ' bb-row-no1' : ''}`}
-      role="button"
-      tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); }
-      }}
-    >
-      {curated && <span className="bb-curated-bar" aria-hidden="true" />}
-      <span className="bb-rank bb-c-rank">{rank}</span>
-      <span className="bb-name bb-c-name">
-        {p.espn_team_id && (
-          <img
-            className="bb-team-logo"
-            src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${p.espn_team_id}.png`}
-            alt=""
-            loading="lazy"
-            onError={(e) => { e.target.style.display = 'none'; }}
-          />
-        )}
-        <Link
-          className="bb-name-link"
-          to={`/player/${slugOf(p)}`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {p.name}
-        </Link>
-        {p.data_source && p.data_source !== 'espn_live' && (
-          <span className="bb-est" title="No verified season stats — profile is estimated">EST</span>
-        )}
-      </span>
-      <span className="bb-pos bb-c-pos">{(p.position || '?').toUpperCase()}</span>
-      <span className="bb-school bb-c-school">{p.team || '—'}</span>
-      <span className="bb-grade bb-c-grade"><span className={gradeTier(p.grade) ? `bb-grade-${gradeTier(p.grade)}` : undefined}>{p.grade || '—'}</span></span>
-      <span className="bb-prob bb-c-prob">{sp != null ? Number(sp).toFixed(1) : '—'}</span>
-    </div>
+    <PlayerRow
+      p={p}
+      before={(
+        <input
+          key={`${keyOf(p)}-${i}`}
+          className="bb-rank-input"
+          type="number"
+          min="1"
+          max={count}
+          defaultValue={i + 1}
+          aria-label={`Rank for ${p.name}`}
+          onBlur={(e) => onRank(i, e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
+        />
+      )}
+      actions={(
+        <span className="bb-ctls">
+          <button type="button" disabled={i === 0} onClick={() => onMove(i, i - 1)} aria-label={`Move ${p.name} up`}>↑</button>
+          <button type="button" disabled={i === count - 1} onClick={() => onMove(i, i + 1)} aria-label={`Move ${p.name} down`}>↓</button>
+          <button type="button" onClick={() => onRemove(i)} aria-label={`Remove ${p.name} from ${from}`}>✕</button>
+        </span>
+      )}
+    />
+  );
+}
+
+/* The rest of the class, to add from. */
+function Pool({ year, search, onSearch, results, has, onAdd }) {
+  return (
+    <>
+      <h2 className="bb-pool-title">Add players from {year}</h2>
+      <input
+        className="bb-search"
+        type="search"
+        value={search}
+        onChange={(e) => onSearch(e.target.value)}
+        placeholder="Player, position or school"
+        aria-label={`Search the ${year} class`}
+      />
+      {results.length === 0 ? <p className="bb-state">Nobody matches.</p> : (
+        <PlayerRows editing label={`Players in the ${year} class`}>
+          {results.map((p) => {
+            const on = has(keyOf(p));
+            return (
+              <PlayerRow
+                key={keyOf(p)}
+                p={p}
+                actions={<button type="button" className="bb-btn" disabled={on} onClick={() => onAdd(p)}>{on ? 'Added' : 'Add'}</button>}
+              />
+            );
+          })}
+        </PlayerRows>
+      )}
+    </>
   );
 }
 
 export default function BigBoard() {
-  const navigate = useNavigate();
-
   const [classTab, setClassTab] = useState(CLASSES[0]);
   const [view, setView] = useState('jared'); // 'jared' | 'my' | 'model'
   const [data, setData] = useState(null); // {board, rest, missing, updatedAt, fallback}
@@ -479,10 +480,6 @@ export default function BigBoard() {
     setPage(0);
   }, [view]);
 
-  const openReport = useCallback((p) => {
-    navigate(`/predict?name=${encodeURIComponent(p.name)}`);
-  }, [navigate]);
-
   const shownRest = useMemo(() => rest.slice(0, (page + 1) * PAGE_SIZE), [rest, page]);
   const hasMore = shownRest.length < rest.length;
   const shownModel = useMemo(
@@ -503,7 +500,7 @@ export default function BigBoard() {
       >
         <p className="ph-note">
           {loading
-            ? 'Loading…'
+            ? 'Loading the board'
             : error
               ? 'The board did not load.'
               : `${board.length} ranked, ${rest.length.toLocaleString()} in the pool${updatedDate ? `, updated ${updatedDate}` : ''}`}
@@ -523,7 +520,7 @@ export default function BigBoard() {
                 aria-pressed={classTab === y}
                 onClick={() => selectClass(y)}
               >
-                {`’${y.slice(2)}`}
+                {y}
               </button>
             ))}
           </div>
@@ -554,25 +551,19 @@ export default function BigBoard() {
 
         {data && data.fallback && (
           <p className="bb-note">
-            Live board service unavailable — showing the model&rsquo;s ranking for the ’{classTab.slice(2)} class.
+            Jared’s board didn’t load, so this is the model’s order for {classTab}.
           </p>
         )}
 
         {/* ── Top-10 agreement strip — shown once the visitor has a board ── */}
         {!editing && !loading && !error && compare && (
-          <div className="bb-compare" aria-label="Top-10 agreement">
-            <span className="bb-compare-label">Top-10 overlap</span>
-            {compare.jared && (
-              <span className="bb-compare-chip">
-                You and Jared agree on <strong>{compare.jared.hit} of {compare.jared.n}</strong>
-              </span>
-            )}
-            {compare.model && (
-              <span className="bb-compare-chip">
-                You and the model agree on <strong>{compare.model.hit} of {compare.model.n}</strong>
-              </span>
-            )}
-          </div>
+          <p className="bb-compare">
+            Of your top {Math.min(10, myKeys.length)},{' '}
+            {[
+              compare.jared && <span key="j"><b>{compare.jared.hit}</b> {compare.jared.hit === 1 ? 'is' : 'are'} in Jared’s top 10</span>,
+              compare.model && <span key="m"><b>{compare.model.hit}</b> in the model’s</span>,
+            ].filter(Boolean).reduce((out, el) => (out.length ? [...out, ' and ', el] : [el]), [])}.
+          </p>
         )}
 
         {/* ── Admin key gate ── */}
@@ -601,102 +592,22 @@ export default function BigBoard() {
         )}
 
         {loading ? (
-          <div className="bb-state">Loading the board…</div>
+          <div className="bb-state">Loading the board</div>
         ) : error ? (
           <div className="bb-state">{error}</div>
         ) : editing ? (
 
           /* ── ── Editor ── ── */
           <>
-            <div className="bb-sec-head">
-              <h2 className="bb-sec-title">The Board — editing</h2>
-              <span className="bb-sec-meta">{draft.length} ranked</span>
-            </div>
-
-            <div className="bb-table">
-              {draft.length === 0 ? (
-                <div className="bb-state">Board is empty — search the pool below and add players.</div>
-              ) : draft.map((p, i) => (
-                <div className="bb-edit-row" key={keyOf(p)}>
-                  <input
-                    key={`${keyOf(p)}-${i}`}
-                    className="bb-rank-input"
-                    type="number"
-                    min="1"
-                    max={draft.length}
-                    defaultValue={i + 1}
-                    aria-label={`Rank for ${p.name}`}
-                    onBlur={(e) => commitRank(i, e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
-                  />
-                  <span className="bb-name bb-c-name">
-                    {p.espn_team_id && (
-                      <img
-                        className="bb-team-logo"
-                        src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${p.espn_team_id}.png`}
-                        alt=""
-                        loading="lazy"
-                        onError={(e) => { e.target.style.display = 'none'; }}
-                      />
-                    )}
-                    <span>{p.name}</span>
-                  </span>
-                  <span className="bb-pos bb-c-pos">{(p.position || '?').toUpperCase()}</span>
-                  <span className="bb-school bb-c-school">{p.team || '—'}</span>
-                  <span className="bb-edit-ctls">
-                    <button type="button" className="bb-ctl" disabled={i === 0} onClick={() => moveTo(i, i - 1)} aria-label={`Move ${p.name} up`}>↑</button>
-                    <button type="button" className="bb-ctl" disabled={i === draft.length - 1} onClick={() => moveTo(i, i + 1)} aria-label={`Move ${p.name} down`}>↓</button>
-                    <button type="button" className="bb-ctl bb-ctl-remove" onClick={() => removeAt(i)} aria-label={`Remove ${p.name} from board`}>✕</button>
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="bb-divider"><span>Add from the ’{classTab.slice(2)} pool</span></div>
-
-            <input
-              className="bb-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search player, position or school"
-              aria-label="Search the class pool"
-            />
-
-            <div className="bb-table bb-pool">
-              {poolResults.length === 0 ? (
-                <div className="bb-state">No players match.</div>
-              ) : poolResults.map((p) => {
-                const onBoard = draftKeys.has(keyOf(p));
-                return (
-                  <div className="bb-edit-row" key={`pool-${keyOf(p)}`}>
-                    <span className="bb-name bb-c-name">
-                      {p.espn_team_id && (
-                        <img
-                          className="bb-team-logo"
-                          src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${p.espn_team_id}.png`}
-                          alt=""
-                          loading="lazy"
-                          onError={(e) => { e.target.style.display = 'none'; }}
-                        />
-                      )}
-                      <span>{p.name}</span>
-                    </span>
-                    <span className="bb-pos bb-c-pos">{(p.position || '?').toUpperCase()}</span>
-                    <span className="bb-school bb-c-school">{p.team || '—'}</span>
-                    <span className="bb-grade bb-c-grade"><span className={gradeTier(p.grade) ? `bb-grade-${gradeTier(p.grade)}` : undefined}>{p.grade || '—'}</span></span>
-                    <button
-                      type="button"
-                      className="bb-btn bb-add"
-                      disabled={onBoard}
-                      onClick={() => addToBoard(p)}
-                    >
-                      {onBoard ? 'On board' : 'Add'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+            <h2>Editing Jared’s {classTab} board</h2>
+            {draft.length === 0 ? <p className="bb-state">Nobody is on it yet. Add players below.</p> : (
+              <PlayerRows editing label="Jared’s board">
+                {draft.map((p, i) => (
+                  <EditRow key={keyOf(p)} p={p} i={i} count={draft.length} onRank={commitRank} onMove={moveTo} onRemove={removeAt} from="the board" />
+                ))}
+              </PlayerRows>
+            )}
+            <Pool year={classTab} search={search} onSearch={setSearch} results={poolResults} has={(k) => draftKeys.has(k)} onAdd={addToBoard} />
 
             {/* ── Unsaved-changes bar ── */}
             <div className="bb-savebar">
@@ -721,187 +632,68 @@ export default function BigBoard() {
 
         ) : view === 'my' ? (
 
-          /* ── ── My Board — visitor's own, always-on editor ── ── */
+          /* ── ── Your board: the visitor's own, always editable ── ── */
           <>
-            <div className="bb-sec-head">
-              <h2 className="bb-sec-title">My Board</h2>
-              <span className="bb-sec-meta">{myBoard.length} ranked · saved in your browser</span>
-            </div>
-
-            <p className="bb-note">
-              Your board lives in this browser only (no account, no admin key) — edits save automatically.
-            </p>
-
-            <div className="bb-table">
-              {myBoard.length === 0 ? (
-                <div className="bb-state">Your board is empty — search the pool below and add players.</div>
-              ) : myBoard.map((p, i) => (
-                <div className="bb-edit-row" key={myKeys[i]}>
-                  <input
-                    key={`${myKeys[i]}-${i}`}
-                    className="bb-rank-input"
-                    type="number"
-                    min="1"
-                    max={myBoard.length}
-                    defaultValue={i + 1}
-                    aria-label={`Rank for ${p.name}`}
-                    onBlur={(e) => myCommitRank(i, e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
-                  />
-                  <span className="bb-name bb-c-name">
-                    {p.espn_team_id && (
-                      <img
-                        className="bb-team-logo"
-                        src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${p.espn_team_id}.png`}
-                        alt=""
-                        loading="lazy"
-                        onError={(e) => { e.target.style.display = 'none'; }}
-                      />
-                    )}
-                    <Link className="bb-name-link" to={`/player/${slugOf(p)}`}>{p.name}</Link>
-                  </span>
-                  <span className="bb-pos bb-c-pos">{(p.position || '?').toUpperCase()}</span>
-                  <span className="bb-school bb-c-school">{p.team || '—'}</span>
-                  <span className="bb-grade bb-c-grade"><span className={gradeTier(p.grade) ? `bb-grade-${gradeTier(p.grade)}` : undefined}>{p.grade || '—'}</span></span>
-                  <span className="bb-edit-ctls">
-                    <button type="button" className="bb-ctl" disabled={i === 0} onClick={() => myMoveTo(i, i - 1)} aria-label={`Move ${p.name} up`}>↑</button>
-                    <button type="button" className="bb-ctl" disabled={i === myBoard.length - 1} onClick={() => myMoveTo(i, i + 1)} aria-label={`Move ${p.name} down`}>↓</button>
-                    <button type="button" className="bb-ctl bb-ctl-remove" onClick={() => myRemoveAt(i)} aria-label={`Remove ${p.name} from your board`}>✕</button>
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="bb-divider"><span>Add from the ’{classTab.slice(2)} pool</span></div>
-
-            <input
-              className="bb-search"
-              type="search"
-              value={mySearch}
-              onChange={(e) => setMySearch(e.target.value)}
-              placeholder="Search player, position or school"
-              aria-label="Search the class pool"
-            />
-
-            <div className="bb-table">
-              {myPoolResults.length === 0 ? (
-                <div className="bb-state">No players match.</div>
-              ) : myPoolResults.map((p) => {
-                const onBoard = myKeySet.has(keyOf(p));
-                return (
-                  <div className="bb-edit-row" key={`mypool-${keyOf(p)}`}>
-                    <span className="bb-name bb-c-name">
-                      {p.espn_team_id && (
-                        <img
-                          className="bb-team-logo"
-                          src={`https://a.espncdn.com/i/teamlogos/ncaa/500/${p.espn_team_id}.png`}
-                          alt=""
-                          loading="lazy"
-                          onError={(e) => { e.target.style.display = 'none'; }}
-                        />
-                      )}
-                      <Link className="bb-name-link" to={`/player/${slugOf(p)}`}>{p.name}</Link>
-                    </span>
-                    <span className="bb-pos bb-c-pos">{(p.position || '?').toUpperCase()}</span>
-                    <span className="bb-school bb-c-school">{p.team || '—'}</span>
-                    <span className="bb-grade bb-c-grade"><span className={gradeTier(p.grade) ? `bb-grade-${gradeTier(p.grade)}` : undefined}>{p.grade || '—'}</span></span>
-                    <button
-                      type="button"
-                      className="bb-btn bb-add"
-                      disabled={onBoard}
-                      onClick={() => myAdd(p)}
-                    >
-                      {onBoard ? 'On board' : 'Add'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+            <h2>Your {classTab} board</h2>
+            <p className="bb-lede">It saves in this browser as you go. No account needed.</p>
+            {myBoard.length === 0 ? <p className="bb-state">Nobody is on it yet. Add your No. 1 below.</p> : (
+              <PlayerRows editing label="Your board">
+                {myBoard.map((p, i) => (
+                  <EditRow key={myKeys[i]} p={p} i={i} count={myBoard.length} onRank={myCommitRank} onMove={myMoveTo} onRemove={myRemoveAt} from="your board" />
+                ))}
+              </PlayerRows>
+            )}
+            <Pool year={classTab} search={mySearch} onSearch={setMySearch} results={myPoolResults} has={(k) => myKeySet.has(k)} onAdd={myAdd} />
           </>
 
         ) : view === 'model' ? (
 
-          /* ── ── Pure model ranking — board + rest merged, model-sorted ── ── */
+          /* ── ── The model's order, board and pool together ── ── */
           <>
-            <div className="bb-sec-head">
-              <h2 className="bb-sec-title">Model Ranking</h2>
-              <span className="bb-sec-meta">
-                {modelRanking.length.toLocaleString()} prospects · grade, then success probability
-              </span>
-            </div>
-
-            {modelRanking.length === 0 ? (
-              <div className="bb-state">No prospects for this class.</div>
-            ) : (
-              <div className="bb-table">
-                {shownModel.map((p, i) => (
-                  <BoardRow key={`m-${keyOf(p)}`} p={p} rank={i + 1} curated={false} onOpen={() => openReport(p)} />
-                ))}
-              </div>
+            <h2>The model’s {classTab} order</h2>
+            <p className="bb-lede">Ranked by each player’s chance of NFL success.</p>
+            {modelRanking.length === 0 ? <p className="bb-state">Nobody is in this class yet.</p> : (
+              <PlayerRows label="The model’s order">
+                {shownModel.map((p, i) => <PlayerRow key={keyOf(p)} p={p} rank={i + 1} />)}
+              </PlayerRows>
             )}
-
-            {modelHasMore && (
-              <div className="bb-more">
-                <button type="button" className="btn btn-primary" onClick={() => setPage((pg) => pg + 1)}>
-                  Load more ({(modelRanking.length - shownModel.length).toLocaleString()} remaining)
-                </button>
-              </div>
-            )}
+            {modelHasMore && <button type="button" className="bb-more" onClick={() => setPage((pg) => pg + 1)}>Show 100 more</button>}
           </>
 
         ) : (
 
-          /* ── ── View mode ── ── */
+          /* ── ── Jared's board, then everyone else ── ── */
           <>
-            <div className="bb-sec-head">
-              <h2 className="bb-sec-title">The Board</h2>
-              {board.length > 0 && <span className="bb-sec-meta">{board.length} ranked by the owner</span>}
-            </div>
-
+            <h2>Jared’s {classTab} board</h2>
             {board.length === 0 ? (
-              <div className="bb-empty">
-                <p className="bb-empty-title">No board yet for this class</p>
-                <p className="bb-empty-sub">The list below is the model&rsquo;s ranking until an owner board is published.</p>
+              <p className="bb-lede">
+                He hasn’t ranked this class yet. This is the model’s order.
                 {localMirror && (
                   <button type="button" className="bb-btn" onClick={() => requestEdit(true)}>
-                    Restore local copy ({localMirror.length} players)
+                    Restore your saved copy ({localMirror.length} players)
                   </button>
                 )}
-              </div>
+              </p>
             ) : (
-              <div className="bb-table">
-                {board.map((p, i) => (
-                  <BoardRow key={`b-${keyOf(p)}`} p={p} rank={i + 1} curated onOpen={() => openReport(p)} />
-                ))}
-              </div>
+              <>
+                <p className="bb-lede">His own top {board.length}, with what the model says about each one.</p>
+                <PlayerRows label="Jared’s board" pick="Model’s pick">
+                  {board.map((p, i) => <PlayerRow key={keyOf(p)} p={p} rank={i + 1} />)}
+                </PlayerRows>
+              </>
             )}
 
             {data && data.missing.length > 0 && (
-              <p className="bb-note">
-                {data.missing.length} board {data.missing.length === 1 ? 'entry' : 'entries'} did not resolve to a
-                prospect: {data.missing.join(', ')}
-              </p>
+              <p className="bb-note">Not matched to a player: {data.missing.join(', ')}</p>
             )}
 
-            <div className="bb-divider"><span>Best of the rest — model ranked</span></div>
-
-            {rest.length === 0 ? (
-              <div className="bb-state">No remaining prospects for this class.</div>
-            ) : (
-              <div className="bb-table">
-                {shownRest.map((p, i) => (
-                  <BoardRow key={`r-${keyOf(p)}`} p={p} rank={board.length + i + 1} curated={false} onOpen={() => openReport(p)} />
-                ))}
-              </div>
+            {board.length > 0 && rest.length > 0 && <h2 className="bb-pool-title">Everyone else, in the model’s order</h2>}
+            {rest.length === 0 ? <p className="bb-state">Nobody else is in this class.</p> : (
+              <PlayerRows label="Everyone else">
+                {shownRest.map((p, i) => <PlayerRow key={keyOf(p)} p={p} rank={board.length + i + 1} />)}
+              </PlayerRows>
             )}
-
-            {hasMore && (
-              <div className="bb-more">
-                <button type="button" className="btn btn-primary" onClick={() => setPage((pg) => pg + 1)}>
-                  Load more ({(rest.length - shownRest.length).toLocaleString()} remaining)
-                </button>
-              </div>
-            )}
+            {hasMore && <button type="button" className="bb-more" onClick={() => setPage((pg) => pg + 1)}>Show 100 more</button>}
           </>
         )}
       </div>
