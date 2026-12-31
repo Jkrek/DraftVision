@@ -202,16 +202,20 @@ export default class FieldView {
     x.textAlign = 'center';
     x.textBaseline = 'top';
     x.fillStyle = '#fff';
-    for (const m of discs) { // eslint-disable-line no-restricted-syntax
+    // the circled player is always named, and clear of his ring
+    const chosen = (m) => Boolean(this.selected) && m.p.id === this.selected;
+    for (const m of [...discs].sort((a, b) => chosen(b) - chosen(a))) { // eslint-disable-line no-restricted-syntax
       if (taken.length >= (narrow ? 6 : 17)) return;
       const text = splitName(m.p.name)[1];
       const w = x.measureText(text).width;
-      const [l, t, r, b] = [m.x - w / 2, m.y + m.r + 3, m.x + w / 2, m.y + m.r + 5 + size];
+      const top = m.y + m.r + (chosen(m) ? 8 : 3);
+      const mid = Math.max(w / 2 + 4, Math.min(this.w - w / 2 - 4, m.x));
+      const [l, t, r, b] = [mid - w / 2, top, mid + w / 2, top + 2 + size];
       const hits = taken.some((o) => l < o[2] + 4 && r + 4 > o[0] && t < o[3] && b > o[1])
         || discs.some((o) => o !== m && o.x + o.r > l && o.x - o.r < r && o.y + o.r > t && o.y - o.r < b);
-      if (!hits) {
+      if (!hits || chosen(m)) {
         taken.push([l, t, r, b]);
-        x.fillText(text, m.x, t);
+        x.fillText(text, mid, t);
       }
     }
   }

@@ -64,6 +64,15 @@ class Population(unittest.TestCase):
         self.assertEqual(dv_board.pick_bounds({"lo": 80, "hi": 300}, 65), (65, 300))
         self.assertIsNone(dv_board.pick_bounds(None, 5))
 
+    def test_an_unlisted_player_is_told_what_that_costs_him(self):
+        import XGBOost as X
+        unlisted = next(p for p in X._PROSPECT_CACHE if p["draft_class"] == 2027 and p["success_probability"] < 1)
+        listed = next(p for p in X._PROSPECT_CACHE if p["name"] == "Arch Manning")
+        why = lambda p: {f["feature"]: f["contribution"] for f in X.per_player_top_factors(
+            {k: p.get(k) for k in ("name", "team", "position", "espn_id", "class_year", "conference_tier")})}
+        self.assertLess(why(unlisted)["Not on a Scouting List"], -1)
+        self.assertNotIn("Not on a Scouting List", why(listed))
+
     def test_year_in_school(self):
         self.assertEqual(dp.year_in_school(2026, 2025, "FR"), 2)   # redshirt freshman
         self.assertEqual(dp.year_in_school(2026, None, "SR"), 4)

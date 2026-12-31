@@ -2168,6 +2168,7 @@ FEATURE_DISPLAY_NAMES = {
     "sp_rating":            "Team SP+ Rating",
     "consensus_logrank":    "Scout Consensus Rank",
     "allstar_invite":       "All-Star Game Invite",
+    "no_scout_list":        "Not on a Scouting List",
 }
 
 
@@ -2215,6 +2216,7 @@ def per_player_top_factors(player_stats: Dict[str, object], n: int = 5) -> list:
         dm = xgb.DMatrix(model_input, feature_names=list(model_input.columns))
         contribs = booster.predict(dm, pred_contribs=True)[0]
         pairs = [(f, float(c)) for f, c in zip(model_input.columns, contribs[:-1])]  # drop bias
+        pairs = _with_the_crowd(pairs, model_input, player_stats)
         total_abs = sum(abs(c) for _, c in pairs) or 1.0
         pairs.sort(key=lambda x: abs(x[1]), reverse=True)
         return [
@@ -2229,6 +2231,26 @@ def per_player_top_factors(player_stats: Dict[str, object], n: int = 5) -> list:
     except Exception as exc:
         print(f"Per-player SHAP factors failed ({exc}) — falling back to global importances")
         return top_feature_importances(n)
+
+
+def _with_the_crowd(pairs: list, model_input, player_stats: Dict[str, object]) -> list:
+    """Add what the last step costs a player no scouting list has.
+
+    The attributions above compare him with real prospects. dv_population then
+    counts how rarely unlisted players become one, usually the biggest single
+    reason for his number, so leaving it out read as all good news."""
+    if is_nfl_franchise(str(player_stats.get("team") or "")) or pd.notna(model_input["consensus_logrank"].iloc[0]):
+        return pairs
+    try:
+        raw = (float(success_model.predict_proba(model_input)[0][1])
+               + float(catboost_success_model.predict_proba(model_input.values)[0][1])) / 2
+        final = float(dv_population.chance(model_input, [raw], [predict_draft_pick(player_stats)], [_year_in_school(player_stats)])[0])
+        cost = float(dv_population.logit(final) - dv_population.logit(dv_population.prospect_chance(raw)))
+    except Exception as exc:
+        print(f"Crowd attribution failed: {exc}")
+        return pairs
+    unranked = cost + sum(c for f, c in pairs if f == "consensus_logrank")
+    return [(f, c) for f, c in pairs if f != "consensus_logrank"] + [("no_scout_list", unranked)]
 
 
 def predict_success_with_model(player_stats: Dict[str, object]) -> Tuple[Optional[str], Optional[float], Optional[float], bool]:

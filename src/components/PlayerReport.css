@@ -1,0 +1,63 @@
+.pr { color: var(--chalk); font-size: 17px; line-height: 1.5; }
+.pr-wrap { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+.pr h2 { margin: 0; font-size: clamp(28px, 3.2vw, 46px); line-height: 1; font-weight: 880; font-stretch: 116%; letter-spacing: -0.025em; text-wrap: balance; }
+.pr p { max-width: 68ch; margin: 12px 0 0; color: var(--color-text-muted); }
+.pr ul { margin: 0; padding: 0; list-style: none; }
+
+.pr-basics { display: flex; flex-wrap: wrap; gap: 18px 44px; margin: 0 auto; padding-block: 26px; }
+.pr-basics div { display: flex; flex-direction: column-reverse; }
+.pr-basics dt { font-size: 15px; color: var(--color-text-muted); }
+.pr-basics dd { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 780; font-stretch: 88%; }
+
+.pr-class { padding-top: 34px; }
+.pr-class .pr-wrap { padding-bottom: 24px; }
+.pr-class .pfield { height: clamp(300px, 30vw, 420px); border-block: 4px solid var(--chalk); }
+
+.pr-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px 72px; padding-block: 60px 80px; align-items: start; }
+
+.pr-why ul { margin-top: 22px; }
+.pr-why li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 34%) 104px; gap: 16px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--color-divider); }
+.pr-why-track { position: relative; height: 14px; border-left: 0; }
+.pr-why-track::before { content: ''; position: absolute; left: 50%; top: -9px; bottom: -9px; width: 2px; background: var(--edge); }
+.pr-why-track i { position: absolute; left: 50%; top: 0; height: 100%; width: var(--far); background: var(--chalk); transform-origin: 0 50%; }
+.pr-why .is-back i { left: auto; right: 50%; background: var(--color-down); transform-origin: 100% 50%; }
+.pr-why-word { font-size: 15px; font-weight: 650; }
+.pr-why .is-back .pr-why-word { color: var(--color-down); }
+
+.pr-like ul { margin-top: 22px; }
+.pr-like li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 0 14px 18px; border-left: 6px solid var(--edge); }
+.pr-like li + li { margin-top: 10px; }
+.pr-like .is-hit { border-color: var(--color-up); }
+.pr-like b { font-size: 21px; line-height: 1.2; font-weight: 780; }
+.pr-like span { grid-column: 1; color: var(--color-text-muted); font-size: 15px; }
+.pr-like strong { grid-column: 2; grid-row: 1 / span 2; align-self: center; max-width: 190px; font-size: 16px; font-weight: 650; text-align: right; }
+
+.pr-odds-slot:empty { display: none; }
+.pr-odds ul { display: grid; gap: 22px; margin: 22px 0 18px; }
+.pr-odds h3 { margin: 0 0 8px; font-size: 18px; font-weight: 720; }
+.pr-odds a { color: var(--chalk); text-underline-offset: 4px; }
+.pr-odds-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) 46px; gap: 12px; align-items: center; min-height: 28px; font-size: 15px; }
+.pr-odds-row i { height: 14px; background: linear-gradient(var(--edge), var(--edge)) 0 0 / var(--far) 100% no-repeat, var(--panel); transform-origin: 0 50%; }
+.pr-odds-row.is-us i { background-image: linear-gradient(var(--chalk), var(--chalk)); }
+.pr-odds-row b { text-align: right; }
+
+.pr-film { align-self: start; color: var(--chalk); font-weight: 650; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pr-why-track i, .pr-odds-row i { transform: scaleX(0); transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .is-seen .pr-why-track i, .is-seen .pr-odds-row i { transform: none; }
+}
+@media (max-width: 1100px) { .pr-wrap { padding-inline: 24px; } .pr-body { gap: 52px 40px; } }
+@media (max-width: 860px) { .pr-body { grid-template-columns: minmax(0, 1fr); padding-block: 44px 60px; } }
+@media (max-width: 760px) {
+  .pr-wrap { padding-inline: 20px; }
+  .pr-basics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .pr-basics dd { font-size: 23px; }
+  .pr-why li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; }
+  .pr-why-track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* The jersey's flight (src/lib/travel.js) */
+.is-traveling .stage-jersey, .is-traveling .stage-head { animation: none; }
+::view-transition-group(jersey) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.25, 0.9, 0.3, 1); z-index: 2; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.24s; }

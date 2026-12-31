@@ -1,11 +1,11 @@
 import { setDescription } from '../PageMeta';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { anonFetch } from '../../lib/api';
-import InfoTip from '../InfoTip';
-import MarketPanel, { playerRows, gapOf, isPriced, fmtGap } from '../MarketPanel';
+import { playerRows, gapOf, isPriced } from '../MarketPanel';
 import { getPlayerMarkets } from '../../lib/edgeData';
 import PlayerStage from '../PlayerStage';
+import PlayerReport from '../PlayerReport';
 import { fromBoard } from '../../lib/board';
 import './PlayerPage.css';
 
@@ -18,23 +18,6 @@ export function playerSlug(name, team) {
     .toLowerCase()
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '');
-}
-
-// Grade letter → tier class for the mono-ramp pill tinting (a/b/c/d).
-function gradeTier(grade) {
-  const c = (grade || '').charAt(0).toUpperCase();
-  return c === 'A' ? 'a' : c === 'B' ? 'b' : c === 'C' ? 'c' : c === 'D' ? 'd' : '';
-}
-
-const clampPct = (v) => Math.max(0, Math.min(100, Number(v) || 0));
-
-// Optional "trend": {"delta_prob", "delta_rank"} on /api/prospects rows.
-function trendOf(p) {
-  const t = p && p.trend;
-  if (!t || typeof t !== 'object') return null;
-  const delta = Number(t.delta_prob);
-  if (!Number.isFinite(delta) || delta === 0) return null;
-  return delta;
 }
 
 // The slug is lossy (punctuation stripped), so we can't just un-dash it.
@@ -74,37 +57,37 @@ async function resolveFromSlug(slug) {
   return null;
 }
 
+/* The list he was clicked in already had his whole row. */
+const handedOver = (state, slug) => {
+  const p = state && state.player;
+  return p && 'pick_lo' in p && 'data_source' in p && playerSlug(p.name || '', p.team || '') === slug ? p : null;
+};
+
 export default function PlayerPage() {
   const { slug } = useParams();
+  const { state } = useLocation();
+  const given = handedOver(state, slug);
 
-  const [player, setPlayer] = useState(null);
-  const [status, setStatus] = useState('loading'); // loading | ready | notfound
-  const [why, setWhy] = useState({ loading: true, factors: null, comps: null, error: false });
+  const [player, setPlayer] = useState(given);
+  const [status, setStatus] = useState(given ? 'ready' : 'loading'); // loading | ready | notfound
   const [boardRank, setBoardRank] = useState(null);
-  const [marketChip, setMarketChip] = useState(null);
+  const [marketNote, setMarketNote] = useState(null);
   const [drive, setDrive] = useState({ dates: [], line: '' }); // his chance, week by week
-  // {year, rank} when a market prices him for a draft other than his model class
-  const [otherDraft, setOtherDraft] = useState(null);
 
-  // Resolve the player from the slug.
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
-    setPlayer(null);
     setBoardRank(null);
-    setMarketChip(null);
-    setOtherDraft(null);
+    setMarketNote(null);
+    setPlayer(given);
+    setStatus(given ? 'ready' : 'loading');
+    if (given) return undefined;
     resolveFromSlug(slug || '').then((hit) => {
       if (cancelled) return;
-      if (hit) {
-        setPlayer(hit);
-        setStatus('ready');
-      } else {
-        setStatus('notfound');
-      }
+      setPlayer(hit);
+      setStatus(hit ? 'ready' : 'notfound');
     });
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setDrive({ dates: [], line: '' });
@@ -137,32 +120,6 @@ export default function PlayerPage() {
     setDescription(`${player.name}${who ? `, ${who}` : ''}${facts.length ? `: ${facts.join(', ')}.` : '.'} Graded weekly by the DraftVision model.`);
   }, [status, player]);
 
-  // "Why this grade" — POST /predict for SHAP factors + historical comps.
-  useEffect(() => {
-    if (!player) return;
-    let cancelled = false;
-    setWhy({ loading: true, factors: null, comps: null, error: false });
-    anonFetch('/predict', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: player.name, position: player.position, team: player.team }),
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('predict failed'))))
-      .then((d) => {
-        if (cancelled) return;
-        setWhy({
-          loading: false,
-          factors: Array.isArray(d.top_factors) ? d.top_factors : [],
-          comps: Array.isArray(d.historical_comps) ? d.historical_comps : [],
-          error: false,
-        });
-      })
-      .catch(() => {
-        if (!cancelled) setWhy({ loading: false, factors: null, comps: null, error: true });
-      });
-    return () => { cancelled = true; };
-  }, [player]);
-
   // Big-board rank — only when the player is on the owner board for their class.
   useEffect(() => {
     if (!player) return;
@@ -184,54 +141,21 @@ export default function PlayerPage() {
     return () => { cancelled = true; };
   }, [player]);
 
-  // Header chip — 'Gap −35 vs market' when the Top-5 row is a disagreement
-  // (server flag: live two-sided book, model 10+ points outside it; the old
-  // |gap| rule only for payloads without the flag); 'On the futures board'
-  // for any other priced row. Same shared cache as MarketPanel, so this is one request.
+  // One line in the banner when a market prices him. The numbers are below.
   useEffect(() => {
     if (!player) return undefined;
     let cancelled = false;
     getPlayerMarkets(player.name, player.team).then((d) => {
       if (cancelled) return;
       const rows = playerRows(d);
-      const cross = rows.find(({ row }) => row && row.draft_year != null && row.model_rank != null
-        && Number(row.draft_year) !== Number(player.draft_class));
-      setOtherDraft(cross ? { year: Number(cross.row.draft_year), rank: Number(cross.row.model_rank) } : null);
       const top5 = rows.find(({ row, q }) => q.kind === 'top_n' && q.n === 5 && isPriced(row));
-      const top5Gap = top5 ? gapOf(top5.row) : null;
-      const disagrees = top5 && top5Gap != null && (top5.row.disagreement != null
+      const gap = top5 ? gapOf(top5.row) : null;
+      const apart = top5 && gap != null && (top5.row.disagreement != null
         ? Boolean(top5.row.disagreement)
-        : Boolean(top5.row.ledger_eligible) && Math.abs(top5Gap) >= 10);
-      if (disagrees) {
-        setMarketChip(`We are ${fmtGap(top5Gap)} from the market. See why.`);
-      } else if (rows.some(({ row }) => isPriced(row))) {
-        setMarketChip('See his Kalshi odds.');
-      }
+        : Boolean(top5.row.ledger_eligible) && Math.abs(gap) >= 10);
+      if (apart) setMarketNote(gap > 0 ? 'We like him more than traders do.' : 'Traders like him more than we do.');
     });
     return () => { cancelled = true; };
-  }, [player]);
-
-  // Stat bars — null means "no verified data", never a fake bar.
-  const statBars = useMemo(() => {
-    if (!player) return [];
-    const gp = Number(player.games_played);
-    return [
-      {
-        label: 'Production score',
-        value: player.production_score != null ? `${Number(player.production_score).toFixed(1)} / 100` : null,
-        pct: player.production_score != null ? clampPct(player.production_score) : null,
-      },
-      {
-        label: 'Combine speed score',
-        value: player.combine_speed_score != null ? `${Number(player.combine_speed_score).toFixed(1)} / 100` : null,
-        pct: player.combine_speed_score != null ? clampPct(player.combine_speed_score) : null,
-      },
-      {
-        label: 'Games played',
-        value: Number.isFinite(gp) && player.games_played != null ? `${gp} / 17` : null,
-        pct: Number.isFinite(gp) && player.games_played != null ? clampPct((gp / 17) * 100) : null,
-      },
-    ];
   }, [player]);
 
   if (status === 'loading') {
@@ -250,20 +174,16 @@ export default function PlayerPage() {
     return (
       <div className="pp-page">
         <div className="pp-state">
-          <div className="pp-eyebrow">Player profile</div>
-          <h1 className="pp-nf-title">Not found</h1>
+                    <h1 className="pp-nf-title">We can’t find him</h1>
           <p className="pp-nf-body">
-            No graded prospect matches this link — the board may have been rebuilt since it was shared.
+            Nobody on the board matches this link. He may have changed schools since it was shared.
           </p>
-          <Link className="pp-outline-btn" to="/leaderboard">Back to the leaderboard</Link>
+          <Link className="pp-outline-btn" to="/leaderboard">See all players</Link>
         </div>
       </div>
     );
   }
 
-  const trend = trendOf(player);
-  const sp = player.success_probability;
-  const tier = gradeTier(player.grade);
   const isEst = player.data_source && player.data_source !== 'espn_live';
 
   return (
@@ -273,10 +193,10 @@ export default function PlayerPage() {
         heading="h1"
         player={{ ...fromBoard(player), line: drive.line }}
         dates={drive.dates}
-        note={(isEst || boardRank != null || marketChip) && (
+        note={(isEst || boardRank != null || marketNote) && (
           <p className="stage-note">
             {[boardRank != null && `No. ${boardRank} on Jared’s ${player.draft_class} board.`, isEst && 'Estimated from his position and school: he has no verified stats yet.'].filter(Boolean).join(' ')}
-            {marketChip && <> <Link to="/futures">{marketChip}</Link></>}
+            {marketNote && ` ${marketNote}`}
           </p>
         )}
       >
@@ -284,168 +204,7 @@ export default function PlayerPage() {
         <Link to="/mock-draft">Draft him</Link>
       </PlayerStage>
 
-      <div className="pp-main">
-
-        {/* ── Grade card ── */}
-        <section className="pp-grade-card">
-          <div className="pp-grade-cell">
-            <div className="pp-cell-label">
-              Grade
-              <InfoTip text="Letter grade from percentile cutoffs of success probability across the whole board — A+ is the top 2%, A- the top 10%, C+ sits near the median. Graded on the curve of this class." />
-            </div>
-            <span className={`pp-grade-pill${tier ? ` pp-grade-${tier}` : ''}`}>
-              {player.grade || '—'}
-            </span>
-          </div>
-          <div className="pp-grade-cell">
-            <div className="pp-cell-label">
-              Success probability
-              <InfoTip text="The chance he makes a Pro Bowl, starts for three seasons, or has similar career value. Most college players are under 1%, because most never reach the NFL." />
-            </div>
-            <div className="pp-prob">
-              {sp != null ? (
-                <>
-                  {Number(sp).toFixed(1)}<span className="pp-prob-unit">%</span>
-                </>
-              ) : '—'}
-              {trend !== null && (
-                <span className={`pp-trend ${trend > 0 ? 'up' : 'down'}`}>
-                  {trend > 0 ? '▲' : '▼'} {Math.abs(trend).toFixed(1)} vs last board
-                </span>
-              )}
-            </div>
-          </div>
-          <div className="pp-grade-cell">
-            <div className="pp-cell-label">
-              Draft projection
-              <InfoTip text="Projected draft range from the ensemble’s draft-round classifier, trained on the 2000–2023 draft classes." place="top-left" />
-            </div>
-            <div className="pp-proj">{player.draft_grade || '—'}</div>
-            {/* The projection is a rank inside the player's own draft class.
-                Saying so here stops 'Top 5 Pick' reading as a claim about a
-                different draft that a market happens to price. */}
-            {player.draft_grade && player.draft_class && (
-              <div className="pp-proj-sub">ranked within the {player.draft_class} class</div>
-            )}
-            {otherDraft && (
-              <div className="pp-proj-sub pp-proj-other">
-                {otherDraft.year} draft: No. {otherDraft.rank} among eligible players
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ── The market (renders nothing when this player has no Kalshi row) ── */}
-        <MarketPanel name={player.name} team={player.team} draftClass={player.draft_class} />
-
-        {/* ── Stat bars ── */}
-        <section className="pp-section">
-          <h2 className="pp-section-title">Profile</h2>
-          <div className="pp-profile">
-          <div className="pp-stats">
-            {statBars.map((s) => (
-              <div className="pp-stat" key={s.label}>
-                <div className="pp-stat-head">
-                  <span>{s.label}</span>
-                  {s.value != null && <span className="pp-stat-val">{s.value}</span>}
-                </div>
-                {s.pct != null ? (
-                  <div className="pp-stat-track">
-                    <span className="pp-stat-bar" style={{ width: `${s.pct}%` }} />
-                  </div>
-                ) : (
-                  <div className="pp-stat-empty">no verified data</div>
-                )}
-              </div>
-            ))}
-          </div>
-          </div>
-        </section>
-
-        {/* ── Why this grade ── */}
-        <section className="pp-section">
-          <h2 className="pp-section-title">Why this grade</h2>
-          {why.loading ? (
-            <div className="pp-why-loading" aria-label="Computing model attribution">
-              <div className="pp-shimmer pp-shimmer-line" />
-              <div className="pp-shimmer pp-shimmer-line" />
-              <div className="pp-shimmer pp-shimmer-line short" />
-            </div>
-          ) : why.error ? (
-            <p className="pp-muted">
-              Model attribution is unavailable right now — the grade above still stands.
-            </p>
-          ) : (
-            <div className="pp-why">
-              {why.factors && why.factors.length > 0 && (
-                <div className="pp-factors">
-                  {why.factors.map((f) => {
-                    const signed = typeof f.contribution === 'number';
-                    const negative = signed
-                      ? f.contribution < 0
-                      : f.direction === 'negative';
-                    const width = clampPct(f.importance) / 2; // half-track each side
-                    return (
-                      <div className="pp-factor" key={f.feature}>
-                        <span className="pp-factor-name">{f.feature}</span>
-                        <span className="pp-factor-track">
-                          <span className="pp-factor-axis" aria-hidden="true" />
-                          <span
-                            className={`pp-factor-bar ${negative ? 'neg' : 'pos'}`}
-                            style={{ width: `${Math.max(1.5, width)}%` }}
-                          />
-                        </span>
-                        <span className={`pp-factor-val ${negative ? 'neg' : 'pos'}`}>
-                          {signed
-                            ? `${f.contribution >= 0 ? '+' : '−'}${Math.abs(f.contribution).toFixed(2)}`
-                            : `${Number(f.importance || 0).toFixed(0)}%`}
-                        </span>
-                      </div>
-                    );
-                  })}
-                  <p className="pp-factor-note">
-                    Signed model attributions — bars right of the axis pushed the grade up, left pushed it down.
-                  </p>
-                </div>
-              )}
-              {why.comps && why.comps.length > 0 && (
-                <div className="pp-comps">
-                  <div className="pp-cell-label">
-                    Historical comps
-                    <InfoTip text="Nearest real prospects from the 2000–2023 classes at the same position group — statistical distance over height, weight, speed, production and pedigree. Capped at 99%: no comp is a clone." />
-                  </div>
-                  {why.comps.map((c) => (
-                    <div className="pp-comp" key={c.name}>
-                      <span className="pp-comp-name">{c.name}</span>
-                      <span className="pp-comp-pos">{c.position}</span>
-                      <span className="pp-comp-sim">{c.similarity}% match</span>
-                      {c.outcome && <span className="pp-comp-outcome">{c.outcome}</span>}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {(!why.factors || why.factors.length === 0) &&
-                (!why.comps || why.comps.length === 0) && (
-                  <p className="pp-muted">The model returned no attribution detail for this player.</p>
-                )}
-            </div>
-          )}
-        </section>
-
-        {/* ── Film ── */}
-        <section className="pp-section">
-          <h2 className="pp-section-title">Film</h2>
-          <a
-            className="pp-outline-btn"
-            href={`https://www.youtube.com/@jkrek/search?query=${encodeURIComponent(player.name || '')}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Watch film on JK Football ▶
-          </a>
-        </section>
-
-      </div>
+      <PlayerReport player={player} />
     </div>
   );
 }

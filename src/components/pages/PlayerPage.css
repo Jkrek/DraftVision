@@ -1,4 +1,5 @@
-/* ── PlayerPage — Nocturne player profile ─────────────────────────────── */
+/* Player page: loading and not-found states. The page itself is PlayerStage and
+   PlayerReport. */
 
 .pp-page {
   min-height: 100vh;
@@ -6,400 +7,14 @@
   color: var(--color-text);
   font-family: var(--font-body);
 }
-
-/* ── Name-cell link used by the list pages (Leaderboard / College Stars) ── */
-
-.dv-player-link {
-  color: inherit;
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dv-player-link:hover {
-  color: var(--color-accent-300);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.dv-player-link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-/* ── Cinematic header — board-row/hero-scrim language ── */
-
-/* oversized logo bleeding off the right edge, behind the scrims */
-
-.pp-hero-logo {
-  flex: 0 0 auto;
-  width: 108px;
-  height: 108px;
-  object-fit: contain;
-  filter: var(--halo-logo);
-}
-
-.pp-eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-accent-300);
-  margin-bottom: 14px;
-}
-
-/* provenance badge: profile estimated, no verified season stats */
-.pp-est {
-  flex: 0 0 auto;
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  padding: 3px 7px;
-  border-radius: 3px;
-  border: 1px solid var(--color-neutral-700);
-  color: var(--color-text-muted);
-}
-
-.pp-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
-  color: var(--color-neutral-400);
-}
-.pp-meta-pos {
-  color: var(--color-accent-300);
-  letter-spacing: 0.06em;
-  font-size: 12.5px;
-}
-.pp-meta-sep {
-  color: var(--color-text-faint);
-}
-
-.pp-class-chip {
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
-  padding: 3px 9px;
-  border: 1px solid var(--color-accent-700);
-  border-radius: 99px;
-  color: var(--color-accent-300);
-  font-variant-numeric: tabular-nums;
-}
-
-/* accent chip — player sits on the owner big board */
-.pp-board-chip {
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
-  padding: 3px 9px;
-  border: 1px solid var(--color-accent-300);
-  border-radius: 99px;
-  color: var(--color-accent-200);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 30%, transparent);
-  font-variant-numeric: tabular-nums;
-}
-
-/* market chip — same accent chip, but a link to the futures board */
-.pp-market-chip {
-  text-decoration: none;
-  cursor: pointer;
-}
-.pp-market-chip:hover {
-  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
-}
-
-/* ── Main column ── */
-
-.pp-main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 34px 32px 100px;
-  box-sizing: border-box;
-}
-
-/* ── Grade card ── */
-
-.pp-grade-card {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px;
-  background: var(--color-divider);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  margin-bottom: 34px;
-}
-
-.pp-grade-cell {
-  flex: 1 1 200px;
-  background: var(--color-bg);
-  padding: 20px 24px 22px;
-}
-
-.pp-cell-label {
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-faint);
-  margin-bottom: 12px;
-}
-
-.pp-grade-pill {
-  display: inline-block;
-  font-size: 22px;
-  padding: 6px 18px;
-  border: 1px solid var(--color-accent-700);
-  border-radius: 99px;
-  color: var(--color-accent-300);
-}
-/* tier tinting — A-range earns the gold; B stays accent; C/D go muted */
-.pp-grade-a {
-  border-color: color-mix(in srgb, var(--color-gold) 65%, transparent);
-  color: color-mix(in srgb, var(--color-gold) 72%, var(--color-text));
-  background: var(--color-gold-soft);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-gold) 28%, transparent);
-}
-.pp-grade-b {
-  border-color: var(--color-accent-600);
-  color: var(--color-accent-300);
-}
-.pp-grade-c {
-  border-color: var(--color-accent-800);
-  color: var(--color-neutral-400);
-}
-.pp-grade-d {
-  border-color: var(--color-neutral-800);
-  color: var(--color-text-faint);
-}
-
-.pp-prob {
-  font-size: 40px;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--color-neutral-100);
-  font-variant-numeric: tabular-nums;
-}
-.pp-prob-unit {
-  font-size: 18px;
-  color: var(--color-text-muted);
-  margin-left: 2px;
-}
-
-/* trend chip — same desaturated tones as the board ticker */
-.pp-trend {
-  display: block;
-  margin-top: 8px;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.pp-trend.up   { color: var(--color-up); }
-.pp-trend.down { color: var(--color-down); }
-
-.pp-proj {
-  font-size: 19px;
-  font-weight: 300;
-  color: var(--color-neutral-200);
-}
-
-/* ── Sections ── */
-
-.pp-section {
-  margin-bottom: 40px;
-}
-
-.pp-section-title {
-  margin: 0 0 18px;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: 19px;
-  letter-spacing: -0.02em;
-}
-
-.pp-muted {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  margin: 0;
-}
-
-/* ── Stat bars ── */
-
-.pp-stats {
-  max-width: 620px;
-}
-
-.pp-stat {
-  margin-bottom: 16px;
-}
-.pp-stat-head {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12.5px;
-  color: var(--color-neutral-400);
-  margin-bottom: 7px;
-}
-.pp-stat-val {
-  color: var(--color-neutral-300);
-  font-variant-numeric: tabular-nums;
-}
-.pp-stat-track {
-  display: block;
-  height: 2px;
-  background: color-mix(in srgb, var(--color-text) 10%, transparent);
-}
-.pp-stat-bar {
-  display: block;
-  height: 100%;
-  transform-origin: left;
-  background: var(--color-accent);
-}
-.pp-stat:nth-child(2) .pp-stat-bar { background: var(--color-accent-500); }
-.pp-stat:nth-child(3) .pp-stat-bar { background: var(--color-accent-600); }
-
-/* null field — a muted note, never a fake bar */
-.pp-stat-empty {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--color-text-faint);
-  font-style: italic;
-}
-
-/* ── Why this grade — signed SHAP bars ── */
-
-.pp-why {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 44px;
-  align-items: flex-start;
-}
-
-.pp-factors {
-  flex: 1 1 380px;
-  min-width: 300px;
-  max-width: 620px;
-}
-
-.pp-factor {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 11px;
-}
-.pp-factor-name {
-  flex: 0 0 180px;
-  font-size: 12.5px;
-  color: var(--color-neutral-400);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pp-factor-track {
-  position: relative;
-  flex: 1 1 auto;
-  height: 14px;
-  display: block;
-}
-.pp-factor-axis {
-  position: absolute;
-  left: 50%;
-  top: -2px;
-  bottom: -2px;
-  width: 1px;
-  background: var(--color-divider);
-}
-.pp-factor-bar {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  transform-origin: left;
-  border-radius: 1px;
-}
-.pp-factor-bar.pos {
-  left: 50%;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-accent) 75%, transparent),
-    color-mix(in srgb, var(--color-accent) 30%, transparent)
-  );
-}
-.pp-factor-bar.neg {
-  right: 50%;
-  transform-origin: right;
-  background: linear-gradient(
-    270deg,
-    var(--color-down),
-    color-mix(in srgb, var(--color-down) 18%, transparent)
-  );
-}
-.pp-factor-val {
-  flex: 0 0 56px;
-  text-align: right;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.pp-factor-val.pos { color: var(--color-accent-300); }
-.pp-factor-val.neg { color: var(--color-down); }
-
-.pp-factor-note {
-  margin: 14px 0 0;
-  font-size: 12px;
-  color: var(--color-text-faint);
-}
-
-/* comps list */
-
-.pp-comps {
-  flex: 1 1 260px;
-  min-width: 240px;
-}
-
-.pp-comp {
-  display: flex;
-  flex-wrap: wrap; /* lets the outcome line (flex-basis 100%) take its own row
-                      instead of squeezing the comp's name into a mid-word wrap */
-  align-items: baseline;
-  gap: 4px 10px;
-  padding: 9px 0;
-  font-size: 13px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
-}
-.pp-comp:last-of-type {
-  border-bottom: none;
-}
-.pp-comp-name {
-  color: var(--color-neutral-100);
-}
-.pp-comp-pos {
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--color-text-faint);
-}
-.pp-comp-sim {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--color-accent-300);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.pp-comp-outcome {
-  flex: 0 0 100%;
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-/* ── Film / outlined button — Nocturne rule: never solid-filled ── */
-
 .pp-outline-btn {
   display: inline-block;
   padding: 10px 20px;
   border: 1px solid var(--color-accent-700);
   border-radius: var(--radius-md);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 650;
   color: var(--color-accent-300);
   text-decoration: none;
   cursor: pointer;
@@ -414,36 +29,26 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
-
-/* ── Loading / not-found states ── */
-
 .pp-state {
   max-width: 1280px;
   margin: 0 auto;
   padding: 140px 32px 100px;
   box-sizing: border-box;
 }
-
 .pp-nf-title {
   margin: 0 0 10px;
   font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 880;
+  font-stretch: 116%;
+  font-size: clamp(30px, 4vw, 50px);
   letter-spacing: -0.04em;
 }
 .pp-nf-body {
-  font-size: 14px;
+  font-size: 17px;
   color: var(--color-text-muted);
   margin: 0 0 22px;
   max-width: 480px;
 }
-
-/* shimmer skeletons */
-
-.pp-why-loading {
-  max-width: 620px;
-}
-
 .pp-shimmer {
   height: 14px;
   border-radius: var(--radius-sm);
@@ -463,33 +68,15 @@
 }
 .pp-shimmer-line { max-width: 620px; }
 .pp-shimmer-line.short { max-width: 380px; }
-
-/* ── Motion (gated) ── */
-
 @media (prefers-reduced-motion: no-preference) {
-  .pp-hero-logo {
-    animation: ppUp 0.7s ease-out 0.08s both;
-  }
-  .pp-stat-bar,
-  .pp-factor-bar {
-    animation: ppGrow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  .pp-stat:nth-child(2) .pp-stat-bar { animation-delay: 0.06s; }
-  .pp-stat:nth-child(3) .pp-stat-bar { animation-delay: 0.12s; }
-  .pp-shimmer {
+.pp-shimmer {
     animation: ppShimmer 1.4s ease-in-out infinite;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .pp-outline-btn {
+.pp-outline-btn {
     transition: none;
   }
-}
-
-@keyframes ppGrow {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
 }
 @keyframes ppUp {
   from { opacity: 0; transform: translateY(18px); }
@@ -499,45 +86,3 @@
   from { background-position: 120% 0; }
   to   { background-position: -100% 0; }
 }
-
-/* ── Responsive ── */
-
-@media (max-width: 860px) {
-  .pp-hero-logo {
-    width: 72px;
-    height: 72px;
-  }
-  .pp-main {
-    padding: 26px 20px 80px;
-  }
-  .pp-factor-name {
-    flex-basis: 130px;
-  }
-}
-
-@media (max-width: 560px) {
-  .pp-prob {
-    font-size: 32px;
-  }
-  .pp-factor {
-    flex-wrap: wrap;
-  }
-  .pp-factor-name {
-    flex-basis: 100%;
-  }
-}
-
-/* ESPN headshot — transparent-background PNG; hidden onError when a player
-@media (max-width: 560px) {
-}
-
-.pp-proj-sub { margin-top: 6px; font-size: 12.5px; color: var(--color-text-muted); }
-.pp-proj-other { color: var(--color-accent-200); }
-[data-theme="dark"] .pp-proj-other { color: var(--color-accent-400); }
-
-/* ── Photo beside the numbers ── */
-.pp-profile { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 40px; }
-.pp-action { width: 100%; height: 100%; min-height: 240px; max-height: 340px; object-fit: cover; border-radius: var(--radius-md); }
-.ph .pp-hero-logo { width: 240px; height: 240px; margin: 0; }
-.ph .pp-meta { font-size: 17px; color: #FFFFFF; }
-@media (max-width: 860px) { .pp-profile { grid-template-columns: 1fr; gap: 24px; } }
