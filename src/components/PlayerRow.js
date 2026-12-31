@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { pct, positionName, slugOf } from '../lib/board';
 import { onTurf, teamLook } from '../lib/jersey';
+import { useTravel } from '../lib/travel';
 import Jersey from './Jersey';
 import './PlayerRow.css';
 
@@ -41,10 +42,12 @@ export default function PlayerRow({ p, rank, before, actions, showClass = false 
   const chance = p.success_probability == null ? null : Number(p.success_probability);
   const editing = Boolean(actions);
   const trend = editing ? '' : trendText(p);
+  const to = `/player/${slugOf(p.name, p.team)}`;
+  const travel = useTravel(to, { player: p }, (e) => e.currentTarget.querySelector('.prow-jersey'));
   return (
     <li className="prow">
       {before || (rank != null && <span className="prow-rank">{rank}</span>)}
-      <Link className="prow-link" to={`/player/${slugOf(p.name, p.team)}`}>
+      <Link className="prow-link" to={to} state={{ player: p }} onClick={travel}>
         <Jersey className="prow-jersey" name="" number={p.jersey} position={p.position} look={look} />
         <span className="prow-who">
           <b>{p.name}</b>

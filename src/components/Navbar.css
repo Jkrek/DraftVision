@@ -28,7 +28,14 @@
   text-decoration: none;
 }
 
-.nav-sections { display: flex; align-self: stretch; gap: 28px; }
+.nav-sections { position: relative; display: flex; align-self: stretch; gap: 28px; }
+
+/* The red marker slides to the section you are in. */
+.nav-mark { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--brand-red); pointer-events: none; }
+.nav-bottom .nav-mark { top: 0; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-mark { transition: transform 0.32s cubic-bezier(0.3, 0.8, 0.2, 1), width 0.32s cubic-bezier(0.3, 0.8, 0.2, 1); }
+}
 
 .nav-section {
   display: flex;
@@ -45,7 +52,6 @@
 .nav-short { display: none; }
 .nav-section:hover { color: #FFFFFF; }
 .nav-section[aria-current] { font-weight: 750; }
-.nav-sections .nav-section[aria-current] { border-bottom-color: var(--brand-red); }
 
 .nav-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
 
@@ -195,6 +201,5 @@
     border-top: 1px solid var(--color-divider);
   }
   .nav-bottom .nav-section { justify-content: center; font-size: 15px; min-height: 58px; border-top-width: 4px; }
-  .nav-bottom .nav-section[aria-current] { border-top-color: var(--brand-red); }
   body { padding-bottom: calc(63px + env(safe-area-inset-bottom)); }
 }
