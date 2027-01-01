@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import TeamNeeds from './TeamNeeds';
+import TeamNeeds, { nameParts, squeeze } from './TeamNeeds';
 
 const deal = (status, ends) => ({ status, ends, apy: 12.5, guaranteed: 1, cap_next: null, signed: 2024 });
 const spot = (unit, pos, slot, name, number, contract) => ({ unit, pos, slot, players: [{ name, number, contract }] });
@@ -34,4 +34,12 @@ test('a team lines up in jerseys and a tap opens the contract', async () => {
   expect(screen.getByRole('status').textContent).toContain('$12.5M');
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.queryByText('$12.5M')).toBeNull();
+});
+
+test('a surname stays whole and on one line', () => {
+  expect(nameParts('Marvin Harrison Jr.')).toEqual(['Marvin', 'Harrison', 'Jr.']);
+  expect(nameParts('Amon-Ra St. Brown')).toEqual(['Amon-Ra', 'St. Brown', '']);
+  expect(nameParts('John Michael Schmitz Jr.')).toEqual(['John Michael', 'Schmitz', 'Jr.']);
+  expect(nameParts('Prince')).toEqual(['', 'Prince', '']);
+  expect(['Paul', 'Jackson', 'Savaiinaea', 'Schlottmann', 'Smith-Njigba'].map(squeeze)).toEqual(['', '', 'is-tight', 'is-tighter', 'is-tighter']);
 });

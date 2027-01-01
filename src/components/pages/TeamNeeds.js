@@ -53,36 +53,60 @@ const LAYOUT = {
       ],
     },
   },
+  // Phones and tablets fit five across. Both units share one grid of ten half-columns,
+  // each player two wide, so the quarterback and the back stay behind the
+  // center and a row of four sits centered under a row of five.
   narrow: {
     defense: {
-      '4-3': [
-        ['RCB', 'FS', 'SS', 'LCB'],
-        ['SLB', 'MLB', 'WLB', 'NB'],
-        ['RDE', 'RDT', 'LDT', 'LDE'],
-      ],
-      '3-4': [
-        ['RCB', 'FS', 'SS', 'LCB'],
-        ['SLB', 'RILB', 'LILB', 'WLB', 'NB'],
-        ['RDE', 'NT', 'LDE'],
+      '4-3': {
+        cols: 10,
+        cells: [
+          ['RCB', 1, 1], ['FS', 4, 1], ['SS', 6, 1], ['LCB', 9, 1],
+          ['SLB', 2, 2], ['MLB', 4, 2], ['WLB', 6, 2], ['NB', 8, 2],
+          ['RDE', 2, 3], ['RDT', 4, 3], ['LDT', 6, 3], ['LDE', 8, 3],
+        ],
+      },
+      '3-4': {
+        cols: 10,
+        cells: [
+          ['RCB', 1, 1], ['FS', 4, 1], ['SS', 6, 1], ['LCB', 9, 1],
+          ['SLB', 1, 2], ['RILB', 3, 2], ['LILB', 5, 2], ['WLB', 7, 2], ['NB', 9, 2],
+          ['RDE', 3, 3], ['NT', 5, 3], ['LDE', 7, 3],
+        ],
+      },
+    },
+    offense: {
+      cols: 10,
+      cells: [
+        ['LT', 1, 1], ['LG', 3, 1], ['C', 5, 1], ['RG', 7, 1], ['RT', 9, 1],
+        ['WR-L', 1, 2], ['WR-S', 3, 2], ['QB', 5, 2], ['TE', 7, 2], ['WR-R', 9, 2],
+        ['FB', 3, 3], ['RB', 5, 3],
       ],
     },
-    offense: [
-      ['LT', 'LG', 'C', 'RG', 'RT'],
-      ['WR-L', 'TE', 'WR-S', 'WR-R'],
-      ['QB'],
-      ['FB', 'RB'],
-    ],
+    specialists: { cols: 10, cells: [['PK', 3, 1], ['P', 5, 1], ['LS', 7, 1]] },
   },
 };
 const SPECIALISTS = ['PK', 'P', 'LS'];
 const POS_LABEL = { 'WR-L': 'WR', 'WR-R': 'WR', 'WR-S': 'SLOT', PK: 'K' };
 
 const SUFFIX = /^(jr\.?|sr\.?|ii|iii|iv|v)$/i;
-function lastName(name) {
+const PARTICLE = /^(st\.?|van|von|de|del|della|di|da|dos|la|le|el)$/i;
+/* "Marvin Harrison Jr." → ["Marvin", "Harrison", "Jr."]; "John Michael
+   Schmitz" → ["John Michael", "Schmitz", ""]; "St. Brown" stays together. */
+export function nameParts(name) {
   const parts = (name || '').trim().split(/\s+/);
-  if (parts.length < 2) return name || '';
-  const tail = SUFFIX.test(parts[parts.length - 1]) && parts.length > 2 ? parts.splice(-2) : parts.splice(-1);
-  return tail.join(' ');
+  const suffix = parts.length > 2 && SUFFIX.test(parts[parts.length - 1]) ? parts.pop() : '';
+  let at = parts.length - 1;
+  while (at > 1 && PARTICLE.test(parts[at - 1])) at -= 1;
+  return [parts.slice(0, at).join(' '), parts.slice(at).join(' '), suffix];
+}
+const lastName = (name) => nameParts(name)[1];
+
+/* How much to narrow a surname's letters so it stays on one line. A name that
+   wrapped pushed its tag below everyone else's in the row. */
+export function squeeze(text) {
+  const wide = [...text].reduce((t, c) => t + (/[mwMW]/.test(c) ? 1.45 : /[iljtfrI.\-' ]/.test(c) ? 0.6 : /[A-Z]/.test(c) ? 1.2 : 1), 0);
+  return wide > 13.5 ? 'is-longest' : wide > 11.4 ? 'is-tightest' : wide > 9.6 ? 'is-tighter' : wide > 7.6 ? 'is-tight' : '';
 }
 
 const yr = (ends) => (ends ? `’${String(ends).slice(-2)}` : '—');
@@ -122,6 +146,8 @@ function Spot({ k, spot, edge, style, narrow, season, look, selected, onSelect }
   const [starter, ...rest] = spot.players;
   const backups = rest.slice(0, narrow ? 1 : 2);
   const label = POS_LABEL[k] || k;
+  const [first, last, suffix] = nameParts(starter.name);
+  const shown = narrow || !suffix ? last : `${last} ${suffix}`; // the card has his full name
   const describe = (p) => `${p.name}, ${label}. ${STATUS_LABEL[p.contract.status](season)}.`;
   const isSel = (p) => selected && selected.name === p.name && selected.pos === label;
   return (
@@ -135,7 +161,10 @@ function Spot({ k, spot, edge, style, narrow, season, look, selected, onSelect }
         aria-pressed={Boolean(isSel(starter))}
       >
         <Jersey className="tn-jersey" name="" number={starter.number} position={label} look={look} />
-        <span className="tn-name">{narrow ? lastName(starter.name) : starter.name}</span>
+        <span className="tn-name">
+          {!narrow && <small>{first || '\u00a0'} </small>}
+          <b className={squeeze(shown)}>{shown}</b>
+        </span>
         <span className="tn-yr">{yr(starter.contract.ends)}</span>
       </button>
       {backups.map((p, i) => (
@@ -148,7 +177,7 @@ function Spot({ k, spot, edge, style, narrow, season, look, selected, onSelect }
           aria-pressed={Boolean(isSel(p))}
         >
           <span className="tn-tick" aria-hidden="true" />
-          <span className="tn-name">{lastName(p.name)}</span>
+          <span className={`tn-name ${squeeze(lastName(p.name))}`}>{lastName(p.name)}</span>
           <span className="tn-yr">{yr(p.contract.ends)}</span>
         </button>
       ))}
@@ -168,14 +197,17 @@ function Rows({ rows, by, ...rest }) {
 }
 
 function Grid({ grid, by, ...rest }) {
+  const span = grid.cols === 10 ? ' / span 2' : '';
   return (
     <div className="tn-grid" style={{ gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))` }}>
       {grid.cells.map(([k, col, row]) => (
-        <Spot key={k} k={k} spot={by[k]} style={{ gridColumn: col, gridRow: row }} {...rest} />
+        <Spot key={k} k={k} spot={by[k]} style={{ gridColumn: `${col}${span}`, gridRow: row }} {...rest} />
       ))}
     </div>
   );
 }
+
+const Lineup = ({ of, ...rest }) => (Array.isArray(of) ? <Rows rows={of} {...rest} /> : <Grid grid={of} {...rest} />);
 
 const nick = (name) => (name || '').split(' ').pop();
 const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -288,7 +320,8 @@ function PlayerCard({ player, season, onClose }) {
 
 export default function TeamNeeds() {
   const { team: teamParam } = useParams();
-  const narrow = useNarrow();
+  const narrow = useNarrow(); // phone: surnames only, one backup
+  const compact = useNarrow('(max-width: 1100px)'); // too narrow for nine across
   const [index, setIndex] = useState(null);
   const [detail, setDetail] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -327,7 +360,7 @@ export default function TeamNeeds() {
   const team = detail && detail.team && detail.team.team === abbr ? detail.team : null;
   const season = (detail && detail.season) || (index && index.season) || new Date().getFullYear();
   const by = useMemo(() => indexSpots(team && team.spots), [team]);
-  const layout = narrow ? LAYOUT.narrow : LAYOUT.wide;
+  const layout = compact ? LAYOUT.narrow : LAYOUT.wide;
   const openings = team ? team.groups.filter((g) => g.expiring > 0).slice(0, 3) : [];
   const d = team && team.draft;
   const names = useMemo(
@@ -400,20 +433,16 @@ export default function TeamNeeds() {
             </ul>
             <div className="tn-unit tn-unit-def">
               <h2>Defense <small>base {team.front}</small></h2>
-              <Rows rows={layout.defense[team.front] || layout.defense['4-3']} by={by} {...spotProps} />
+              <Lineup of={layout.defense[team.front] || layout.defense['4-3']} by={by} {...spotProps} />
             </div>
             <div className="tn-los" aria-hidden="true" />
             <div className="tn-unit tn-unit-off">
               <h2>Offense</h2>
-              {Array.isArray(layout.offense)
-                ? <Rows rows={layout.offense} by={by} {...spotProps} />
-                : <Grid grid={layout.offense} by={by} {...spotProps} />}
+              <Lineup of={layout.offense} by={by} {...spotProps} />
             </div>
             <div className="tn-unit tn-specialists" aria-label="Specialists">
               <h2>Specialists</h2>
-              <div className="tn-row">
-                {SPECIALISTS.map((k) => <Spot key={k} k={k} spot={by[k]} {...spotProps} />)}
-              </div>
+              <Lineup of={layout.specialists || [SPECIALISTS]} by={by} {...spotProps} />
             </div>
             <PlayerCard player={selected} season={season} onClose={() => setSelected(null)} />
           </section>
